@@ -1,0 +1,17 @@
+<Project ToolsVersion="Current" DefaultTargets="Build" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <Import Project="$(MSBuildExtensionsPath)\$(MSBuildToolsVersion)\Microsoft.Common.props" Condition="Exists('$(MSBuildExtensionsPath)\$(MSBuildToolsVersion)\Microsoft.Common.props')" />
+  <PropertyGroup>
+    <OutputType>Library</OutputType><AssemblyName>AoiHardware</AssemblyName><PlatformTarget>x64</PlatformTarget><Prefer32Bit>false</Prefer32Bit>
+    <TargetFrameworkVersion>v4.7.2</TargetFrameworkVersion><LangVersion>7.3</LangVersion>
+    <OutputPath>..\AoiStation\bin\x64\$(Configuration)\</OutputPath>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(AoiOutputName)'!=''"><OutputPath>..\AoiStation\bin\x64\$(AoiOutputName)\</OutputPath></PropertyGroup>
+  <ItemGroup>
+    <Reference Include="System"/><Reference Include="System.Core"/><Reference Include="System.Drawing"/><Reference Include="System.Windows.Forms"/><Reference Include="System.Data"/><Reference Include="WindowsBase"/><Reference Include="PresentationCore"/>
+    <Reference Include="AoiStation"><HintPath>$(OutputPath)AoiStation.exe</HintPath><Private>false</Private></Reference>
+    <Reference Include="DALSA.SaperaLT.SapClassBasic"><HintPath>$(SaperaManaged)</HintPath><Private>true</Private></Reference>
+    <EmbeddedResource Include="AcqConfigDlg.resx"><LogicalName>DALSA.SaperaLT.SapClassGui.AcqConfigDlg.resources</LogicalName></EmbeddedResource>
+    <Compile Include="*.cs;MyApp2\CameraService.cs"/>
+  </ItemGroup>
+  <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
+</Project>

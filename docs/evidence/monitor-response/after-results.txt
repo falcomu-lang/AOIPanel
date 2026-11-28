@@ -1,0 +1,8 @@
+Evidence C:\Users\falcomu\Documents\Codex\程式撰寫 專案資料夾\現場使用的檢測軟體\TestRuns\20261127-145235381
+Monitor 0: max completed refresh gap 265 ms, 331 updates with partial frame counts
+Phase 0: accepted 10/10; max CAM1/2/3 call 465/461/380 ms; max UI pulse gap 225 ms; sampled resident 1, private 3337.3 MiB
+Monitor 1: max completed refresh gap 209 ms, 240 updates with partial frame counts
+Phase 1: accepted 5/10; max CAM1/2/3 call 482/468/478 ms; max UI pulse gap 196 ms; sampled resident 2, private 5231.6 MiB
+Monitor 2: max completed refresh gap 243 ms, 293 updates with partial frame counts
+Phase 2: accepted 9/10; max CAM1/2/3 call 353/298/296 ms; max UI pulse gap 189 ms; sampled resident 2, private 5144.3 MiB
+PASS SOAK: 30 fixed-time offers, 24 accepted trays, 72 byte-verified 16384x20000 TIFFs; all rejected offers logged, queue drained.

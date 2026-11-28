@@ -1,0 +1,20 @@
+2026-11-26 Windows x64, .NET Framework 4.7.2 target. OS-visible physical memory: 51378302976 bytes.
+
+Evidence C:\Users\falcomu\Documents\Codex\程式撰寫 專案資料夾\現場使用的檢測軟體\TestRuns\20261126-133510093
+Generate TIFFs and load 3 cameras: 4.12 s
+Capture trigger through last frame 7.57 s; through last save 11.44 s; TIFF total 9.2 MiB
+Reload 3 archived TIFFs: 0.97 s
+Replay trigger through last frame 7.52 s; through last save 11.30 s; TIFF total 9.2 MiB
+WPF run peak working set 7335.2 MiB; sampled peak private bytes 7370.9 MiB (100 ms).
+CAM 1: original/capture/replay SHA-256 C8CB1B512D2125860A895B43DD13A688EE3D55B86C200D04C0660929B47EB25B
+CAM 2: original/capture/replay SHA-256 3E475CF352AF352F8B55C3C58604A706769D174588AB39787E754669464B117B
+CAM 3: original/capture/replay SHA-256 831B7952C8C19B0EAF6F48BA365E210F8922E216E7048795C161B419BED78EC6
+PASS LARGE: 3 x 16384 x 20000 Gray8; 120 frames per tray; all six output TIFF pixel hashes matched.
+
+Evidence C:\Users\falcomu\Documents\Codex\程式撰寫 專案資料夾\現場使用的檢測軟體\TestRuns\20261126-133510093
+Capture trigger through last frame 7.55 s; through last save 20.61 s; TIFF total 938.6 MiB
+High-entropy WPF process peak working set: 4086.9 MiB
+Noise CAM 1: D45976D1FD14C3462BB831A117BA46C691116394E9DD26C9649F0F9226C52489
+Noise CAM 2: 9D3AD5693F597205E466A9A88FC5B7627E96F6B7116C3610A14F024EC7BAC144
+Noise CAM 3: CB9F78F24B401BF66A99442F7F9F8D1D1118E42B61D72001ADC7620F3107CEFB
+PASS LARGE NOISE: three seeded high-entropy images imported, captured, saved and matched; scratch images released.

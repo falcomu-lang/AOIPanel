@@ -1,0 +1,10 @@
+Evidence C:\Users\falcomu\Documents\Codex\程式撰寫 專案資料夾\現場使用的檢測軟體\TestRuns\20261126-142828689
+Generate TIFFs and load 3 cameras: 4.06 s
+Capture trigger through last frame 7.56 s; through last save 11.37 s; TIFF total 9.2 MiB
+Reload 3 archived TIFFs: 0.94 s
+Replay trigger through last frame 7.53 s; through last save 11.60 s; TIFF total 9.2 MiB
+WPF run peak working set 7774.0 MiB; sampled peak private bytes 7810.6 MiB (100 ms).
+CAM 1: original/capture/replay SHA-256 C8CB1B512D2125860A895B43DD13A688EE3D55B86C200D04C0660929B47EB25B
+CAM 2: original/capture/replay SHA-256 3E475CF352AF352F8B55C3C58604A706769D174588AB39787E754669464B117B
+CAM 3: original/capture/replay SHA-256 831B7952C8C19B0EAF6F48BA365E210F8922E216E7048795C161B419BED78EC6
+PASS LARGE: 3 x 16384 x 20000 Gray8; 120 frames per tray; all six output TIFF pixel hashes matched.

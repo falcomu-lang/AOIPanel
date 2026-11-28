@@ -1,0 +1,13 @@
+version,phase,metric,intervals,p95_ms,max_ms
+before,0,heartbeat,505,729,6966
+before,0,refresh-done,309,920,6735
+before,1,heartbeat,700,144,3825
+before,1,refresh-done,422,1109,3818
+before,2,heartbeat,611,759,6482
+before,2,refresh-done,375,928,6546
+after,0,heartbeat,1087,115,225
+after,0,refresh-done,637,193,265
+after,1,heartbeat,1090,117,196
+after,1,refresh-done,640,192,209
+after,2,heartbeat,1073,116,189
+after,2,refresh-done,630,193,243

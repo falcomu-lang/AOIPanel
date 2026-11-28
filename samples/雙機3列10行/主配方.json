@@ -1,0 +1,12 @@
+{
+  "MasterName": "雙機各 3 列 10 行",
+  "FrameHeight": 500,
+  "Frames": 10,
+  "Overlap": 50,
+  "Clock": "Encoder",
+  "Cameras": [
+    { "Camera": 1, "Enabled": true, "Columns": 3, "Rows": 10, "ExpectedProducts": 30, "Mode": "頭尾", "Head": "頭.json", "Tail": "尾.json" },
+    { "Camera": 2, "Enabled": true, "Columns": 3, "Rows": 10, "ExpectedProducts": 30, "Mode": "全幅", "Full": "全幅.json" },
+    { "Camera": 3, "Enabled": false }
+  ]
+}

@@ -1,0 +1,30 @@
+Evidence C:\Users\falcomu\Documents\Codex\程式撰寫 專案資料夾\現場使用的檢測軟體\TestRuns\20261126-150802099
+PASS FLOW: 1/2/3 cameras; first 500, subsequent 550; every pixel of 6 composites and all submissions matched.
+PASS T01: three old last lines 2709/2730/2751; CAM2 quarantined [0,9), CAM3 unknown origin; delayed A data & results retained.
+PASS T02: replies 2,1,3; tail-overlap held; 1 and 2 separate scars; NG/OK in fixed slots, one publication each.
+PASS T03: 9/10 valid frames, missing rows 2500..2999, frame 7 at 3000, historical and replay scar y=3015; blank slot missing.
+PASS T04: failed CAM 2 tail rejected; both runs archived all three original/new recipes and referenced bytes; old results isolated.
+PASS T05: 3 cameras, A 2/2 B 1/2 frames, pending 9 then 12; oldest increased; blocked trigger logged; 2 saves then 0; recovery accepted.
+PASS FAILURES: early publication, normal-image policy, write failure and retry, lost/mismatched/failed/unlocated DLL replies, fixed-rate transport, stop and DLL interlocks.
+PASS FORMATS: odd-width Gray8/Gray16/Rgb24/Bgr24/Bgra32/Rgb48/Rgba64 TIFF pixel round trips.
+PASS FRAME: 2 cameras, five grades/pass/error cases, overlap coordinate y=1953, no slot verdict publication, archive round trip.
+PASS MASTER-LOGIC: CAM 1+3, unequal grids/counts, all three modes and actual parameter payloads, Full/Head/Middle/Tail replies, immutable snapshots, missing parameter rejection.
+PASS QUANTITY-EDGE: older archives, frame-only/invalid results, camera-local shortages and unexpected products.
+PASS STARTUP: standalone WPF executable opened its main window and exited normally.
+WPF sample loaded
+WPF two camera images loaded
+PASS NEXT-READY: missing CAM2 named on monitor; both triggers disabled; added CAM2 alone, retained CAM1, both entries ready.
+PASS MASTER-SAMPLE: shipped portable master and both image files loaded through WPF; all composite pixels matched.
+PASS MASTER-SPARSE-WPF: reversed CAM3/CAM1 image selection; 34 slots in a 5x10 envelope, blank cells retained; clicked CAM3 local (2,2) and matched its image.
+PASS MASTER-WPF: saved and reopened master recipe; one trigger, CAM 1+2 each 3x10, 60 positions in one 6x10 tray. Clicked 60 live + 60 historical positions, checked camera, local coordinates, actual pixels, archived replay with external parameter offline.
+Quantity tray 20261126-150825-107-3ef90cb76d0347239052a50d76dce3d6 格位 4　預計 3 片　實見 未檢測　缺片 未檢測
+Quantity tray 20261126-150825-401-02853667c7a64a65a3c7d3f7447a755a 格位 4　預計 3 片　實見 3　缺片 0
+Quantity tray 20261126-150825-692-7e52afb822e846919b25b3814c7f7e08 格位 4　預計 3 片　實見 2　缺片 1
+Quantity tray 20261126-150826-146-20020be369a34a6392d1399b0d1487fe 格位 4　預計 3 片　實見 3　缺片 0
+Quantity tray 20261126-150826-417-976857082cc347db81ebf819985a8372 格位 4　預計 3 片　實見 3　缺片 1
+PASS QUANTITY-WPF: four slots / expected three: capture unknown; variable observed 3 -> missing 0, observed 2 -> missing 1 with two empty cells. Fixed slot 3 reserved; misplaced product did not cancel missing required slot. Live/history and abnormal-only image policy checked.
+PASS MASTER-SWITCH-REPAIR: A ready -> imported B missing tail file; both entries blocked even after file repair and Validate. Explicit Apply enabled B; archived B head/tail matched byte-for-byte. Tray 20261126-150827-443-db3a9eccaf30416bbc75e90b011b198f
+PASS MASTER-SWITCH-RESELECT: applying edited B with unassigned tail blocked both entries. Manually selected A on monitor; replay trigger archived original A layout and recipe hash. Baseline 20261126-150826-919-bcb41728ed374bdc8fdbce5128d4804a; restored 20261126-150827-943-a14568f9d9514e7c97bc692d218c6b47
+PASS WPF-FRAME: password-free offline history displays five frame results and red defect outline.
+PASS WPF-T04/T05: per-camera recipe selection, DLL preflight error, atomic correction, two independent progress cards, backlog sources, capacity rejection, in-flight history, two saves and recovery.
+PASS WPF: Windows x64 window loaded; all four navigation entries, file picker result, two trays, pinned slot, overlap, continuous/pause/step, history/replay and pixel checks. PNG evidence written.

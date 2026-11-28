@@ -1,0 +1,5 @@
+Evidence C:\Users\falcomu\Documents\Codex\程式撰寫 專案資料夾\現場使用的檢測軟體\TestRuns\20261127-133824009
+Phase 0: accepted 10/10; max CAM1/2/3 call 386/370/448 ms; max UI pulse gap 7082 ms; sampled resident 1, private 3424.4 MiB
+Phase 1: accepted 5/10; max CAM1/2/3 call 845/845/864 ms; max UI pulse gap 8163 ms; sampled resident 2, private 9557.0 MiB
+Phase 2: accepted 9/10; max CAM1/2/3 call 389/350/380 ms; max UI pulse gap 6296 ms; sampled resident 2, private 5125.6 MiB
+PASS SOAK: 30 fixed-time offers, 24 accepted trays, 72 byte-verified 16384x20000 TIFFs; all rejected offers logged, queue drained.

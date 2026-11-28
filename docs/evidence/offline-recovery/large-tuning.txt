@@ -1,0 +1,2 @@
+Evidence C:\Users\falcomu\Documents\Codex\程式撰寫 專案資料夾\現場使用的檢測軟體\TestRuns\20261127-065652464
+PASS LARGE TUNING: held three 16384 x 20000 Mono8 single shots; bottom-right waveform values and all three saved TIFF SHA-256 pixel hashes matched. Peak working set 2299.3 MiB.

@@ -1,0 +1,6 @@
+<UserControl x:Class="AoiStation.ImageViewer" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+ <DockPanel><WrapPanel DockPanel.Dock="Top"><Button Content="全圖" Click="Fit"/><Button Content="＋" Click="ZoomIn"/><Button Content="－" Click="ZoomOut"/><TextBlock x:Name="ScaleLabel"/></WrapPanel>
+ <ScrollViewer x:Name="Scroll" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto" Background="#233C48" ScrollChanged="Scrolled" SizeChanged="Resized">
+ <Canvas x:Name="Surface" Background="Transparent" MouseLeftButtonDown="BoxStart" MouseLeftButtonUp="BoxEnd" MouseMove="BoxMove" LostMouseCapture="BoxLost" ClipToBounds="True"><Image x:Name="Tile" Stretch="Fill" IsHitTestVisible="False"/><Canvas x:Name="Marks" IsHitTestVisible="False"/></Canvas>
+ </ScrollViewer></DockPanel>
+</UserControl>

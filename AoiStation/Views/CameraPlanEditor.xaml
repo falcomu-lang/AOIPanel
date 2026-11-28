@@ -1,0 +1,12 @@
+<UserControl x:Class="AoiStation.CameraPlanEditor" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+ <StackPanel Margin="4">
+  <CheckBox x:Name="EnabledCamera" FontWeight="SemiBold"/>
+  <StackPanel IsEnabled="{Binding IsChecked,ElementName=EnabledCamera}">
+   <WrapPanel><TextBlock Text="橫向列數"/><TextBox x:Name="ColumnCount" Width="48"/><TextBlock Text="縱向行數"/><TextBox x:Name="RowCount" Width="48"/><TextBlock Text="預計產品片數"/><TextBox x:Name="ProductCount" Width="54"/>
+    <ComboBox x:Name="InspectionMode" SelectionChanged="ChangeMode"><ComboBoxItem Content="頭尾"/><ComboBoxItem Content="頭中尾"/><ComboBoxItem Content="全幅"/></ComboBox></WrapPanel>
+   <WrapPanel><TextBlock Text="固定空位編號"/><TextBox x:Name="FixedEmpty" MinWidth="110"/>
+    <TextBlock Text="留白表示空位可變；由左至右再逐行編號，自 1 起算，以逗號分隔。"/></WrapPanel>
+   <StackPanel x:Name="Files"/>
+  </StackPanel>
+ </StackPanel>
+</UserControl>

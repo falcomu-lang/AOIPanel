@@ -1,0 +1,21 @@
+Evidence C:\Users\falcomu\Documents\Codex\程式撰寫 專案資料夾\現場使用的檢測軟體\TestRuns\Pages1080-20261128
+Actual screen {X=0,Y=0,Width=1920,Height=1080} work {X=0,Y=0,Width=1920,Height=1020} DPI 120; client 1536,792.8
+PASS PAGE recipe 44 reachable fields/buttons, including 0 disabled by state.
+PASS PAGE history 29 reachable fields/buttons, including 2 disabled by state.
+PASS PAGE replay 32 reachable fields/buttons, including 1 disabled by state.
+PASS PAGE camera-1 29 reachable fields/buttons, including 5 disabled by state.
+PASS CAM 1 advanced Basic Connection
+PASS CAM 1 advanced Image
+PASS CAM 1 advanced Trigger
+PASS CAM 1 advanced Saving
+PASS PAGE camera-2 26 reachable fields/buttons, including 5 disabled by state.
+PASS CAM 2 advanced Basic Connection
+PASS CAM 2 advanced Image
+PASS CAM 2 advanced Trigger
+PASS CAM 2 advanced Saving
+PASS PAGE camera-3 29 reachable fields/buttons, including 5 disabled by state.
+PASS CAM 3 advanced Basic Connection
+PASS CAM 3 advanced Image
+PASS CAM 3 advanced Trigger
+PASS CAM 3 advanced Saving
+PASS PAGE wheel 52 reachable fields/buttons, including 2 disabled by state.

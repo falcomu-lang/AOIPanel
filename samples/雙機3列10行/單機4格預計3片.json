@@ -1,0 +1,11 @@
+{
+  "MasterName": "四格預計三片",
+  "FrameHeight": 5000,
+  "Frames": 1,
+  "Overlap": 0,
+  "Clock": "Encoder",
+  "OnlyAbnormal": true,
+  "Cameras": [
+    { "Camera": 1, "Enabled": true, "Columns": 2, "Rows": 2, "ExpectedProducts": 3, "Mode": "全幅", "Full": "全幅.json" }
+  ]
+}

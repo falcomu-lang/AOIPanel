@@ -1,0 +1,23 @@
+[
+  {
+    "Tray": "20261126-150826-919-bcb41728ed374bdc8fdbce5128d4804a",
+    "Master": "A",
+    "Camera": 1,
+    "RecipeSHA256": "C40C20ECEC8E7840DEF405FC717A5B1A754589F08BB677DFB05C9B18619E32A4",
+    "StageFiles": "A-head.json,A-tail.json"
+  },
+  {
+    "Tray": "20261126-150827-443-db3a9eccaf30416bbc75e90b011b198f",
+    "Master": "B",
+    "Camera": 1,
+    "RecipeSHA256": "A964A3E7DA0C7672547BB3D61AC9AE892AB71E11B02F13D78F10EF127BF3D351",
+    "StageFiles": "B-head.json,B-tail.json"
+  },
+  {
+    "Tray": "20261126-150827-943-a14568f9d9514e7c97bc692d218c6b47",
+    "Master": "A",
+    "Camera": 1,
+    "RecipeSHA256": "C40C20ECEC8E7840DEF405FC717A5B1A754589F08BB677DFB05C9B18619E32A4",
+    "StageFiles": "A-head.json,A-tail.json"
+  }
+]

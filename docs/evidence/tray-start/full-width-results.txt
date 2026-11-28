@@ -1,0 +1,3 @@
+Evidence C:\Users\falcomu\Documents\Codex\程式撰寫 專案資料夾\現場使用的檢測軟體\TestRuns\burst-full-20261127-234323204
+PASS FULL WIDTH SensorDI 20261127-154324-911-dd5579dc8403454ab0ec92d1df1dbc4b: 2 x 16384x20000 Gray8 TIFF, 655360000 decoded pixels matched, 40 frames/camera and one 6x10 tray.
+PASS FULL WIDTH CameraInput 20261127-154339-293-c0b3601879c443ff8570fad7da363076: 2 x 16384x20000 Gray8 TIFF, 655360000 decoded pixels matched, 40 frames/camera and one 6x10 tray.

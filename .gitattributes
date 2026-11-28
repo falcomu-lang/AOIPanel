@@ -1,0 +1,7 @@
+# Recipe packages, archived manifests and images are compared by byte content.
+/samples/** -text
+*.zip binary
+*.png binary
+*.jpg binary
+*.tif binary
+*.tiff binary

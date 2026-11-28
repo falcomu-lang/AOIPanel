@@ -1,0 +1,3 @@
+Thread.Sleep(55)；Windows x64 Release，未接板卡。
+Sensor DI 輪詢　成功讀取 2 次　有效邊緣 1 次　最近間隔 63.344 ms　平均 63.344 ms　最長 63.344 ms　距上次讀值 8.311 ms
+獨立 Stopwatch 67.1941 ms

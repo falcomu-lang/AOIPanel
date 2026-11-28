@@ -1,0 +1,27 @@
+<UserControl x:Class="AoiStation.DeviceEditor" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+ <StackPanel Margin="12">
+  <WrapPanel><TextBlock Text="取像卡伺服器"/><TextBox x:Name="Server" MinWidth="210"/><TextBlock Text="資源編號"/><TextBox x:Name="Resource" Width="60"/></WrapPanel>
+  <Grid><Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+   <TextBlock Text="CCF 檔"/>
+   <TextBox x:Name="Ccf" Grid.Column="1" ToolTip="{Binding Text, RelativeSource={RelativeSource Self}}"/>
+   <Button x:Name="BrowseCcf" Grid.Column="2" Content="選擇 CCF…" Click="Browse"/>
+  </Grid>
+  <WrapPanel><TextBlock Text="盤觸發通知（依接線及 CCF）"/><ComboBox x:Name="TriggerInput"><ComboBoxItem Content="ExternalTrigger"/><ComboBoxItem Content="ExternalTrigger2"/></ComboBox></WrapPanel>
+  <WrapPanel><TextBlock Text="曝光時間（µs）"/><TextBox x:Name="Exposure" Width="85"/><TextBlock Text="增益"/><TextBox x:Name="Gain" Width="70"/><TextBlock Text="固定行頻（Hz）"/><TextBox x:Name="Rate" Width="88"/></WrapPanel>
+  <WrapPanel><Button x:Name="Advanced" Content="原相機設定…" Click="OpenAdvanced"/><Button x:Name="ImportIni" Content="匯入相機 settings.ini…" Click="Import"/><Button x:Name="ExportIni" Content="匯出相機及共用米輪 INI…" Click="Export"/></WrapPanel>
+  <WrapPanel><CheckBox x:Name="MasterLength" Content="Length 依主配方"/><CheckBox x:Name="MasterTrigger" Content="Trigger Mode 依主配方"/><TextBlock x:Name="LayoutInfo"/></WrapPanel>
+  <TextBlock x:Name="OriginalInfo"/>
+  <WrapPanel><Button x:Name="ApplyCamera" Click="Apply"/><TextBlock x:Name="Readback" TextWrapping="Wrap"/></WrapPanel>
+  <GroupBox Header="單機調機" Margin="0,8,0,0"><StackPanel Margin="8">
+   <WrapPanel><TextBlock Text="調機來源"/><ComboBox x:Name="TuneSource" SelectedIndex="0"><ComboBoxItem Content="實機相機"/><ComboBoxItem Content="模擬相機"/></ComboBox>
+    <Button x:Name="TuneStart" Content="開始預覽" Click="StartTune"/><Button x:Name="TuneApply" Content="套用曝光與增益" Click="StartTune"/>
+    <Button x:Name="TuneSnap" Content="拍一張" Click="StartTune"/><Button x:Name="TuneStop" Content="停止調機" Click="StopTune"/></WrapPanel>
+   <TextBlock Text="調機使用此機的固定行頻與原設定 Length。請在上方輸入曝光與增益，再按套用。"/>
+   <Border Background="#142F3D" Height="180" Margin="0,5"><Grid SizeChanged="TuneSizeChanged"><Image x:Name="TuneImage" Stretch="Uniform" MouseLeftButtonDown="PickTunePoint" ToolTip="依序點選波形起點與終點"/><Canvas IsHitTestVisible="False" ClipToBounds="True"><Line x:Name="TuneLine" Stroke="OrangeRed" StrokeThickness="1.5" Visibility="Collapsed"/></Canvas></Grid></Border>
+   <TextBlock x:Name="TuneFrameInfo"/>
+   <WrapPanel><TextBlock Text="波形起點 X,Y"/><TextBox x:Name="TuneFrom" Width="90" TextChanged="TunePointChanged"/><TextBlock Text="終點 X,Y"/><TextBox x:Name="TuneTo" Width="90" TextChanged="TunePointChanged"/>
+    <Button x:Name="TuneWave" Content="查看灰階波形" Click="ShowTuneWave"/><Button x:Name="TuneSave" Content="存快照…" Click="SaveTuneFrame"/></WrapPanel>
+   <TextBlock x:Name="TuneStatus" TextWrapping="Wrap"/>
+  </StackPanel></GroupBox>
+ </StackPanel>
+</UserControl>

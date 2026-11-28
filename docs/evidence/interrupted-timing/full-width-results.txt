@@ -1,0 +1,4 @@
+Evidence C:\Users\falcomu\Documents\Codex\程式撰寫 專案資料夾\現場使用的檢測軟體\TestRuns\timing-full-20261128-004812456
+PASS DI POLL: 2/2/40 ms observed in monitor; initial active and held level ignored. Opening edge snapshot: Sensor DI 輪詢　成功讀取 6 次　有效邊緣 1 次　最近間隔 0.001 ms　平均 16.344 ms　最長 40 ms　距上次讀值 0.04 ms
+PASS FULL WIDTH SensorDI 20261127-164813-055-730c412055984b8f8fa00e3c0a2dff62: 2 x 16384x20000 Gray8 TIFF, 655360000 decoded pixels matched, 40 frames/camera and one 6x10 tray.
+PASS FULL WIDTH CameraInput 20261127-164827-128-cc7ca44bea884751a04962061a10fda1: 2 x 16384x20000 Gray8 TIFF, 655360000 decoded pixels matched, 40 frames/camera and one 6x10 tray.
