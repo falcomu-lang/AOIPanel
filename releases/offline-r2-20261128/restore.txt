@@ -1,0 +1,9 @@
+Git tag offline-r2-20261128
+Project commit = 0d219b1390f8bdb265bb743b6bba14647dad52af
+Restored HEAD = 0d219b1390f8bdb265bb743b6bba14647dad52af
+Source bundle contains complete history. git fsck --full --no-dangling exit 0. Restored git status --porcelain empty.
+Build: Release x64, PE Machine 0x8664. SDK and formal detector references disabled.
+Restored output: AoiStation.exe, AoiStation.pdb
+76C2DFBCFE30128CDAC4A346BDE665812CA978FA9DE18EBAA95DCD0D2AAE729A  TestRuns\r2\AoiStation\bin\x64\Release\AoiStation.exe
+76C2DFBCFE30128CDAC4A346BDE665812CA978FA9DE18EBAA95DCD0D2AAE729A  TestRuns\r2\Acceptance\bin\x64\Release\AoiStation.exe
+76C2DFBCFE30128CDAC4A346BDE665812CA978FA9DE18EBAA95DCD0D2AAE729A  TestRuns/r2-exe/AoiStation.exe

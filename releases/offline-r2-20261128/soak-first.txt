@@ -1,0 +1,11 @@
+Evidence C:\Users\falcomu\Documents\Codex\程式撰寫 專案資料夾\現場使用的檢測軟體\TestRuns\r2\TestRuns\soak
+Monitor 0: max completed refresh gap 283 ms, 299 updates with partial frame counts
+Phase 0: accepted 10/10; max CAM1/2/3 call 376/388/279 ms; max UI pulse gap 189 ms; sampled resident 1, private 3989.6 MiB
+Monitor 1: max completed refresh gap 600 ms, 228 updates with partial frame counts
+Phase 1: accepted 5/10; max CAM1/2/3 call 603/602/601 ms; max UI pulse gap 533 ms; sampled resident 2, private 9376.8 MiB
+Monitor 2: max completed refresh gap 276 ms, 400 updates with partial frame counts
+Phase 2: accepted 8/10; max CAM1/2/3 call 1086/1068/1051 ms; max UI pulse gap 220 ms; sampled resident 2, private 5823.0 MiB
+System.Exception
+正常／積壓阻擋／恢復階段未覆蓋
+   於 Acceptance.Program.StorageSoak() 於 C:\Users\falcomu\Documents\Codex\程式撰寫 專案資料夾\現場使用的檢測軟體\TestRuns\r2\Acceptance\StorageSoak.cs: 行 0
+   於 Acceptance.Program.Main(String[] args) 於 C:\Users\falcomu\Documents\Codex\程式撰寫 專案資料夾\現場使用的檢測軟體\TestRuns\r2\Acceptance\Program.cs: 行 58

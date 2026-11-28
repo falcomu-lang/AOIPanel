@@ -1,5 +1,7 @@
 # 開發進度
 
+- 2026-11-28 已從完整備份還原 `offline-r2-20261128`（`0d219b1`）並獨立建置。Windows T01～T05、四種程序中斷復原、三機全尺寸跨盤、歷史回放及四項大圖測試通過。慢磁碟首輪因最後一次觸發時仍滿載而失敗；同版同條件複測通過，24 盤、72 張 TIFF 像素一致，6 次拒收全可查，恢復階段 10/10。下一項為用正式 DLL 在目標 IPC 量測每機三實例的吞吐量，另依現場程序驗證雙機首行、DI 脈寬與實體斷電復原。[還原與分項證據](releases/offline-r2-20261128/README.md) · [驗收報告](docs/驗收報告.md)
+
 - 2026-11-28 每機 1～3 幅、三機最多 9 幅及跨盤輪流送檢已通過 Windows Release x64 完整回歸（含 T01～T05）。全尺寸兩盤測試及複跑均為結束碼 0：A 的第 38、39 幅仍在運算時，三機均已開始 B 的第 1 幅；每次核對 240 幅及六張 TIFF 像素。設備入口用模擬 DI 驗證兩次拍攝、兩個盤號及 160 筆回傳。下一項為用正式 DLL 及目標 IPC 驗證九個獨立實例、量產節拍與容量。[驗收與重跑](docs/驗收報告.md) · [Windows 回歸](docs/evidence/per-camera-overlap-20261128/windows-regression.txt) · [全尺寸複跑](docs/evidence/per-camera-overlap-20261128/full-size-repeat.txt)
 
 - 2026-11-28 同機跨幅並行已通過 Windows Release x64 完整回歸（含 T01～T05）與三機全尺寸專項，兩者結束碼均為 0。第 17 幅仍在核心時，18 先完成、19 接手；3 運算加 7 排隊時警示一次，4 幅復歸。三機 16384 × 20000 各 40 幅均對回同一盤，三張 TIFF 解碼像素一致。設定頁、歷史時序、逾時隔離及容量拒收均通過。下一項為取得正式範本及 DLL 後驗證多實例與配方切換，在現場 IPC 核定並行上限。[驗收與重跑](docs/驗收報告.md#2026-11-28同機跨幅並行與檢測積壓) · [Windows 回歸](docs/evidence/inspection-schedule-20261128/windows-regression.txt) · [全尺寸結果](docs/evidence/inspection-schedule-20261128/full-size.txt)
