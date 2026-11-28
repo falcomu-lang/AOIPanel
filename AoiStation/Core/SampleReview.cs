@@ -69,13 +69,24 @@ namespace AoiStation
         }
         internal static string FrameBoxKey(int cam,FrameInspection f,int index)=>cam+"/frame/"+f.RawStart+"/"+index;
         internal static string SlotBoxKey(Slot s,int index)=>s.Camera+"/slot/"+s.Row+"/"+s.Column+"/"+index;
+        internal static string PresenceKey(Slot s)=>s.Camera+"/presence/"+s.Row+"/"+s.Column;
 
         internal void SaveMark(string id,HumanMark mark)
         {
             var tray=Read(id);var cam=tray.Cameras.Single(c=>c.Id==mark.Camera);
-            if(mark.Bounds==null || !mark.Bounds.Inside(cam.Width,tray.Config.TotalLines) || string.IsNullOrEmpty(mark.Key) ||
-                !new[]{"確認缺陷","誤判","待確認","漏檢","確認良品"}.Contains(mark.Status))
+            if(mark.Bounds==null || !mark.Bounds.Inside(cam.Width,tray.Config.TotalLines) || string.IsNullOrEmpty(mark.Key))
                 throw new InvalidDataException("複判狀態或原圖座標無效");
+            bool presence=mark.Key.Contains("/presence/");
+            if(presence)
+            {
+                var slot=tray.Slots.SingleOrDefault(s=>PresenceKey(s)==mark.Key && s.Camera==cam.Id);
+                if(slot==null || !slot.Final || Json.Write(slot.Bounds)!=Json.Write(mark.Bounds) || cam.Image==null ||
+                    !ProductCounts.RowsCovered(cam,slot.Bounds) ||
+                    (mark.Status!="人工確認有片" && mark.Status!="人工確認空位"))
+                    throw new InvalidDataException("片位複核須對應原盤已保存的相機、格位與原圖");
+            }
+            else if(!new[]{"確認缺陷","誤判","待確認","漏檢","確認良品"}.Contains(mark.Status))
+                throw new InvalidDataException("複判狀態無效");
             if(cam.Spans.Any(s=>s.Issue!=null && s.Start<mark.Bounds.End && s.Start+s.Count>mark.Bounds.Y))
                 throw new InvalidDataException("選取範圍包含缺行，請改選有影像證據的區域");
             using(var guard=new FileStream(FileFor(id,"review.lock"),FileMode.OpenOrCreate,FileAccess.Write,FileShare.None))

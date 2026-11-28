@@ -29,6 +29,7 @@ namespace AoiStation
         readonly MonitorViewModel monitor;
         readonly MonitorSnapshot screen=new MonitorSnapshot();
         readonly string sampleDir;
+        readonly string optionsPath;
         readonly DispatcherTimer refresh=new DispatcherTimer {Interval=TimeSpan.FromMilliseconds(180)};
         readonly DispatcherTimer player=new DispatcherTimer {Interval=TimeSpan.FromMilliseconds(180)};
         ReplayInput[] inputs=new ReplayInput[0],playingInputs;
@@ -65,9 +66,13 @@ namespace AoiStation
             }
             var args=Environment.GetCommandLineArgs();int historyArg=Array.IndexOf(args,"--history");
             string archivePath=historyArg>=0 && historyArg+1<args.Length?args[historyArg+1]:Path.Combine(root,"History");
-            string optionsPath=Path.Combine(root,"station.json");
-            Runtime=supplied??new Station(new Archive(archivePath),dll,File.Exists(optionsPath)?Json.Load<StationOptions>(optionsPath):null);
+            optionsPath=Path.Combine(supplied==null?root:(samples??supplied.Store.Root),"station.json");
+            Runtime=supplied??new Station(new Archive(archivePath),dll,File.Exists(optionsPath)?StationOptions.Load(optionsPath):null);
             InitializeComponent(); ChooseFiles=DialogFiles;InitDevices(supplied==null?root:sampleDir);
+            var scheduling=Runtime.ScheduleOptions;
+            ScheduleLimit.Text=Runtime.Queues().CameraLimit.ToString();
+            ScheduleWarning.Text=scheduling.InspectWarning.ToString();
+            ScheduleMessage.Text=string.Format("全站閒置時可套用。工作容量 {0} 幅，站台影像緩衝預算 {1:0.##} GiB。",scheduling.MaxJobs,scheduling.MaxBytes/1073741824.0);
             monitor=new MonitorViewModel(Runtime,RefreshView);DataContext=monitor;
             DllStatus.Text=Runtime.DetectorVersion==null?"檢測 DLL 未載入 · "+(dllMessage??"未提供介接器"):"檢測 DLL　"+Runtime.DetectorVersion;
             SetLayout(new Layout()); ((RadioButton)Nav.Children[0]).IsChecked=true;
@@ -82,6 +87,19 @@ namespace AoiStation
             var dialog=new OpenFileDialog {Filter=filter,Multiselect=many};
             if(many)dialog.Title="載入同盤原圖 · CAM1～CAM3 檔名自動辨識；其他檔名依啟用相機編號順序選取";
             return dialog.ShowDialog(this)==true?dialog.FileNames:null;
+        }
+        void SaveScheduleClick(object sender,RoutedEventArgs e)
+        {
+            try
+            {
+                int limit,warning;
+                if(!int.TryParse(ScheduleLimit.Text,out limit) || !int.TryParse(ScheduleWarning.Text,out warning))
+                    throw new InvalidDataException("請輸入整數幅數");
+                Runtime.ConfigureSchedule(limit,warning,optionsPath);
+                ScheduleMessage.Text="已套用　每支相機上限 "+limit+" 幅，全站未完成達 "+warning+" 幅警示";
+                RefreshView();
+            }
+            catch(Exception ex){ScheduleMessage.Text="套用失敗　"+ex.GetBaseException().Message;}
         }
         void Navigate(object sender,RoutedEventArgs e)
         {
@@ -298,7 +316,8 @@ namespace AoiStation
             if(t==null || s==null)return "點選盤面片位查看原圖座標與判定";
             return string.Format("{0}　整盤第 {2} 列、第 {1} 行　CAM {3}　{4}　{5}\n原圖片位 ({6}, {7})　{8} × {9} px　{10}",
                 t.Id,s.Row,s.Column,s.Camera,t.CaptureOnly && !s.Final?"未檢測（取像中）":ProductCounts.DisplayState(t,s),s.Reason,s.Bounds.X,s.Bounds.Y,s.Bounds.W,s.Bounds.H,
-                (t.Config.Cameras==null?"":"相機內第 "+(s.Column-t.Config.ColumnOffset(s.Camera))+" 列、第 "+s.Row+" 行　")+string.Join("　",s.Defects.Select(d=>d.Caption()+" ("+d.Bounds.X+", "+d.Bounds.Y+") 幅 "+string.Join(",",d.Frames))));
+                (t.Config.Cameras==null?"":"相機內第 "+(s.Column-t.Config.ColumnOffset(s.Camera))+" 列、第 "+s.Row+" 行　")+string.Join("　",s.Defects.Select(d=>d.Caption()+" ("+d.Bounds.X+", "+d.Bounds.Y+") 幅 "+string.Join(",",d.Frames))))+
+                "\n掃描行 "+s.Bounds.Y+"～"+(s.Bounds.End-1)+"　"+ProductCounts.ReviewHint(t,s);
         }
         internal Action<string> MonitorTrace;
         void RefreshView()
@@ -315,6 +334,7 @@ namespace AoiStation
             var nextInputs=NextInputs(false);
             SourceStatus.Text="回放取像　／　"+(pendingPlans?.Count(p=>p.Enabled)??nextInputs.Length)+" 支預選　已載入 "+nextInputs.Length+" 支　"+(t==null?"":t.Config.Clock);
             monitor.Update(t,nextInputs,q);
+            Queues.Foreground=string.IsNullOrEmpty(q.Warning) && q.TimedOutRunning==0?Brushes.Black:Brushes.DarkRed;
             CurrentCard.Render("目前取像盤",t,selectedSlot);PreviousCard.Render("上一盤",screen.Previous,selectedSlot);
             FrameStatus.Visibility=t?.FrameOnly==true?Visibility.Visible:Visibility.Collapsed;
             if(t?.FrameOnly==true)
@@ -326,6 +346,7 @@ namespace AoiStation
             MonitorTiming.Text=string.Join("\n",new[]{screen.Current,screen.Previous}.Where(v=>v!=null).Select(v=>
                 (v==screen.Current?"目前盤 ":"上一盤 ")+v.Id+CameraTiming.Backlog(v)+"\n"+CameraTiming.DescribeTray(v)+"\n"+string.Join("\n",v.Cameras.Select(CameraTiming.Describe))));
             Detail.Text=SlotText(selectedTray,selectedSlot);
+            OpenSlotPixels.IsEnabled=selectedSlot!=null;
             if(screen.Event!=null && screen.Event!=shownEvent)
             {shownEvent=screen.Event;Events.Text=string.Join("\n",screen.Events);}
             if(selectedSlot!=null)
@@ -452,6 +473,9 @@ namespace AoiStation
                 "　可信起點 "+c.FirstTrustedLine+"　最後有效行 "+c.LastValidLine+"　切盤截止（不含）"+c.CutExclusive+"\n"+
                 string.Join("\n",c.Spans.Select(a=>"幅 "+a.Frame+"　"+a.Start+"–"+(a.Start+a.Count-1)+"　"+(a.Issue??"有效")))));
             HistoryCamera.ItemsSource=t?.Cameras.Select(c=>"CAM "+c.Id).ToList();HistoryCamera.SelectedIndex=t==null?-1:0;
+            if(t!=null)
+                foreach(var c in t.Cameras.Where(c=>c.InspectionSchedule.Count>0))
+                    HistorySnapshot.Text+="\n逐幅檢測排程\n"+string.Join("\n",c.InspectionSchedule);
             var trace=t?.Burst;
             HistoryBurst.Text=trace?.Describe()??(t?.Config.DeviceReadings!=null?"此盤無逐機定幅開盤時序　實體首行同步待上機確認":"");
             HistoryBurst.Visibility=string.IsNullOrEmpty(HistoryBurst.Text)?Visibility.Collapsed:Visibility.Visible;
@@ -490,7 +514,7 @@ namespace AoiStation
             if(history!=null && c>0)
             {
                 AddMarks(marks,history,c,HistoryOverlay.IsChecked==true,ShowGaps.IsChecked==true,Brushes.Red);
-                if(historySlot!=null && historySlot.Camera==c && HistoryOverlay.IsChecked==true)marks.Add(new Mark{Box=historySlot.Bounds,Color=Brushes.Cyan});
+                if(historySlot!=null && historySlot.Camera==c)marks.Add(new Mark{Box=historySlot.Bounds,Color=Brushes.Cyan});
                 DefectList.ItemsSource=history.Slots.Where(k=>k.Camera==c && (historySlot==null || k==historySlot)).SelectMany(k=>k.Defects.Select((d,i)=>
                     new CropItem {Key=Archive.SlotBoxKey(k,i),Caption="第 "+k.Column+" 列、第 "+k.Row+" 行"+"　"+d.Caption()+" ("+d.Bounds.X+", "+d.Bounds.Y+")",Defect=d,
                         Photo=d.Crop==null?null:Raster.Load(Runtime.Store.FileFor(history.Id,d.Crop)).Bitmap()}))
@@ -502,6 +526,15 @@ namespace AoiStation
             }else DefectList.ItemsSource=null;
             RenderReviews(c,marks);
             HistoryImage.Set(historyBitmap,marks);
+            LocateSlot.IsEnabled=historySlot!=null && historyBitmap!=null;
+            bool canReview=LocateSlot.IsEnabled && humanLog!=null && historySlot.Final &&
+                ProductCounts.RowsCovered(history.Cameras[index],historySlot.Bounds);
+            MarkOccupied.IsEnabled=MarkEmpty.IsEnabled=canReview;
+            if(historySlot!=null)
+            {
+                var note=humanLog?.Latest().FirstOrDefault(m=>m.Key==Archive.PresenceKey(historySlot));
+                if(note!=null)HistoryDetail.Text+="\n人工複核　"+ProductCounts.ManualPresenceHint(history,historySlot,note)+"　"+note.Reviewer;
+            }
         }
         void PickDefect(object s,SelectionChangedEventArgs e){var d=DefectList.SelectedItem as CropItem;if(d!=null)
             {

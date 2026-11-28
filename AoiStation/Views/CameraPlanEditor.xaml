@@ -6,6 +6,8 @@
     <ComboBox x:Name="InspectionMode" SelectionChanged="ChangeMode"><ComboBoxItem Content="頭尾"/><ComboBoxItem Content="頭中尾"/><ComboBoxItem Content="全幅"/></ComboBox></WrapPanel>
    <WrapPanel><TextBlock Text="固定空位編號"/><TextBox x:Name="FixedEmpty" MinWidth="110"/>
     <TextBlock Text="留白表示空位可變；由左至右再逐行編號，自 1 起算，以逗號分隔。"/></WrapPanel>
+   <WrapPanel><Button x:Name="CalibrateGrid" Click="CalibrateClick" Content="從滿盤原圖校正格線…"/>
+    <Button x:Name="ClearGrid" Click="ClearGridClick" Content="恢復均分"/><TextBlock x:Name="GridInfo" TextWrapping="Wrap"/></WrapPanel>
    <StackPanel x:Name="Files"/>
   </StackPanel>
  </StackPanel>

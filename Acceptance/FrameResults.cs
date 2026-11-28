@@ -11,8 +11,9 @@ namespace Acceptance
 {
     partial class Program
     {
-        class FrameFixture : IFrameDetector
+        class FrameFixture : IFrameDetector,IDetectorWorkerFactory
         {
+            public IDetector CreateWorker()=>new FrameFixture();
             public string Version {get{return "acceptance-frame-only";}}
             public void ValidateRecipe(int camera,Recipe recipe){}
             public Task<Reply> InspectAsync(Job job,CancellationToken token)

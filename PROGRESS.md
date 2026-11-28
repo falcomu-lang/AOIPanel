@@ -1,5 +1,19 @@
 # 開發進度
 
+- 2026-11-28 每機 1～3 幅、三機最多 9 幅及跨盤輪流送檢已通過 Windows Release x64 完整回歸（含 T01～T05）。全尺寸兩盤測試及複跑均為結束碼 0：A 的第 38、39 幅仍在運算時，三機均已開始 B 的第 1 幅；每次核對 240 幅及六張 TIFF 像素。設備入口用模擬 DI 驗證兩次拍攝、兩個盤號及 160 筆回傳。下一項為用正式 DLL 及目標 IPC 驗證九個獨立實例、量產節拍與容量。[驗收與重跑](docs/驗收報告.md) · [Windows 回歸](docs/evidence/per-camera-overlap-20261128/windows-regression.txt) · [全尺寸複跑](docs/evidence/per-camera-overlap-20261128/full-size-repeat.txt)
+
+- 2026-11-28 同機跨幅並行已通過 Windows Release x64 完整回歸（含 T01～T05）與三機全尺寸專項，兩者結束碼均為 0。第 17 幅仍在核心時，18 先完成、19 接手；3 運算加 7 排隊時警示一次，4 幅復歸。三機 16384 × 20000 各 40 幅均對回同一盤，三張 TIFF 解碼像素一致。設定頁、歷史時序、逾時隔離及容量拒收均通過。下一項為取得正式範本及 DLL 後驗證多實例與配方切換，在現場 IPC 核定並行上限。[驗收與重跑](docs/驗收報告.md#2026-11-28同機跨幅並行與檢測積壓) · [Windows 回歸](docs/evidence/inspection-schedule-20261128/windows-regression.txt) · [全尺寸結果](docs/evidence/inspection-schedule-20261128/full-size.txt)
+
+- 2026-11-28 標準 Release x64 已整合逐機格線校正、缺片提示與點格複核。三機七盤全尺寸驗收及 Windows 完整回歸（含 T01～T05）結束碼均為 0。錯尺寸校正擋住觸發，漏拍 500 行、預留空位與可變空位皆無缺片誤報，僅取像盤人工複核後仍為未檢測。下一項為帶現場滿盤樣本驗證不同盤的對位穩定性；正式檢測元件的空位辨識能力待 DLL。[操作與重跑](docs/格線校正與片位複核.md) · [七盤結果](docs/evidence/grid-review-20261128/trays.csv) · [Windows 完整回歸](docs/evidence/grid-review-20261128/windows-regression.txt)
+
+- 2026-11-28 三機全尺寸專項通過。監控一次觸發產生一盤 9 列 × 10 行。三機各收 40 幅 × 500 行，原盤與回放盤六張 16384 × 20000 TIFF 均與各自輸入一致。重開歷史依流水號查回，監控與歷史各 90 次點選均對回正確相機、相機內位置及像素。單步 40 次核對三機幅序、行號與重疊。單、雙、三機全尺寸及 Windows 完整回歸（含 T01～T05）結束碼均為 0。下一項現場工作為量測 DI 脈寬、實體首行同步及 IPC 斷電復原。[三機結果](docs/evidence/triple-full-20261128/results.txt) · [180 筆點選](docs/evidence/triple-full-20261128/slots.csv) · [Windows 回歸](docs/evidence/triple-full-20261128/windows-regression.txt)
+
+- 2026-11-28 雙機全尺寸離線驗收通過。監控一次觸發只開一盤 6 列 × 10 行，CAM 1、CAM 2 各收 40 幅 × 500 行，兩張 16384 × 20000 TIFF 的解碼像素與各自原圖一致。監控、重開後的歷史各點 60 格，盤號、相機、相機內座標及像素皆相符。按原設定單步 40 次，核對兩機每幅的行範圍、重疊及回放盤來源。雙機專項、單機全尺寸複驗與 Windows 完整回歸（含 T01～T05）結束碼均為 0。下一項現場驗證為 DI 脈寬、雙機首行同步及實體斷電復原。[雙機證據](docs/evidence/dual-full-20261128/results.txt) · [120 筆點選](docs/evidence/dual-full-20261128/slots.csv) · [完整回歸](docs/evidence/dual-full-20261128/windows-regression.txt)
+
+- 2026-11-28 單機全尺寸範例與 Windows 監控入口驗收通過。以 CAM 1 的 16384 × 20000 Gray8 原圖觸發一次，保存一盤 40 幅 × 500 行。全圖像素 SHA-256 與原圖一致；重開歷史依流水號查回後，40 次單步均核對原幅及重疊行範圍，原盤與回放盤的 TIFF 檔案也均與輸入一致。專項驗收結束碼 0。下一項現場驗證仍為 DI 脈寬、雙機首行與實體斷電復原。[操作與重跑](README.md#用一張全尺寸-cam-1-原圖模擬一盤) · [實測紀錄](docs/evidence/single-full-20261128/results.txt)
+
+- 2026-11-28 正式基準備份已在本機授權目錄完成收件與還原演練。從收件副本還原 `baseline-2026-11-28`，兩筆提交、標籤及發行清單六個 SHA-256 均吻合。從還原專案的 `Acceptance/bin/x64/Release` 執行離線回歸，T01～T05 通過，結束碼 0。廠商 DLL 與開發機設備設定另存於交付包。下一項為取得授權的外接碟或 NAS 後複驗，並從目標 IPC 收齊 CCF、配方及設備設定。[備份還原紀錄](docs/evidence/backup-20261128/restore-results.txt) · [回歸輸出](docs/evidence/backup-20261128/exit-stdout.txt) · [結束碼](docs/evidence/backup-20261128/exit-code.txt)
+
 - 正式基準 `baseline-2026-11-28` 已完成乾淨副本接手演練。Windows 完整回歸與不載入外部 DLL 的離線邏輯回歸均為結束碼 0，修訂的交接文件與實測紀錄隨基準保存。[兩份驗收輸出與回退指令](releases/2026-11-28/README.md)
 
 - 2026-11-28 正式主檔建立本機 Git 基準與維護入口。原先在暫存測試目錄的斷電測試包、已驗收的 Release x64 成品、SHA-256 及回歸紀錄已移存至[固定發行目錄](releases/2026-11-28/README.md)。接手時先讀 [AGENTS.md](AGENTS.md)；下一項現場工作是確認 IPC、存圖磁碟與操作人員後執行實體失電驗收。

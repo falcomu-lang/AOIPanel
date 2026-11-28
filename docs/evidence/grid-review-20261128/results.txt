@@ -1,0 +1,16 @@
+Evidence C:\Users\falcomu\Documents\Codex\程式撰寫 專案資料夾\現場使用的檢測軟體\TestRuns\grid-release-20261128-121725862\grid-review
+PASS GRID SETUP: drew two boxes on each CAM, previewed and saved the three grids; wrong reference width blocked trigger
+PASS GRID full 20261128-041807-043-537f4dda8d45475990fdfd2a969a780c: 90 mapped slots, suspects=0, invalid=0, missing=0
+PASS GRID REVIEW full: monitor crop and reopened historical TIFF match selected camera, native bounds and fixture pixel
+PASS GRID one 20261128-041834-031-4a98243401ff4b938ef2dbad3829e866: 90 mapped slots, suspects=1, invalid=0, missing=1
+PASS GRID REVIEW one: monitor crop and reopened historical TIFF match selected camera, native bounds and fixture pixel
+PASS GRID row 20261128-041902-751-b2a59c3e2be04dec9b76d4af2f351f68: 90 mapped slots, suspects=9, invalid=0, missing=9
+PASS GRID REVIEW row: monitor crop and reopened historical TIFF match selected camera, native bounds and fixture pixel
+PASS GRID gap 20261128-041948-157-5c1c8fe7bc1c43e499e6abdf9961eb2c: 90 mapped slots, suspects=0, invalid=3, missing=未確認
+PASS GRID REVIEW gap: monitor crop and reopened historical TIFF match selected camera, native bounds and fixture pixel
+PASS GRID reserved 20261128-042022-010-f363c8afccc346e8be6e8f0639c3d26d: 90 mapped slots, suspects=0, invalid=0, missing=0
+PASS GRID REVIEW reserved: monitor crop and reopened historical TIFF match selected camera, native bounds and fixture pixel
+PASS GRID variable 20261128-042045-854-372ab4e6d42d4decb6c3caa9b8cf29a5: 90 mapped slots, suspects=0, invalid=0, missing=0
+PASS GRID REVIEW variable: monitor crop and reopened historical TIFF match selected camera, native bounds and fixture pixel
+PASS GRID capture 20261128-042106-751-6f1a33e7220f4ad48264dd03b4a1e71c: 90 mapped slots, suspects=0, invalid=0, missing=未檢測
+PASS GRID REVIEW capture: monitor crop and reopened historical TIFF match selected camera, native bounds and fixture pixel

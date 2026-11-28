@@ -1,0 +1,13 @@
+{
+  "MasterName": "三機全尺寸 9 列 10 行",
+  "FrameHeight": 500,
+  "Frames": 40,
+  "Overlap": 50,
+  "Clock": "Encoder",
+  "OnlyAbnormal": false,
+  "Cameras": [
+    { "Camera": 1, "Enabled": true, "Columns": 3, "Rows": 10, "ExpectedProducts": 30, "Mode": "全幅", "Full": "參數/CAM1/全幅.json" },
+    { "Camera": 2, "Enabled": true, "Columns": 3, "Rows": 10, "ExpectedProducts": 30, "Mode": "全幅", "Full": "參數/CAM2/全幅.json" },
+    { "Camera": 3, "Enabled": true, "Columns": 3, "Rows": 10, "ExpectedProducts": 30, "Mode": "全幅", "Full": "參數/CAM3/全幅.json" }
+  ]
+}

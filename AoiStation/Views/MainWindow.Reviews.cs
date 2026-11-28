@@ -12,6 +12,38 @@ namespace AoiStation
     public partial class MainWindow
     {
         ReviewLog humanLog;
+        async void OpenSlotPixelsClick(object sender,RoutedEventArgs e)
+        {
+            var tray=selectedTray;var slot=selectedSlot;
+            if(tray==null || slot==null)return;
+            try
+            {
+                string detail=SlotText(tray,slot);
+                var pixels=await Task.Run(()=>Runtime.ReviewPixels(tray.Id,slot.Camera,slot.Bounds));
+                if(!IsLoaded)return;
+                var picture=new ImageViewer();
+                var header=new TextBlock{Text=detail,TextWrapping=TextWrapping.Wrap,Margin=new Thickness(8)};
+                var panel=new DockPanel();DockPanel.SetDock(header,Dock.Top);panel.Children.Add(header);panel.Children.Add(picture);
+                var dialog=new Window{Owner=this,Title="片位原圖 · CAM "+slot.Camera,Content=panel,
+                    Width=760,Height=520,WindowStartupLocation=WindowStartupLocation.CenterOwner};
+                picture.Set(pixels,null);dialog.ShowDialog();
+            }
+            catch(Exception ex){Fail(ex);}
+        }
+        void LocateSlotClick(object sender,RoutedEventArgs e)
+        {
+            if(historySlot!=null && historyBitmap!=null)HistoryImage.Locate(historySlot.Bounds);
+        }
+        void ReviewPresenceClick(object sender,RoutedEventArgs e)
+        {
+            try
+            {
+                if(historySlot==null || historyBitmap==null)return;
+                SaveHuman(new HumanMark{Key=Archive.PresenceKey(historySlot),Camera=historySlot.Camera,Bounds=historySlot.Bounds,
+                    Source="第 "+historySlot.Column+" 列、第 "+historySlot.Row+" 行",Status=sender==MarkEmpty?"人工確認空位":"人工確認有片",Note=ReviewNote.Text.Trim()});
+            }
+            catch(Exception ex){ReviewMessage.Text=ex.Message;}
+        }
         bool replayingStandard;
         void VerifySampleLayout(Layout layout,ReplayInput[] group)
         {
@@ -78,7 +110,7 @@ namespace AoiStation
                 if(machine!=null && status==null)throw new InvalidOperationException("請選擇複判狀態");
                 SaveHuman(new HumanMark{Camera=history.Cameras[HistoryCamera.SelectedIndex].Id,Key=machine?.Key??old.Key,
                     Bounds=machine?.Defect.Bounds??old.Bounds,Source=machine?.Defect.Kind??old.Source,
-                    Status=status??old.Status,Note=ReviewNote.Text.Trim()});
+                    Status=old!=null && old.Key.Contains("/presence/")?old.Status:status??old.Status,Note=ReviewNote.Text.Trim()});
             }catch(Exception ex){ReviewMessage.Text=ex.Message;}
         }
         void DrawMissClick(object sender,RoutedEventArgs e)=>DrawReview("漏檢");

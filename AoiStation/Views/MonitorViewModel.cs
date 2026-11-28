@@ -1,5 +1,6 @@
 using System;
 using System.Collections.ObjectModel;
+using System.Linq;
 using System.ComponentModel;
 using System.Runtime.CompilerServices;
 using System.Windows.Input;
@@ -45,8 +46,10 @@ namespace AoiStation
         }
         public void Update(Tray tray,ReplayInput[] next,QueueStatus q)
         {
-            Source=q.Source;
-            Backlog=string.Format("全站待檢 {0} 幅　／　最久 {1:F1} 秒　／　待存圖 {2} 盤　{3}",q.Jobs,q.OldestSeconds,q.Saves,q.Warning);
+            Source=q.Source+"\n"+string.Join("\n",q.Cameras.Select(c=>string.Format("CAM {0}　運算 {1}　排隊 {2}　最久排隊 {3:F1} 秒",c.Camera,c.Running,c.Queued,c.WaitSeconds)));
+            Backlog=string.Format("未完成 {0} 幅　運算 {1}/{2}　排隊 {3}　最久排隊 {4:F1} 秒　待存圖 {5} 盤　{6}",
+                q.Jobs,q.Running,q.Limit,q.Queued,q.QueueSeconds,q.Saves,q.Warning);
+            if(q.TimedOutRunning>0)Backlog+="　逾時仍佔用 "+q.TimedOutRunning+" 幅";
             if(q.Warning!="")Backlog+="　"+q.Source;
             int n=tray?.Cameras.Count??next.Length;
             while(Cameras.Count<n)Cameras.Add(new CameraStatusCard());
@@ -65,6 +68,10 @@ namespace AoiStation
                     card.Label=prefix+(c.CompleteFrames==tray.Config.Frames?"取像完成":tray.Closed?"取像不完整":"取像中");
                     card.Count=c.CompleteFrames+" / "+tray.Config.Frames+" 幅";card.Recipe=c.Recipe.Name+"　"+c.Recipe.Version+"\n"+ProductCounts.For(tray,c.Id).Description();
                 }
+                int camera=tray?.Cameras[i].Id??next[i].Settings.CameraId;
+                var load=q.Cameras.FirstOrDefault(c=>c.Camera==camera);
+                if(load!=null)
+                    card.Label+=string.Format("　運算 {0}/{1}　排隊 {2}　最久 {3:F1} 秒",load.Running,q.CameraLimit,load.Queued,load.WaitSeconds);
             }
         }
     }

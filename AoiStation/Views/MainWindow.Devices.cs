@@ -150,6 +150,8 @@ namespace AoiStation
                 else profile.Validate(cfg);
                 var tag=ExternalId.Text;
                 bool scan=PerTrayCode.IsChecked==true;
+                bool captureOnly=Mode.SelectedIndex==0;
+                if(!captureOnly && Runtime.DetectorVersion==null)throw new InvalidOperationException("正式 DLL 未載入，請選僅取像");
                 await Task.Run(()=>
                 {
                     var rig=simulated??CreateRig();var transport=new DeviceTransport(rig,profile,Runtime.AcquisitionIdleTimeoutMs);
@@ -159,7 +161,7 @@ namespace AoiStation
                         var info=profile.Selected(cfg).Select(c=>rig.Connect(c,cfg)).ToArray();
                         var cameras=info.Select(c=>new InputCamera{CameraId=c.Camera,Width=c.Width,Format=PixelFormats.Gray8}).ToArray();
                         cfg.DeviceReadings=info;
-                        var next=new TriggerSettings{Layout=cfg,Cameras=cameras,CaptureOnly=true,ExternalId=tag,ScanEachTray=scan};
+                        var next=new TriggerSettings{Layout=cfg,Cameras=cameras,CaptureOnly=captureOnly,ExternalId=tag,ScanEachTray=scan};
                         session=new SaperaSession(Runtime,transport,info.Max(c=>c.Camera),()=>next);
                         session.Start();
                         hardwareBytes=Station.TrayBufferBytes(cfg,cameras);hardwareDiskBytes=Station.TrayDiskBytes(cfg,cameras);
@@ -208,7 +210,7 @@ namespace AoiStation
             cfg.DeviceSettings=hardwareLayout.DeviceSettings;cfg.DeviceReadings=readings;
             if(!cfg.DeviceSettings.Selected(cfg).Select(c=>c.Id).SequenceEqual(readings.Select(c=>c.Camera)))throw new InvalidOperationException("啟用相機已變更，請先停止實機並重新啟動");
             var cameras=readings.Select(c=>new InputCamera{CameraId=c.Camera,Width=c.Width,Format=PixelFormats.Gray8}).ToArray();
-            hardware.ReplaceNext(new TriggerSettings{Layout=cfg,Cameras=cameras,CaptureOnly=true,ExternalId=ExternalId.Text,ScanEachTray=PerTrayCode.IsChecked==true});
+            hardware.ReplaceNext(new TriggerSettings{Layout=cfg,Cameras=cameras,CaptureOnly=Mode.SelectedIndex==0,ExternalId=ExternalId.Text,ScanEachTray=PerTrayCode.IsChecked==true});
             hardwareBytes=Station.TrayBufferBytes(cfg,cameras);hardwareDiskBytes=Station.TrayDiskBytes(cfg,cameras);
             hardwareLayout=cfg;
         }
@@ -234,7 +236,7 @@ namespace AoiStation
             }
             bool idle=hardware==null && !hardwareBusy && !busy;
             CaptureSource.IsEnabled=!hardwareBusy && !busy && hardware==null && (replay==null || replay.Done);
-            Mode.IsEnabled=!IsHardware;
+            Mode.IsEnabled=!IsHardware || (idle && Runtime.DetectorVersion!=null);
             var configured=hardware!=null?hardwareLayout:selectedLayout;
             long length=configured.TotalLines;
             bool wheelClock=configured.Clock=="Encoder";
@@ -297,7 +299,7 @@ namespace AoiStation
             ManualTrayButton.IsEnabled=reason==null;
             NextReady.Text=reason==null?"下一盤已就緒 · 等待"+live.StartDescription:"下一盤未就緒　"+reason;
             NextReady.Foreground=reason==null?Brushes.DarkGreen:Brushes.DarkRed;
-            NextConfiguration.Text=(pendingName??"尚未選用主配方")+"　僅取像\n"+(pendingPlans==null?"":PlanSummary(hardware!=null?hardwareLayout:selectedLayout));
+            NextConfiguration.Text=(pendingName??"尚未選用主配方")+"　"+(Mode.SelectedIndex==0?"僅取像":"生產檢測")+"\n"+(pendingPlans==null?"":PlanSummary(hardware!=null?hardwareLayout:selectedLayout));
             NextConfiguration.ToolTip=null;
         }
     }

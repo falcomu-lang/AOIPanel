@@ -1,0 +1,19 @@
+{
+  "MasterName": "CAM 1 整盤離線模擬",
+  "FrameHeight": 500,
+  "Frames": 40,
+  "Overlap": 50,
+  "Clock": "Encoder",
+  "OnlyAbnormal": false,
+  "Cameras": [
+    {
+      "Camera": 1,
+      "Enabled": true,
+      "Columns": 2,
+      "Rows": 10,
+      "ExpectedProducts": 20,
+      "Mode": "全幅",
+      "Full": "參數/全幅.json"
+    }
+  ]
+}

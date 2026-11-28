@@ -207,11 +207,14 @@ namespace Acceptance
             Pump(()=>((TextBlock)view.FindName("Number")).Text.Contains(tray.Id) &&
                 grid.Children.OfType<Button>().Count()==columns*10,"盤號與可操作片位數");
             Check(((TextBlock)view.FindName("Number")).Text.Contains(tray.Id+"　"+columns+" 列 × 10 行") && grid.Columns==columns+1,"盤號或軸向錯誤");
+            var historyImages=new Dictionary<int,Raster>();
             for(int row=1;row<=10;row++)for(int col=1;col<=columns;col++)
             {
                 var button=(Button)grid.Children[row*(columns+1)+col];
                 button.RaiseEvent(new RoutedEventArgs(Button.ClickEvent,button));
-                int camera=cameras[(col-1)/3],local=(col-1)%3+1,x=(local-1)*40,y=(row-1)*tray.Config.TotalLines/10;
+                int camera=cameras[(col-1)/3],local=(col-1)%3+1,y=(row-1)*tray.Config.TotalLines/10;
+                var record=tray.Cameras.Single(c=>c.Id==camera);
+                int x=(local-1)*record.Width/3;
                 var detail=Ui<TextBlock>(w,history?"HistoryDetail":"Detail").Text;
                 Check(detail.Contains(tray.Id) && detail.Contains("整盤第 "+col+" 列、第 "+row+" 行　CAM "+camera)
                     && detail.Contains("相機內第 "+local+" 列、第 "+row+" 行") && detail.Contains("("+x+", "+y+")"),"片位明細 "+detail);
@@ -222,8 +225,9 @@ namespace Acceptance
                     var viewer=Ui<ImageViewer>(w,"HistoryImage");var tile=(Image)viewer.FindName("Tile");
                     Pump(()=>tile.Source!=null,"歷史原圖像素");
                     Check(FirstPixel((BitmapSource)tile.Source)==camera*40,"歷史原圖內容錯機");
-                    var record=tray.Cameras.Single(c=>c.Id==camera);
-                    var image=Raster.Load(w.Runtime.Store.FileFor(tray.Id,record.Image));
+                    Raster image;
+                    if(!historyImages.TryGetValue(camera,out image))
+                        historyImages.Add(camera,image=Raster.Load(w.Runtime.Store.FileFor(tray.Id,record.Image)));
                     pixel=image.Bytes[y*image.Stride+x];
                 }
                 else

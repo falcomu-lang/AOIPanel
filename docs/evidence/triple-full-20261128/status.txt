@@ -1,0 +1,4 @@
+triple-full exit=0
+dual-full exit=0
+single-full exit=0
+windows exit=0

@@ -61,10 +61,21 @@ namespace Acceptance
                 if(args.Contains("--burst-recovery")){StartLargeApplication();BurstRecoveryWindow();return 0;}
                 if(args.Contains("--burst-large")){StartLargeApplication();BurstWindow(true);return 0;}
                 if(args.Contains("--large-images")){LargeImages();return 0;}
+                if(args.Contains("--make-dual-images")){WriteGridImages(root,2);return 0;}
+                if(args.Contains("--make-triple-images")){WriteGridImages(root,3);return 0;}
+                if(args.Contains("--single-full")){FullImageReplay("單機16384x20000",1);return 0;}
+                if(args.Contains("--dual-full")){FullImageReplay("雙機16384x20000",2);return 0;}
+                if(args.Contains("--triple-full")){FullImageReplay("三機16384x20000",3);return 0;}
+                if(args.Contains("--grid-review")){GridReviewCases();return 0;}
                 if(args.Contains("--large-tuning")){LargeTuning();return 0;}
                 if(args.Contains("--large-equipment")){LargeEquipment();return 0;}
                 if(args.Contains("--large-noise")){NoiseImages();return 0;}
-                RoundTrip();RetryInterruptedStep();TriggerDuringRowWrite();CrashCases();
+                if(args.Contains("--schedule-full")){FullSizeSchedule();return 0;}
+                if(args.Contains("--inspection-schedule"))
+                {
+                    Samples.CreateSmall(Path.Combine(root,"samples"));InspectionScheduling();StartLargeApplication();ScheduleWindow();return 0;
+                }
+                RoundTrip();InspectionScheduling();RetryInterruptedStep();TriggerDuringRowWrite();CrashCases();
                 T01();T02();T03();T04();T05();Failures();ImageFormats();FrameResults();ReviewEvidence();MasterLogic();QuantityEvidenceGaps();OfflineRecovery();
                 if(args.Contains("--windows"))WindowsFlow();
                 return 0;

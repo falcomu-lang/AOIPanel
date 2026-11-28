@@ -15,6 +15,7 @@ namespace AoiStation
         public int ExpectedProducts { get; set; } = 30;
         // Local slot numbers run left to right, then top to bottom, starting at one.
         public int[] FixedEmptySlots { get; set; }
+        public GridCalibration Grid { get; set; }
         public string Mode { get; set; } = "頭中尾";
         public string Head { get; set; }
         public string Middle { get; set; }
@@ -48,6 +49,7 @@ namespace AoiStation
                 FixedEmptySlots.Distinct().Count() != FixedEmptySlots.Length ||
                 FixedEmptySlots.Any(n => n < 1 || n > Rows * Columns)))
                 throw new InvalidDataException("CAM " + Camera + " 固定空位須在格位範圍內、不重複，數量等於格位數減預計片數");
+            Grid?.Validate(Columns, Rows);
             foreach(var part in RequiredParameters())
                 if(string.IsNullOrWhiteSpace(part.Value))
                     throw new InvalidDataException("CAM "+Camera+" 缺少"+part.Key+"參數");

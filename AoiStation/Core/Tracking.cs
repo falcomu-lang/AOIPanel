@@ -102,6 +102,9 @@ namespace AoiStation
         {
             var cells=recipe.Parameters.Cells;
             var plan=cfg.ActiveCameras()?.Single(p=>p.Camera==camera);
+            var grid=plan?.Grid;
+            if(grid!=null && (grid.Width!=width || grid.Height!=cfg.TotalLines))
+                throw new InvalidDataException("CAM "+camera+" 格線校正使用 "+grid.Width+" × "+grid.Height+" 原圖，與本盤尺寸不符");
             if(cells==null)
             {
                 int lane=plan==null && cfg.CameraIds!=null?Array.IndexOf(cfg.CameraIds,camera):camera-1;
@@ -118,7 +121,7 @@ namespace AoiStation
                 {
                     int y=(int)((long)row*cfg.TotalLines/rows);
                     int x=(int)((long)(col-first)*width/(last-first));
-                    maps.Add(new CellMap { Row=row+1,Column=col+1,Bounds=new Box {X=x,Y=y,
+                    maps.Add(new CellMap { Row=row+1,Column=col+1,Bounds=grid?.Cell(col-first,row)??new Box {X=x,Y=y,
                         W=(int)((long)(col+1-first)*width/(last-first))-x,H=(int)((long)(row+1)*cfg.TotalLines/rows)-y} });
                 }
                 cells=maps.ToArray();

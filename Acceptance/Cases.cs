@@ -12,7 +12,7 @@ namespace Acceptance
 {
     partial class Program
     {
-        class GateDetector:IDetector
+        class GateDetector:IDetector,IDetectorWorkerFactory
         {
             public string Version {get{return "fixture-controlled-1";}}
             public void ValidateRecipe(int camera,Recipe snapshot){if(snapshot.Version=="unsupported")throw new InvalidDataException("配方版本不相容");}
@@ -21,11 +21,21 @@ namespace Acceptance
                 public Job Job;
                 public TaskCompletionSource<Reply> Complete=new TaskCompletionSource<Reply>(TaskCreationOptions.RunContinuationsAsynchronously);
             }
-            public readonly ConcurrentDictionary<string,Call> Calls=new ConcurrentDictionary<string,Call>();
-            public Task<Reply> InspectAsync(Job input,CancellationToken token)
+            public readonly ConcurrentDictionary<string,Call> Calls;
+            public GateDetector():this(new ConcurrentDictionary<string,Call>()){}
+            protected GateDetector(ConcurrentDictionary<string,Call> calls){Calls=calls;}
+            public virtual IDetector CreateWorker()=>new GateDetector(Calls);
+            int busy;
+            public async Task<Reply> InspectAsync(Job input,CancellationToken token)
             {
-                var call=new Call{Job=input};Check(Calls.TryAdd(input.Key,call),"重複工作");
-                token.Register(()=>call.Complete.TrySetCanceled());return call.Complete.Task;
+                Check(Interlocked.Exchange(ref busy,1)==0,"同一個檢測實例重入");
+                try
+                {
+                    var call=new Call{Job=input};Check(Calls.TryAdd(input.Key,call),"重複工作");
+                    using(token.Register(()=>call.Complete.TrySetCanceled()))
+                        return await call.Complete.Task.ConfigureAwait(false);
+                }
+                finally {Volatile.Write(ref busy,0);}
             }
             public Call Get(string id,int cam,int frame)
             {

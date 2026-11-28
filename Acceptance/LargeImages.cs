@@ -158,13 +158,13 @@ namespace Acceptance
                 prior==null?"Capture":"Replay",acquired,watch.Elapsed.TotalSeconds,t.Cameras.Sum(c=>new FileInfo(station.Store.FileFor(t.Id,c.Image)).Length)/1048576.0);
             return t;
         }
-        static string LargeHash(string path,int camera)
+        static string LargeHash(string path,int camera,int markerOffset=0)
         {
             var raster=Raster.Load(path);
             Check(raster.Width==16384 && raster.Height==20000 && raster.Format==PixelFormats.Gray8,"TIFF 尺寸與格式");
             for(int y=0;y<raster.Height;y++)
             {
-                int offset=y*raster.Stride;
+                int offset=y*raster.Stride+markerOffset;
                 Check(raster.Bytes[offset]==(byte)y && raster.Bytes[offset+1]==(byte)(y>>8) && raster.Bytes[offset+2]==camera,"相機與行識別碼");
             }
             using(var sha=SHA256.Create())return BitConverter.ToString(sha.ComputeHash(raster.Bytes)).Replace("-","");

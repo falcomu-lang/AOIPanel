@@ -29,7 +29,7 @@ namespace Acceptance
             nav.Single(button=>Equals(button.Content,"內部設定")).IsChecked=true;
             var tabs=Ui<TabControl>(w,"InternalSettings");
             var items=tabs.Items.Cast<TabItem>().ToArray();
-            Check(tabs.IsVisible && items.Select(t=>t.Header as string).SequenceEqual(new[]{"相機設定","米輪設定"}),"內部設定子分頁");
+            Check(tabs.IsVisible && items.Select(t=>t.Header as string).SequenceEqual(new[]{"相機設定","米輪設定","檢測排程"}),"內部設定子分頁");
             items.Single(t=>Equals(t.Header,tabName)).IsSelected=true;
             w.UpdateLayout();
             Check(Ui<ScrollViewer>(w,"DevicePage").IsVisible==(tabName=="相機設定") &&
@@ -154,6 +154,7 @@ namespace Acceptance
             ReviewWindow();
             OriginAndRecoveryWindow();
             WindowsPressure();
+            ScheduleWindow();
             DiskWindow();DiskHardwareWindow();
             TimingWindow();
             Console.WriteLine("PASS WPF: Windows x64 window loaded; all four navigation entries, file picker result, two trays, pinned slot, overlap, continuous/pause/step, history/replay and pixel checks. PNG evidence written.");

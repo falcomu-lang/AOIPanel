@@ -13,7 +13,7 @@
  <WrapPanel.Resources><Style TargetType="RadioButton"><Setter Property="Template"><Setter.Value><ControlTemplate TargetType="RadioButton"><Border x:Name="Line" BorderThickness="0,0,0,2" Padding="12,7" Background="Transparent"><TextBlock Text="{TemplateBinding Content}" Foreground="#DAE8EB" FontWeight="SemiBold"/></Border><ControlTemplate.Triggers><Trigger Property="IsChecked" Value="True"><Setter TargetName="Line" Property="BorderBrush" Value="#82D6D3"/></Trigger></ControlTemplate.Triggers></ControlTemplate></Setter.Value></Setter></Style></WrapPanel.Resources></WrapPanel>
  </DockPanel></Border>
  <Border DockPanel.Dock="Top" Padding="14,5" Background="#DFEBED"><WrapPanel><TextBlock Text="取像來源"/><ComboBox x:Name="CaptureSource" SelectedIndex="0" SelectionChanged="SourceChanged"><ComboBoxItem Content="離線回放"/><ComboBoxItem Content="實機取像"/><ComboBoxItem Content="共用 Compare 模擬"/></ComboBox><TextBlock Text="操作模式"/><ComboBox x:Name="Mode" SelectionChanged="ModeChanged" SelectedIndex="0"><ComboBoxItem Content="僅取像"/><ComboBoxItem Content="生產檢測"/></ComboBox><TextBlock x:Name="DllStatus"/><TextBlock x:Name="SourceStatus" Margin="14,0"/></WrapPanel></Border>
- <Border DockPanel.Dock="Bottom" Padding="14,6" Background="White"><StackPanel><TextBlock Text="{Binding Backlog}" ToolTip="{Binding Source}" x:Name="Queues" FontWeight="SemiBold"/><TextBlock x:Name="Notice" Foreground="#824813" TextWrapping="Wrap"/></StackPanel></Border>
+ <Border DockPanel.Dock="Bottom" Padding="14,6" Background="White"><StackPanel><TextBlock Text="{Binding Backlog}" ToolTip="{Binding Source}" x:Name="Queues" TextWrapping="Wrap" FontWeight="SemiBold"/><TextBlock x:Name="Notice" Foreground="#824813" TextWrapping="Wrap"/></StackPanel></Border>
  <Grid x:Name="Pages">
  <ScrollViewer x:Name="MonitorPage" Style="{StaticResource PageScroll}"><StackPanel>
  <TextBlock Text="現場監控" Style="{StaticResource Heading}"/>
@@ -24,7 +24,7 @@
  <ItemsControl x:Name="CameraCards" ItemsSource="{Binding Cameras}"><ItemsControl.ItemsPanel><ItemsPanelTemplate><UniformGrid Rows="1"/></ItemsPanelTemplate></ItemsControl.ItemsPanel><ItemsControl.ItemTemplate><DataTemplate><Border Style="{StaticResource Card}"><StackPanel><TextBlock Text="{Binding Label}" Style="{StaticResource Caption}"/><TextBlock Text="{Binding Count}" FontSize="23" FontWeight="SemiBold"/><TextBlock Text="{Binding Recipe}" Style="{StaticResource Caption}"/></StackPanel></Border></DataTemplate></ItemsControl.ItemTemplate></ItemsControl>
  <UniformGrid Columns="2"><local:TrayView x:Name="CurrentCard"/><local:TrayView x:Name="PreviousCard"/></UniformGrid>
  <TextBlock x:Name="FrameStatus" Margin="8,3" Visibility="Collapsed"/>
- <Border Style="{StaticResource Card}"><DockPanel><Image x:Name="LiveCrop" DockPanel.Dock="Right" Width="84" Height="55"/><StackPanel><TextBlock Text="選定片位" Style="{StaticResource Caption}"/><TextBlock x:Name="Detail" FontSize="16"/></StackPanel></DockPanel></Border>
+ <Border Style="{StaticResource Card}"><DockPanel><Button x:Name="OpenSlotPixels" DockPanel.Dock="Right" Click="OpenSlotPixelsClick" Content="查看片位原圖"/><Image x:Name="LiveCrop" DockPanel.Dock="Right" Width="84" Height="55"/><StackPanel><TextBlock Text="選定片位" Style="{StaticResource Caption}"/><TextBlock x:Name="Detail" TextWrapping="Wrap" FontSize="16"/></StackPanel></DockPanel></Border>
  <Expander x:Name="TriggerDiagnosticsPanel" Header="訊號明細 · Sensor DI 輪詢、共用米輪與相機觸發"><TextBox x:Name="DiagnosticTimeline" IsReadOnly="True" MaxHeight="225" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Auto"/></Expander>
  <TextBlock Text="逐盤分段耗時（各相機工作累計）" Style="{StaticResource Caption}"/><TextBlock x:Name="MonitorTiming" TextWrapping="Wrap"/>
  <Expander Header="站台事件與寫檔重試"><StackPanel><Button Content="重試寫檔失敗盤" Command="{Binding RetryWrites}"/><TextBox x:Name="Events" IsReadOnly="True" MaxHeight="180" VerticalScrollBarVisibility="Auto" TextWrapping="Wrap"/></StackPanel></Expander>
@@ -52,7 +52,8 @@
  <WrapPanel><Button x:Name="DrawMiss" Content="在原圖框選漏檢" Click="DrawMissClick"/><Button x:Name="DrawGood" Content="在原圖框選確認良品" Click="DrawGoodClick"/><TextBlock x:Name="ReviewMessage" TextWrapping="Wrap"/></WrapPanel>
  <ListBox x:Name="ReviewList" MaxHeight="110" SelectionChanged="ReviewSelected" AutomationProperties.Name="原圖人工複判"/>
  <WrapPanel><TextBlock Text="樣本名稱"/><TextBox x:Name="SampleName" Width="170"/><Button x:Name="SaveStandard" Content="設為標準樣本" Click="MakeStandardClick"/></WrapPanel></StackPanel></GroupBox>
- <TextBox x:Name="HistoryBurst" IsReadOnly="True" TextWrapping="Wrap" Visibility="Collapsed"/><local:ImageViewer x:Name="HistoryImage" Height="440"/><Expander Header="本盤配方快照與相機行紀錄"><TextBox x:Name="HistorySnapshot" IsReadOnly="True" TextWrapping="Wrap" MaxHeight="225" VerticalScrollBarVisibility="Auto"/></Expander></StackPanel></ScrollViewer>
+ <TextBox x:Name="HistoryBurst" IsReadOnly="True" TextWrapping="Wrap" Visibility="Collapsed"/><WrapPanel><Button x:Name="LocateSlot" Content="定位選定片位原圖" Click="LocateSlotClick"/><Button x:Name="MarkOccupied" Content="人工確認有片" Click="ReviewPresenceClick"/><Button x:Name="MarkEmpty" Content="人工確認空位" Click="ReviewPresenceClick"/></WrapPanel>
+ <local:ImageViewer x:Name="HistoryImage" Height="440"/><Expander Header="本盤配方快照與相機行紀錄"><TextBox x:Name="HistorySnapshot" IsReadOnly="True" TextWrapping="Wrap" MaxHeight="225" VerticalScrollBarVisibility="Auto"/></Expander></StackPanel></ScrollViewer>
  <ScrollViewer x:Name="ReplayPage" Visibility="Collapsed" Style="{StaticResource PageScroll}"><StackPanel>
  <TextBlock Text="回放驗證" Style="{StaticResource Heading}"/><WrapPanel><Button Content="載入同盤原圖…" Click="LoadImages"/><Button Content="模擬共用觸發" x:Name="ReplayTrigger" Click="Trigger"/><Button Content="連續播放" x:Name="PlayButton" Click="Play"/><Button Content="暫停" x:Name="PauseButton" Click="Pause"/><Button Content="單步送圖" x:Name="StepButton" Click="Step"/><ComboBox x:Name="PreviewCamera" SelectionChanged="PreviewChanged"/><TextBlock x:Name="ReplayState"/></WrapPanel>
  <Expander Header="標準樣本與 A／B 配方比對" x:Name="StandardPanel"><StackPanel>
@@ -100,6 +101,16 @@
  <WrapPanel><Button x:Name="SaveWheelButton" Content="儲存米輪設定" Click="SaveWheel"/><Button x:Name="ImportWheelButton" Click="ImportWheel" Content="從 settings.ini 載入米輪…"/><TextBlock x:Name="WheelMessage"/></WrapPanel>
  </StackPanel></ScrollViewer>
  </TabItem>
+ <TabItem Header="檢測排程">
+ <StackPanel Margin="16">
+ <TextBlock Text="全站共用檢測排程" Style="{StaticResource Heading}"/>
+ <WrapPanel><TextBlock Text="每支相機同時運算上限（1–3 幅）"/><TextBox x:Name="ScheduleLimit" Width="64"/>
+ <TextBlock Text="全站未完成幅數警示門檻"/><TextBox x:Name="ScheduleWarning" Width="64"/>
+ <Button x:Name="SaveSchedule" Content="儲存並套用" Click="SaveScheduleClick"/></WrapPanel>
+ <TextBlock Text="每機名額由各盤共用。三機各設 3 幅時最多同時運算 9 幅。新盤收圖後即可送檢，名額滿時各盤輪流使用空出的名額。" TextWrapping="Wrap"/>
+ <TextBlock Text="未完成幅數包含運算中與排隊中的影像。警示期間繼續收圖；降到門檻的一半以下（不含一半）時解除。"/>
+ <TextBlock x:Name="ScheduleMessage" TextWrapping="Wrap"/>
+ </StackPanel></TabItem>
  </TabControl>
  </Grid></DockPanel></Grid>
 </Window>

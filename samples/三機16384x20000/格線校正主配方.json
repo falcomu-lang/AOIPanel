@@ -1,0 +1,91 @@
+{
+  "MasterName": "三機 9 列 10 行格線校正範例",
+  "FrameHeight": 500,
+  "Frames": 40,
+  "Overlap": 50,
+  "Clock": "Encoder",
+  "OnlyAbnormal": false,
+  "Cameras": [
+    {
+      "Camera": 1,
+      "Enabled": true,
+      "Columns": 3,
+      "Rows": 10,
+      "ExpectedProducts": 30,
+      "Mode": "全幅",
+      "Full": "參數/CAM1/全幅.json",
+      "Grid": {
+        "Width": 16384,
+        "Height": 20000,
+        "Rows": 10,
+        "Columns": 3,
+        "First": {
+          "X": 440,
+          "Y": 230,
+          "W": 4100,
+          "H": 1430
+        },
+        "Last": {
+          "X": 11362,
+          "Y": 18230,
+          "W": 4100,
+          "H": 1430
+        }
+      }
+    },
+    {
+      "Camera": 2,
+      "Enabled": true,
+      "Columns": 3,
+      "Rows": 10,
+      "ExpectedProducts": 30,
+      "Mode": "全幅",
+      "Full": "參數/CAM2/全幅.json",
+      "Grid": {
+        "Width": 16384,
+        "Height": 20000,
+        "Rows": 10,
+        "Columns": 3,
+        "First": {
+          "X": 480,
+          "Y": 240,
+          "W": 4100,
+          "H": 1430
+        },
+        "Last": {
+          "X": 11402,
+          "Y": 18240,
+          "W": 4100,
+          "H": 1430
+        }
+      }
+    },
+    {
+      "Camera": 3,
+      "Enabled": true,
+      "Columns": 3,
+      "Rows": 10,
+      "ExpectedProducts": 30,
+      "Mode": "全幅",
+      "Full": "參數/CAM3/全幅.json",
+      "Grid": {
+        "Width": 16384,
+        "Height": 20000,
+        "Rows": 10,
+        "Columns": 3,
+        "First": {
+          "X": 520,
+          "Y": 250,
+          "W": 4100,
+          "H": 1430
+        },
+        "Last": {
+          "X": 11442,
+          "Y": 18250,
+          "W": 4100,
+          "H": 1430
+        }
+      }
+    }
+  ]
+}

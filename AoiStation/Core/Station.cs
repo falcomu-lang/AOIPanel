@@ -9,21 +9,35 @@ namespace AoiStation
 {
     public class StationOptions
     {
-        public int InspectWarning=16, SaveWarning=2, MaxJobs=96,MaxResidentTrays=5;
+        public int InspectWarning=10, SaveWarning=2, MaxJobs=96,MaxResidentTrays=5;
         // Budget station-owned canvases, per-lane previews and queued inspection buffers.
-        public long MaxBytes=2L*1024*1024*1024;
+        public long MaxBytes=3L*1024*1024*1024;
         public int AcquisitionIdleTimeoutMs;
         public long MinFreeDiskBytes;
-        public int TimeoutMs=30000,Parallelism=1,ImageDelayMs,SaveDelayMs;
+        public int TimeoutMs=30000,Parallelism=9,PerCameraParallelism=3,ImageDelayMs,SaveDelayMs;
+        public static StationOptions Load(string path)
+        {
+            string json=File.ReadAllText(path);
+            var settings=Json.Read<StationOptions>(json);
+            var fields=Json.Read<Dictionary<string,object>>(json);
+            if(!fields.Keys.Any(k=>string.Equals(k,"PerCameraParallelism",StringComparison.OrdinalIgnoreCase)))
+            {
+                settings.PerCameraParallelism=Math.Min(3,settings.Parallelism);
+                settings.Parallelism=3*settings.PerCameraParallelism;
+            }
+            return settings;
+        }
         public void Validate()
         {
             if(MinFreeDiskBytes<0 || AcquisitionIdleTimeoutMs<0 || InspectWarning<1 || SaveWarning<1 || MaxJobs<1 || MaxResidentTrays<1 || MaxBytes<=0 || TimeoutMs<=0 ||
-                Parallelism<1 || ImageDelayMs<0 || SaveDelayMs<0)throw new InvalidDataException("站台容量、逾時與排程設定無效");
+                Parallelism<1 || PerCameraParallelism<1 || PerCameraParallelism>3 || ImageDelayMs<0 || SaveDelayMs<0)throw new InvalidDataException("站台容量、逾時與排程設定無效");
         }
     }
     public class QueueStatus
     {
-        public int Jobs,Saves; public double OldestSeconds; public string Warning,Source;
+        public int Jobs,Saves,Running,Queued,Limit,CameraLimit,WarningAt,TimedOutRunning;
+        public double OldestSeconds,QueueSeconds; public string Warning,Source;
+        public CameraQueue[] Cameras;
     }
     public partial class Station : ILineConsumer
     {
@@ -32,8 +46,9 @@ namespace AoiStation
         readonly object acquisition=new object();
         readonly object gate=new object();
         readonly Dictionary<string,Run> live=new Dictionary<string,Run>();
-        readonly Dictionary<string,DateTime> waiting=new Dictionary<string,DateTime>();
-        readonly SemaphoreSlim detectorSlots,writer=new SemaphoreSlim(1);
+        readonly Dictionary<string,InspectionSpan> waiting=new Dictionary<string,InspectionSpan>();
+        InspectionDispatcher dispatcher;
+        readonly SemaphoreSlim writer=new SemaphoreSlim(1);
         readonly IDetector detector;
         readonly IResultSink sink;
         readonly StationOptions options;
@@ -67,7 +82,7 @@ namespace AoiStation
             Store=store; detector=dll; options=settings??new StationOptions(); sink=output;
             options.Validate();
             FreeDiskBytes=()=>ReadVolumeSpace(store.Root);
-            detectorSlots=new SemaphoreSlim(options.Parallelism);
+            dispatcher=new InspectionDispatcher(CameraLimit,StationLimit);
         }
         public T View<T>(Func<T> read) { lock(gate) return read(); }
         public void SetAccepting(bool value) {lock(gate) { Accepting=value; Log(null,value?"開始接收觸發":"停止接收觸發"); }}
@@ -181,12 +196,12 @@ namespace AoiStation
         }
         bool capacityBlocked;
         long blockedBytes;
-        string lastWarning="";
+        bool inspectAlarm;
+        string lastOtherWarning="";
         int Saves { get {return live.Values.Count(r=>r.Saving);} }
-        string Warning()
+        string OtherWarning()
         {
             var reasons=new List<string>();
-            if(waiting.Count>=options.InspectWarning) reasons.Add("待檢幅數積壓");
             if(Saves>=options.SaveWarning) reasons.Add("存圖積壓");
             if(capacityBlocked) reasons.Add("容量不足");
             return string.Join("、",reasons);
@@ -195,19 +210,38 @@ namespace AoiStation
         {
             if(capacityBlocked && live.Count<options.MaxResidentTrays && waiting.Count<options.MaxJobs && blockedBytes<=AvailableBytes)
             { capacityBlocked=false; Log(null,"接收容量恢復，重新核對下一次觸發"); }
-            var w=Warning(); if(w==lastWarning) return;
-            Log(null,w==""?"積壓恢復":w+"　"+Source()); lastWarning=w;
+            bool alarm=inspectAlarm?waiting.Count>(options.InspectWarning-1)/2:waiting.Count>=options.InspectWarning;
+            if(inspectAlarm!=alarm)
+            {
+                inspectAlarm=alarm;
+                Log(null,alarm?"待檢幅數積壓　未完成 "+waiting.Count+" 幅　"+Source():"檢測積壓恢復　未完成 "+waiting.Count+" 幅");
+            }
+            var w=OtherWarning(); if(w==lastOtherWarning) return;
+            Log(null,w==""?"存圖或接收容量積壓恢復":w+"　"+Source()); lastOtherWarning=w;
         }
         string Source()
         {
-            var oldest=waiting.Count==0?null:waiting.OrderBy(p=>p.Value).First().Key.Split('/');
+            var oldest=waiting.Count==0?null:waiting.OrderBy(p=>p.Value.EnqueuedUtc).First().Key.Split('/');
             return (oldest==null?"":"最早 "+oldest[0]+" CAM "+oldest[1]+" 幅 "+oldest[2])+
                 (Saves==0?"":"　待寫 "+string.Join("、",live.Values.Where(r=>r.Saving).Select(r=>r.Tray.Id)));
         }
         public QueueStatus Queues()
         {
-            lock(gate) return new QueueStatus {Jobs=waiting.Count,Saves=Saves,Warning=Warning(),Source=Source(),
-                OldestSeconds=waiting.Count==0?0:(DateTime.UtcNow-waiting.Values.Min()).TotalSeconds};
+            lock(gate)
+            {
+                var now=DateTime.UtcNow;
+                var cameras=waiting.Values.GroupBy(v=>v.Camera).OrderBy(g=>g.Key).Select(g=>{
+                    var queued=g.Where(v=>!v.StartedUtc.HasValue).ToArray();
+                    return new CameraQueue {Camera=g.Key,Queued=queued.Length,Running=g.Count()-queued.Length,
+                        WaitSeconds=queued.Length==0?0:Math.Max(0,(now-queued.Min(v=>v.EnqueuedUtc)).TotalSeconds)};
+                }).ToArray();
+                return new QueueStatus {Jobs=waiting.Count,Running=cameras.Sum(c=>c.Running),Queued=cameras.Sum(c=>c.Queued),
+                    Cameras=cameras,CameraLimit=CameraLimit,Limit=DisplayLimit(cameras),WarningAt=options.InspectWarning,
+                    TimedOutRunning=waiting.Values.Count(v=>v.FinishedUtc.HasValue),
+                    Saves=Saves,Warning=string.Join("、",new[]{inspectAlarm?"待檢幅數積壓":"",OtherWarning()}.Where(w=>w.Length>0)),Source=Source(),
+                    QueueSeconds=cameras.Select(c=>c.WaitSeconds).DefaultIfEmpty().Max(),
+                    OldestSeconds=waiting.Count==0?0:Math.Max(0,(now-waiting.Values.Min(v=>v.EnqueuedUtc)).TotalSeconds)};
+            }
         }
         public void Receive(string id,int camera,int start,Raster pixels)
         {
@@ -271,9 +305,9 @@ namespace AoiStation
                 int cursor=start;
                 for(int i=ch.Record.Spans.Count-1;i>=0 && start-cursor<cfg.Overlap;i--)
                 {
-                    var span=ch.Record.Spans[i]; if(span.Start>=start) continue;
-                    if(span.Issue!=null || span.Start+span.Count!=cursor) break;
-                    cursor=span.Start;
+                    var rows=ch.Record.Spans[i]; if(rows.Start>=start) continue;
+                    if(rows.Issue!=null || rows.Start+rows.Count!=cursor) break;
+                    cursor=rows.Start;
                 }
                 overlap=Math.Min(cfg.Overlap,start-cursor);
             }
@@ -289,61 +323,71 @@ namespace AoiStation
             var tracks=Relevant(ch,send,end);
             foreach(var t in tracks) if(!t.Slot.Final) t.Slot.State="檢測中";
             if(run.Tray.CaptureOnly && options.ImageDelayMs==0)return;
+            var span=new InspectionSpan {Camera=job.Camera,Frame=job.Frame,RawStart=start,RawEnd=end,EnqueuedUtc=DateTime.UtcNow};
+            if(!run.Tray.CaptureOnly)ch.Record.InspectionSchedule.Add(span);
             // Hold both the submission and the detector-owned copy, including after a timeout.
             long bufferBytes=job.Pixels.Bytes.LongLength*(run.Tray.CaptureOnly?1:2);
             if(waiting.Count>=options.MaxJobs || bufferBytes>AvailableBytes)
             {
                 if(run.Tray.FrameOnly)ch.Record.Inspections.Add(FrameInspection.From(job,null,"待檢容量不足"));
                 else if(!run.Tray.CaptureOnly) foreach(var t in tracks) t.Failure="待檢容量不足";
-                Log(run.Tray.Id,"CAM "+ch.Record.Id+" 待檢容量不足，原圖已保留 "+start+"–"+(end-1));
+                span.Error="待檢容量不足";span.FinishedUtc=DateTime.UtcNow;
+                Log(run.Tray.Id,"CAM "+ch.Record.Id+" 幅 "+job.Frame+" 待檢容量不足，原圖已保留 "+start+"–"+(end-1));
                 return;
             }
             jobBytes+=bufferBytes;
             foreach(var t in tracks) t.Pending++;
             var timing=run.Tray.CaptureOnly?null:ch.Record.Clock.Begin(Stage.DetectorQueue);
-            waiting.Add(job.Key,DateTime.UtcNow); run.Pending++; Pressure();
-            Task.Run(()=>Work(run,ch,job,tracks,bufferBytes,timing));
+            waiting.Add(job.Key,span); run.Pending++; Pressure();
+            var permit=dispatcher.Acquire(job.TrayId,job.Camera,options.TimeoutMs);
+            Task.Run(()=>Work(run,ch,job,tracks,bufferBytes,timing,permit,span));
         }
         static Track[] Relevant(Channel ch,int start,int end)
         {
             int m=ch.Record.Recipe.Parameters.RegistrationMargin;
             return ch.Tracks.Where(t=>(long)t.Slot.Bounds.Y-m<end && (long)t.Slot.Bounds.End+m>start).ToArray();
         }
-        async Task Work(Run run,Channel ch,Job job,Track[] tracks,long bufferBytes,CameraClock.Span timing)
+        async Task Work(Run run,Channel ch,Job job,Track[] tracks,long bufferBytes,CameraClock.Span timing,Task<bool> permit,InspectionSpan span)
         {
             Reply result=null; string failure=null;
             bool release=false;
+            IDetector worker=null;
+            Task lateWork=null;
+            CancellationTokenSource cancel=null;
             long retained=0;
             try
             {
-                release=await detectorSlots.WaitAsync(options.TimeoutMs).ConfigureAwait(false);
+                release=await permit.ConfigureAwait(false);
                 if(!release)throw new TimeoutException("檢測排程逾時");
+                lock(gate)span.StartedUtc=DateTime.UtcNow;
                 if(options.ImageDelayMs>0) await Task.Delay(options.ImageDelayMs).ConfigureAwait(false);
                 if(!run.Tray.CaptureOnly)
                 {
-                    using(var cancel=new CancellationTokenSource())
+                    cancel=new CancellationTokenSource();
+                    using(var deadline=new CancellationTokenSource())
                     {
                         var input=new Job {TrayId=job.TrayId,Camera=job.Camera,Frame=job.Frame,FrameStart=job.FrameStart,RawStart=job.RawStart,SendStart=job.SendStart,
                             Overlap=job.Overlap,Recipe=job.Recipe.Copy(),Pixels=job.Pixels.Slice(0,job.Pixels.Height)};
                         var token=cancel.Token;
                         var work=Task.Run(async ()=>{
+                            token.ThrowIfCancellationRequested();
                             timing.Move(Stage.DetectorCall);
-                            try{return await detector.InspectAsync(input,token).ConfigureAwait(false);}
+                            try
+                            {
+                                worker=RentWorker();
+                                token.ThrowIfCancellationRequested();
+                                return await worker.InspectAsync(input,token).ConfigureAwait(false);
+                            }
                             finally{timing.Dispose();}
                         });
-                        if(await Task.WhenAny(work,Task.Delay(options.TimeoutMs))!=work)
+                        if(await Task.WhenAny(work,Task.Delay(options.TimeoutMs,deadline.Token))!=work && !work.IsCompleted)
                         {
                             timing.End(true);
-                            release=false;
-                            retained=input.Pixels.Bytes.LongLength;
-                            long lateBytes=retained;
-                            _=work.ContinueWith(done=>{
-                                var observed=done.Exception;
-                                detectorSlots.Release();
-                                lock(gate){jobBytes-=lateBytes;Pressure();}
-                            },TaskScheduler.Default);
-                            cancel.Cancel(); throw new TimeoutException("檢測回傳逾時");
+                            lateWork=Task.WhenAll(work,Task.Run(()=>cancel.Cancel()));
+                            retained=bufferBytes;
+                            throw new TimeoutException("檢測回傳逾時");
                         }
+                        deadline.Cancel();
                         result=await work;
                         if(result==null || result.Key!=job.Key)throw new InvalidDataException(result==null?"無回傳":"識別不符");
                         if(!string.IsNullOrEmpty(result.Error))throw new InvalidDataException(result.Error);
@@ -352,7 +396,7 @@ namespace AoiStation
                 }
             }
             catch(Exception e) {failure=e.Message;}
-            finally {timing?.Dispose();if(release) detectorSlots.Release();}
+            finally {timing?.Dispose();if(lateWork==null)cancel?.Dispose();}
             lock(gate)
             {
                 if(run.Tray.FrameOnly)
@@ -368,7 +412,22 @@ namespace AoiStation
                 if(!string.IsNullOrEmpty(failure)) Log(job.TrayId,job.Key+" "+failure);
                 foreach(var t in tracks) {t.Pending--; if(!run.Tray.FrameOnly && failure!=null) t.Failure=failure;}
                 jobBytes-=bufferBytes-retained;
-                waiting.Remove(job.Key); run.Pending--; Progress(run,ch); TrySave(run); Pressure();
+                span.FinishedUtc=DateTime.UtcNow;span.Error=failure;
+                if(lateWork==null)
+                {
+                    waiting.Remove(job.Key);
+                    if(release)ReturnWorker(worker,job);
+                }
+                else
+                {
+                    // A timed-out native call still owns its pixels and exclusive worker.
+                    _=lateWork.ContinueWith(done=>{
+                        var observed=done.Exception;
+                        cancel.Dispose();
+                        lock(gate){waiting.Remove(job.Key);jobBytes-=retained;ReturnWorker(worker,job);Pressure();}
+                    },TaskScheduler.Default);
+                }
+                run.Pending--; Progress(run,ch); TrySave(run); Pressure();
             }
         }
         static void Apply(Channel ch,Job job,Reply r,Track[] tracks)
@@ -480,6 +539,18 @@ namespace AoiStation
         public Raster Thumbnail(string id,int camera,Box box)
         {
             lock(gate){Run run;return live.TryGetValue(id,out run)?run.Channels.Single(channel=>channel.Record.Id==camera).Canvas.Thumbnail(box):null;}
+        }
+        internal Raster ReviewPixels(string id,int camera,Box box)
+        {
+            lock(gate)
+            {
+                Run run;
+                if(live.TryGetValue(id,out run))
+                    return run.Channels.Single(c=>c.Record.Id==camera).Canvas.Sample(box,box.W,box.H);
+            }
+            var tray=Store.Read(id);
+            var record=tray.Cameras.Single(c=>c.Id==camera);
+            return Store.Original(tray,record).Sample(box,box.W,box.H);
         }
         public Tray Lookup(string id)
         {

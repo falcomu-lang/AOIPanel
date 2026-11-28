@@ -1,0 +1,10 @@
+Evidence C:\Users\falcomu\Documents\Codex\程式撰寫 專案資料夾\現場使用的檢測軟體\TestRuns\cam-di-ce1f01dbc3744678b7836de18e554d06
+TRACE CAM 1 幅 17　行 8000–8499　入列 13:06:58.274　開始 13:06:58.274　結束 13:06:58.334　
+TRACE CAM 1 幅 18　行 8500–8999　入列 13:06:58.296　開始 13:06:58.296　結束 13:06:58.332　
+TRACE CAM 1 幅 19　行 9000–9499　入列 13:06:58.319　開始 13:06:58.332　結束 13:06:58.334　
+PASS SCHEDULE-ORDER: CAM1 held frame 17; 18 completed and 19 ran before 17 returned; exclusive workers, one frame NG, no slot NG.
+PASS SCHEDULE-120: three cameras each 3 active, alarm at 9 running + 1 queued, peak 9 running + 111 queued, 120 keyed outcomes, three TIFFs pixel-exact, one alarm and one recovery.
+PASS OVERLAP: A still running, B acquired both cameras. CAM2 started immediately; saturated CAM1 granted its next slot to B1, then A4 despite queued B2. Both trays complete.
+PASS SCHEDULE-LIMIT: legacy singleton limited to one, late worker retained until return, queue timeout and hard rejection archived by frame, TIFF retained.
+PASS WPF-SCHEDULE: settings validated, persisted and loaded; busy change blocked; monitor showed 2 running / 1 queued; history showed frame timing.
+PASS SENSOR-OVERLAP: two simulated DI edges through WPF equipment mode, A=20261128-050705-024-7bc2ccec415f4dbb858b231446743538 B=20261128-050707-287-ca28d9c919fa4f74adef48adf17c06dc, 2x40 frames per tray, B1 ran on both cameras before A4. All 160 tray-coded outcomes matched.

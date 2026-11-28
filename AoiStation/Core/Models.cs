@@ -59,7 +59,12 @@ namespace AoiStation
             ValidateCameraIds();
             var active = ActiveCameras();
             if (active.Length == 0) throw new InvalidDataException("主配方至少須啟用一支相機");
-            foreach (var plan in active) plan.Validate();
+            foreach (var plan in active)
+            {
+                plan.Validate();
+                if(plan.Grid!=null && plan.Grid.Height!=TotalLines)
+                    throw new InvalidDataException("CAM "+plan.Camera+" 格線校正參考圖高度與每盤行數不符");
+            }
             Rows = active.Max(p => p.Rows);
             Columns = active.Sum(p => p.Columns);
         }
@@ -201,6 +206,7 @@ namespace AoiStation
         public List<SpanRecord> Spans {get;set;}=new List<SpanRecord>();
         public ProductCounts Counts {get;set;}
         public List<FrameInspection> Inspections {get;set;}=new List<FrameInspection>();
+        public List<InspectionSpan> InspectionSchedule {get;set;}=new List<InspectionSpan>();
         public long? TriggerLine {get;set;} public long? LastValidLine {get;set;}
         public long? CutExclusive {get;set;} public long? FirstTrustedLine {get;set;}
     }

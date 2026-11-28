@@ -70,7 +70,7 @@ namespace AoiStation
             }
             foreach(var b in buttons)
             {
-                var s=(Slot)b.Tag;string state=Display(t,s);b.Content=state;b.Background=Colors[state];
+                var s=(Slot)b.Tag;string state=Display(t,s);b.Content=ProductCounts.SuspectMissing(t,s)?"疑似缺片":state;b.Background=Colors[state];
                 b.BorderBrush=s==selected?Brushes.DarkCyan:Brushes.Transparent;
                 b.ToolTip=string.Format("第 {1} 列／第 {0} 行　CAM {2}　{3}",s.Row,s.Column,s.Camera,s.Reason);
                 System.Windows.Automation.AutomationProperties.SetName(b,b.ToolTip+" "+s.State);

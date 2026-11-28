@@ -88,6 +88,7 @@ namespace AoiStation
             Directory.CreateDirectory(dir);
             var quantities=t.Counts=ProductCounts.For(t);
             bool images=quantities.Missing>0 || quantities.Unexpected>0 || t.CaptureOnly || !t.Config.OnlyAbnormal || t.Cameras.Any(c=>c.Inspections.Any(f=>f.Verdict=="NG")) ||
+                t.Cameras.Any(c=>c.InspectionSchedule.Any(f=>!string.IsNullOrEmpty(f.Error))) ||
                 t.Incomplete || t.Slots.Any(s=>s.State=="NG" || s.State=="缺片" || s.State=="檢測無效");
             t.ImagePolicy=images?"已保存原圖":"僅異常盤：本盤正常，未保存原圖";
             long outputBytes=0;

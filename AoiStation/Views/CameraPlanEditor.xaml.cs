@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Controls;
 
@@ -11,6 +12,7 @@ namespace AoiStation
     {
         readonly Dictionary<string,TextBox> paths = new Dictionary<string,TextBox>();
         int camera;
+        GridCalibration grid;
         public Func<string,bool,string[]> ChooseFiles;
 
         public CameraPlanEditor()
@@ -32,6 +34,7 @@ namespace AoiStation
         public void ShowPlan(CameraPlan p)
         {
             camera=p.Camera;EnabledCamera.Content="CAM "+camera;EnabledCamera.IsChecked=p.Enabled;
+            SetGrid(p.Grid);
             ColumnCount.Text=p.Columns.ToString();RowCount.Text=p.Rows.ToString();ProductCount.Text=p.ExpectedProducts.ToString();
             FixedEmpty.Text=p.FixedEmptySlots==null?"":string.Join(",",p.FixedEmptySlots);
             paths["頭"].Text=p.Head;paths["中"].Text=p.Middle;paths["尾"].Text=p.Tail;paths["全幅"].Text=p.Full;
@@ -61,9 +64,35 @@ namespace AoiStation
                 if(tokens.Any(token=>!int.TryParse(token.Trim(),out _)))throw new InvalidDataException("CAM "+camera+" 固定空位請輸入整數編號");
                 fixedEmpty=tokens.Select(int.Parse).OrderBy(n=>n).ToArray();
             }
-            return new CameraPlan { FixedEmptySlots=fixedEmpty, Camera=camera,Enabled=enabled,Rows=rows,Columns=columns,ExpectedProducts=expected,
+            return new CameraPlan { Grid=grid, FixedEmptySlots=fixedEmpty, Camera=camera,Enabled=enabled,Rows=rows,Columns=columns,ExpectedProducts=expected,
                 Mode=((ComboBoxItem)InspectionMode.SelectedItem).Content.ToString(),
                 Head=PathValue("頭"),Middle=PathValue("中"),Tail=PathValue("尾"),Full=PathValue("全幅") };
+        }
+        void SetGrid(GridCalibration value)
+        {
+            grid=value;ClearGrid.IsEnabled=value!=null;
+            GridInfo.Text=value==null?"依原圖均分":string.Format("已校正 {0} × {1} px，{2} 列 × {3} 行",value.Width,value.Height,value.Columns,value.Rows);
+        }
+        void ClearGridClick(object sender,RoutedEventArgs e){SetGrid(null);}
+        async void CalibrateClick(object sender,RoutedEventArgs e)
+        {
+            try
+            {
+                int cols,rows;
+                if(!int.TryParse(ColumnCount.Text,out cols) || !int.TryParse(RowCount.Text,out rows) ||
+                    cols<1 || rows<1 || (long)cols*rows>20000)throw new InvalidDataException("請先設定有效行列數");
+                var selected=ChooseFiles("滿盤原圖|*.tif;*.tiff;*.png;*.bmp|所有檔案|*.*",false);
+                if(selected==null)return;
+                int named=ReplayInput.NamedCamera(selected[0]);
+                if(named!=0 && named!=camera)throw new InvalidDataException("請選 CAM "+camera+" 的滿盤原圖");
+                CalibrateGrid.IsEnabled=false;
+                var image=await Task.Run(()=>Raster.Load(selected[0]));
+                if(!IsLoaded)return;
+                var dialog=new GridCalibrationWindow(camera,cols,rows,image,grid){Owner=Window.GetWindow(this)};
+                if(dialog.ShowDialog()==true)SetGrid(dialog.Result);
+            }
+            catch(Exception ex){GridInfo.Text="格線校正失敗　"+ex.GetBaseException().Message;}
+            finally{CalibrateGrid.IsEnabled=true;}
         }
         string PathValue(string key)
         {

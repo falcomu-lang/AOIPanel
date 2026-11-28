@@ -1,0 +1,4 @@
+Evidence C:\Users\falcomu\Documents\Codex\程式撰寫 專案資料夾\現場使用的檢測軟體\TestRuns\triple-20261128-115401707\single-full
+PASS PIXELS CAM1 16384x20000 Gray8: input=C8CB1B512D2125860A895B43DD13A688EE3D55B86C200D04C0660929B47EB25B archived=C8CB1B512D2125860A895B43DD13A688EE3D55B86C200D04C0660929B47EB25B
+PASS MONITOR 20261128-035614-609-3d169d02fdee459ca2e19cc357cc5ff3: one trigger, one 2x10 tray, 1 camera(s) each 40/40 x 500 rows, 20 uninspected slots
+PASS HISTORY source=20261128-035614-609-3d169d02fdee459ca2e19cc357cc5ff3 replay=20261128-035625-714-d9b9e11a885443e48a04230babaadf8d: reopened by ID, 40 manual steps, all raw and overlap ranges matched
