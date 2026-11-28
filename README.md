@@ -33,9 +33,9 @@ Windows x64 桌面程式，使用 C#、WPF／XAML 及 .NET Framework 4.7.2。可
 
 用 Visual Studio 開啟 `AOI.sln`，選擇 `Debug | x64`，以 `AoiStation` 為啟始專案，按 F5 即可啟動主畫面。發行建置選擇 `Release | x64`。離線執行可使用相容的 .NET Framework 4.7.2 或 4.8 執行環境。
 
-### 本次離線驗收版本
+### 使用獨立的離線建置目錄
 
-原 Release 主程式使用中時，可用以下指令建置及啟動本次交付版本。此版本使用相同的站台設定與歷史位置。沒有正式檢測元件時可免密碼進入僅取像模式。
+原 Release 主程式使用中時，可用以下指令另行建置及啟動。此副本預設使用相同的站台設定與歷史位置。沒有正式檢測元件時可免密碼進入僅取像模式。要取回當時交付的執行檔，請使用對應發行目錄的壓縮包。
 
 ```powershell
 .\build.ps1 -OutputName Release-Field

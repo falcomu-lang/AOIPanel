@@ -8,6 +8,8 @@ Git 標籤為 `baseline-2026-11-28`。此版保存目前已驗收的 Windows x64
 | [AOI-PowerTest-x64.zip](AOI-PowerTest-x64.zip) | 前一輪已驗證的獨立現場斷電測試包，內含驗收工具與操作說明。 |
 | [SHA256SUMS.txt](SHA256SUMS.txt) | 兩個壓縮包、原版主程式、介接器及兩個外部依賴的 SHA-256。PowerShell 可用 `Get-FileHash -Algorithm SHA256 <檔案>` 核對。 |
 | [accepted-windows.txt](accepted-windows.txt) | 原版 Windows 回歸紀錄，含 T01～T05、雙機 6×10 及中斷盤還原。 |
+| [clean-windows.txt](clean-windows.txt) | 從空白目錄複製提交 `cc94180`，獨立執行 `.\verify.ps1`。Release x64、T01～T05、WPF 正常入口、監控／歷史各 60 個雙機片位、像素及中斷盤驗收通過，結束碼 0。 |
+| [clean-offline.txt](clean-offline.txt) | 從空白目錄複製本機 Git 提交，將 Sapera 參考指定至不存在的位置，重建 x64。確認主程式輸出目錄沒有外部 DLL，另跑離線邏輯驗收。 |
 
 ## 取回基準
 

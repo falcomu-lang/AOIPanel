@@ -1,0 +1,4 @@
+Evidence C:\Users\falcomu\Documents\Codex\程式撰寫 專案資料夾\現場使用的檢測軟體\TestRuns\F5-1080-20261128\independent
+PASS DISPLAY 96 DPI equivalent: client 1900,998, uniform scale 1.109, all 120 cells hit without scrolling, five pages and wheel save reachable.
+PASS DISPLAY 120 DPI equivalent: client 1520,798.4, uniform scale 0.887, all 120 cells hit without scrolling, five pages and wheel save reachable.
+PASS DISPLAY 144 DPI equivalent: client 1266.66666666667,665.333333333333, uniform scale 0.739, all 120 cells hit without scrolling, five pages and wheel save reachable.
