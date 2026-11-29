@@ -1,0 +1,6 @@
+PASS protected-core layout: compiled against ref, runtime and all sibling DLLs deployed verbatim; staged worker refused before authentication.
+PASS VisionAuto contract: two recipe preflight failures blocked, new valid tray 20261129-135025-273-2421f81051d94a87b74f4c6a4c377a8f; OK/NG, TIFF (4,453,3,4), same Inspector, five heights, gray/BGR, nulls, errors and mismatched origins.
+PASS WPF VisionAuto offline opened without password; queried both frames 20261129-135025-273-2421f81051d94a87b74f4c6a4c377a8f
+PASS WPF VisionAuto staged opened without password; queried both frames 20261129-135025-273-2421f81051d94a87b74f4c6a4c377a8f
+PASS WPF VisionAuto monitor trigger 20261129-135031-186-954ca86734374a5a8c761699e1795809, first frame OK, second NG at TIFF y=453
+PASS WPF VisionAuto app opened without password; queried both frames 20261129-135025-273-2421f81051d94a87b74f4c6a4c377a8f

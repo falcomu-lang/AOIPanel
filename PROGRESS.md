@@ -2,6 +2,8 @@
 
 ## AI 接手摘要（2026-11-29）
 
+**操作手冊 v1.8 已交付。** 第 42～46 頁加入公司離線建置、測試 DLL 操作、歷史核對及正式 DLL 交接。以 `a113b2d` 的乾淨副本重跑 Windows 契約驗證，再從圖中的 WPF-CONTRACT 重測為 DEMO-01，確認 CAM 1 首幅 OK、第二幅 NG、TIFF 紅框 Y=453。Word 與 PDF 均 46 頁，兩份目錄共 42 個跳頁連結核對通過。下一項為取得正式範本、DLL、配方及樣板，實測原版啟動授權與現場樣圖。[操作手冊](docs/AOI線掃描檢測站操作手冊.pdf) · [本次驗收](docs/驗收報告.md)
+
 **最新接手點：VisionAuto 同事已提供公開 API 說明，尚未交付範本或 DLL。** 已實作可選擇建置的 Inspector 逐幅橋接，核對保護版核心的參考／執行檔分流、配方預檢、五種送圖高度、局部框／輪廓對回 TIFF，以及三種部署狀態的免密碼 WPF 啟動。正式 CheckPassword、核心實際回傳與逐枚放行待取得原檔後確認。[完整程式檔案、建置與測試指令](docs/VisionAuto逐幅橋接.md)
 
 **從 GitHub 接手。** 取得 [falcomu-lang/AOIPanel](https://github.com/falcomu-lang/AOIPanel) 的 `main` 分支；已有工作目錄先用 `git status --short --branch` 核對本機修改。來源、測試替身、可直接開啟的歷史包及驗收紀錄都隨原始碼保存。Windows 的 Visual Studio MSBuild 與 .NET Framework 4.7.2 targeting pack 即可建置離線版。`releases/` 裡是較早的回退版本，驗證這次交接請從原始碼建置。[維護規則](AGENTS.md) · [建置與啟動](README.md)
