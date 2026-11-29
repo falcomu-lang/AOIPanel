@@ -33,6 +33,8 @@
 
 ## 歷次完成紀錄
 
+- 2026-11-29 GitHub 交接驗證通過。從合併版本 `4bac3c6` 建立乾淨本機 clone，只用版控內的檔案執行 `.\Tools\VisionAutoContract\verify.ps1`。Release x64 建置、模擬保護版部署、缺配方阻擋與五種高度均通過，退出碼 0；新盤 `20261129-093235-579-90ecd8382e83402e851824f11f0adb1d` 的第二幅為 NG，TIFF 框 (4,453,3,4)。本次重跑的是離線契約專項，WPF 與 T01～T05 的完整輸出見上方連結。下一個外部條件仍為正式範本、DLL 及帶人工標註的實拍圖。
+
 - 2026-11-29 VisionAuto 公開介面的逐幅離線橋接通過。測試替身已驗證缺模板阻擋、Inspector 重用、五種高度、輪廓與未知座標。三種部署均免密碼開啟 WPF，監控實際觸發的 `WPF-CONTRACT` 盤可查回 OK／NG 與 TIFF 刮傷。Windows 完整回歸 T01～T05 退出碼 0。下一項為取得正式範本與 DLL，接原版密碼與初始化，再以實拍圖驗證回傳。[驗收與兩盤歷史包](docs/驗收報告.md)
 
 - 2026-11-29 逐片 DLL 工作程序隔離完成。CAM 2 補判崩潰、卡死與跨盤遲到皆可從重開的 WPF 歷史查回，保留原刮傷與失敗幅號。三機全尺寸每 12 秒一盤，故障後第二盤在 78／81 ms 完成開盤。小圖與全尺寸共核對 36 張 TIFF。Windows 完整回歸 T01～T05 與舊逐幅介接相容性通過（TestRuns/20261129-082330181、product-isolation-small-final、product-isolation-full-windows、frame-product-compat）。[驗收](docs/驗收報告.md) · [故障盤與下一盤](docs/evidence/product-isolation-20261129/CAM2-hang-history.zip)。下一項為取得正式 DLL 與實拍標註圖，核對逐片回傳與資源占用，再上機量測首行同步。
