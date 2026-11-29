@@ -228,18 +228,23 @@ namespace Acceptance
                 Pump(()=>station.Unsaved.Length==0 || station.HasSaveFailure,"恢復並寫完受理盤",180000);heartbeat.Stop();w.MonitorTrace=null;
                 File.WriteAllLines(Path.Combine(root,"soak-monitor.csv"),timeline);
                 Check(!station.HasSaveFailure,"長跑寫檔失敗");
-                var history=store.Search("").ToDictionary(t=>t.Id);var events=File.ReadAllLines(Path.Combine(store.Root,"events.jsonl"));
+                var history=store.Search("").ToDictionary(t=>t.Id);
+                var events=File.ReadAllLines(Path.Combine(store.Root,"events.jsonl")).Select(Json.Read<Dictionary<string,string>>).ToArray();
+                Check(events.Count(e=>e["message"].StartsWith("收到共用觸發 "))==offers.Length &&
+                    events.Count(e=>e["message"].StartsWith("觸發遭阻擋："))==offers.Count(o=>o.Id==null),"觸發或拒收事件筆數不符");
+                var triggerIds=new HashSet<string>();
                 var evidence=new List<string>{"phase,offer,due_ms,dispatch_ms,decision_ms,id_or_reason,cam1_max_receive_ms,cam2_max_receive_ms,cam3_max_receive_ms,max_writer_wait_ms,trigger_id"};
-                var pixels=new List<string>{"offer,trigger_id,camera,width,height,complete_frames,input_sha256,decoded_tiff_sha256"};
+                var pixels=new List<string>{"offer,trigger_id,camera,width,height,complete_frames,input_sha256,decoded_tiff_sha256,archived_sha256"};
                 foreach(var o in offers)
                 {
-                    var evt=events.Single(l=>l.Contains("收到共用觸發 "+o.Tag+"\""));
-                    string eventId=Json.Read<Dictionary<string,string>>(evt)["tray"];
+                    string eventId=events.Single(e=>e["message"]=="收到共用觸發 "+o.Tag)["tray"];
+                    Check(!string.IsNullOrEmpty(eventId) && triggerIds.Add(eventId),"觸發流水號遺失或重複");
                     double wait=0;
                     if(o.Id==null)
                     {
-                        Check(o.Error!=null && o.Error.Contains("容量不足") && !history.Values.Any(t=>t.External==o.Tag),"拒絕觸發未對帳");
-                        Check(events.Count(l=>l.Contains(eventId) && l.Contains("觸發遭阻擋") && l.Contains(o.Error))==1,"拒絕未記錄原因");
+                        Check(o.Error!=null && o.Error.Contains("[MaxResidentTrays] 駐留盤數 2/2") &&
+                            !history.Values.Any(t=>t.External==o.Tag),"拒絕觸發未對帳或未指出實際上限 "+o.Tag+" "+o.Error);
+                        Check(events.Count(e=>e["tray"]==eventId && e["message"]=="觸發遭阻擋："+o.Error)==1,"拒絕未記錄原因");
                     }
                     else
                     {
@@ -250,9 +255,10 @@ namespace Acceptance
                             var image=Raster.Load(store.FileFor(t.Id,c.Image));
                             string decoded;
                             using(var h=SHA256.Create())decoded=BitConverter.ToString(h.ComputeHash(image.Bytes));
-                            Check(image.Width==width && image.Height==cfg.TotalLines && decoded==o.Hashes[c.Id-1],"存圖像素不符 "+o.Tag);
+                            Check(image.Width==width && image.Height==cfg.TotalLines && decoded==o.Hashes[c.Id-1] &&
+                                string.Equals(c.PixelSha256,decoded.Replace("-",""),StringComparison.OrdinalIgnoreCase),"存圖像素或封存指紋不符 "+o.Tag);
                             pixels.Add(string.Join(",",o.Tag,o.Id,c.Id,image.Width,image.Height,c.CompleteFrames,
-                                o.Hashes[c.Id-1].Replace("-",""),decoded.Replace("-","")));
+                                o.Hashes[c.Id-1].Replace("-",""),decoded.Replace("-",""),c.PixelSha256));
                             wait=Math.Max(wait,c.Timing.Stages[(int)Stage.WriterQueue].Milliseconds);
                         }
                     }

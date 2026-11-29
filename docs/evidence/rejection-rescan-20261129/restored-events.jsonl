@@ -1,0 +1,5 @@
+{"at":"2026-11-29T07:58:39.9906402+08:00","tray":"old","message":"既有事件"}
+{"at":"2026-11-29T07:58:39.9972488+08:00","tray":"20261128-235839-996-47e05a55e09940b9a1b50a8790419851","external":"LIVE","message":"收到共用觸發 LIVE，遭阻擋：busy","eventId":"dbc8c65d4b8e4d088d30b90fa91de142"}
+{"at":"2026-11-29T07:58:41.2011776+08:00","tray":"20261128-235841-194-10941de01142409e9f5b1c25c7caa862","external":"RESTART","message":"收到共用觸發 RESTART，遭阻擋：busy","eventId":"cb11bbe5d37e4b0b885816388c0e7917"}
+{"at":"2026-11-29T07:58:41.3333609+08:00","tray":"20261128-235841-333-1dbf930d5df44b6d99c13f2f9bf639a8","external":"MID-WRITE","message":"收到共用觸發 MID-WRITE，遭阻擋：busy","eventId":"d79e051eb6d2432b956f1c16498ed887"}
+{"at":"2026-11-29T07:58:41.2567922+08:00","tray":"20261128-235841-256-2c1c02abec21461d9c294a7a672ba945","external":"AFTER-FLUSH","message":"收到共用觸發 AFTER-FLUSH，遭阻擋：busy","eventId":"f90df949112c49aa83174490a278d765"}

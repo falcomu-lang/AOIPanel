@@ -20,7 +20,11 @@ namespace AoiStation
     {
         public readonly string Root;
         readonly object eventLock=new object();
-        public Archive(string root) { Root=Path.GetFullPath(root); Directory.CreateDirectory(Root); }
+        public Archive(string root)
+        {
+            Root=Path.GetFullPath(root);Directory.CreateDirectory(Root);
+            if(Directory.Exists(PendingFolder))ScheduleEventRetry();
+        }
         public string FileFor(string id,string name)
         {
             if(string.IsNullOrWhiteSpace(name) || string.IsNullOrWhiteSpace(id) || new[]{id,name}.Any(p=>p=="." || p==".." || Path.GetFileName(p)!=p || p.IndexOfAny(Path.GetInvalidFileNameChars())>=0))
@@ -35,14 +39,16 @@ namespace AoiStation
             if(t.Config==null || t.Cameras==null || t.Cameras.Count<1 || t.Cameras.Count>3 || t.Slots==null ||
                 t.Config.Cameras?.Any(p=>p==null)==true ||
                 t.Cameras.Any(c=>c==null || c.Recipe?.Parameters==null || c.Recipe.Hash?.Length!=64 || c.Recipe.Original==null ||
-                    c.Spans==null || c.Spans.Any(span=>span==null) || c.Inspections==null ||
+                    c.Spans==null || c.Spans.Any(span=>span==null) || c.Inspections==null || c.Unassigned==null ||
+                    c.Unassigned.Any(o=>o?.Source?.LocalBounds==null || o.Camera!=c.Id || o.Bounds==null || !o.Bounds.Inside(c.Width,t.Config.TotalLines)) ||
                     c.Inspections.Any(f=>f?.Outcome?.Defects==null || f.Outcome.Defects.Any(InvalidBox))) ||
                 t.Slots.Any(s=>s?.Bounds==null || s.Defects==null || s.Defects.Any(InvalidBox)))
                 throw new InvalidDataException("盤紀錄欄位不完整");
             foreach(var c in t.Cameras)c.Recipe.GetCameraPlan()?.Validate();
             return t;
         }
-        static bool InvalidBox(Defect d) => d?.Bounds==null || d.Frames==null || d.AmbiguousObservations?.Any(o=>o?.Bounds==null)==true;
+        static bool InvalidBox(Defect d) => d?.Bounds==null || d.Frames==null || d.AmbiguousObservations?.Any(o=>o?.Bounds==null)==true ||
+            d.Sources?.Any(s=>s?.LocalBounds==null || string.IsNullOrEmpty(s.JobKey) || s.Frame<1 || s.Height<1)==true;
         HistoryRow ReadRow(string id,FileInfo manifest)
         {
             lock(index)
@@ -58,7 +64,7 @@ namespace AoiStation
             foreach(var d in Directory.GetDirectories(Root).OrderByDescending(Path.GetFileName))
             {
                 string id=Path.GetFileName(d);
-                if(id==RecipePackages.CacheFolder)continue;
+                if(id==RecipePackages.CacheFolder || id==PendingEvents)continue;
                 T result;
                 try
                 {
@@ -78,7 +84,12 @@ namespace AoiStation
             Scan((id,file)=>Read(id),issue).Where(t=>HistoryRow.Matches(t.Id,t.External,query));
         public void Event(string tray,string message)
         {
-            lock(eventLock) File.AppendAllText(Path.Combine(Root,"events.jsonl"),Json.Write(new {at=DateTimeOffset.Now.ToString("o"),tray,message})+Environment.NewLine);
+            lock(eventLock)using(var log=OpenEvents())
+            {
+                PositionForAppend(log);
+                var bytes=System.Text.Encoding.UTF8.GetBytes(Json.Write(new {at=DateTimeOffset.Now.ToString("o"),tray,message})+"\n");
+                log.Write(bytes,0,bytes.Length);
+            }
         }
         internal Action<int> BeforeTiffWrite;
         internal void Save(Run run,Action<long> checkOutputs,Action<long> outputWritten)
@@ -89,8 +100,9 @@ namespace AoiStation
             var quantities=t.Counts=ProductCounts.For(t);
             bool images=quantities.Missing>0 || quantities.Unexpected>0 || t.CaptureOnly || !t.Config.OnlyAbnormal || t.Cameras.Any(c=>c.Inspections.Any(f=>f.Verdict=="NG")) ||
                 t.Cameras.Any(c=>c.InspectionSchedule.Any(f=>!string.IsNullOrEmpty(f.Error))) ||
-                t.Incomplete || t.Slots.Any(s=>s.State=="NG" || s.State=="缺片" || s.State=="檢測無效");
+                t.Incomplete || t.Cameras.Any(c=>c.Unassigned.Count>0) || t.Slots.Any(s=>s.State=="NG" || s.State=="缺片" || s.State=="檢測無效");
             t.ImagePolicy=images?"已保存原圖":"僅異常盤：本盤正常，未保存原圖";
+            t.RequiresImageFingerprint=true;
             long outputBytes=0;
             foreach(var ch in run.Channels)
             {
@@ -105,7 +117,7 @@ namespace AoiStation
                 var chan=run.Channels.Single(ch=>ch.Record.Id==c.Id);
                 chan.WriterWait.Dispose();
                 var b=chan.Canvas.Bitmap();
-                if(t.Parent!=null)c.PixelSha256=PixelHash(chan.Canvas);
+                if(images || t.Parent!=null)c.PixelSha256=PixelHash(chan.Canvas);
                 var defectSlots=t.Slots.Where(s=>s.Camera==c.Id && s.Defects.Count>0).ToArray();
                 using(images || defectSlots.Length>0?chan.Record.Clock.Begin(Stage.Tiff):null)
                 {

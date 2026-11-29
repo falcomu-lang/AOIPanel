@@ -242,7 +242,7 @@ namespace AoiStation
             bool wheelClock=configured.Clock=="Encoder";
             if(hardware==null && masterSwitchError==null)
             {
-                int.TryParse(FrameHeight.Text,out int rows);
+                int rows=FrameHeight.SelectedItem is int selected?selected:0;
                 int.TryParse(FrameCount.Text,out int frames);
                 length=rows>0 && frames>0?(long)rows*frames:0;
                 wheelClock=ClockMode.SelectedIndex==0;
@@ -288,8 +288,11 @@ namespace AoiStation
             LiveDeviceState.Text=IsSimulation?"離線共用脈波":hardware==null?WheelState.Text:string.Join("、",readings.Select(c=>"CAM "+c.Camera))+" 已連線有訊號　"+WheelState.Text;
             if(live!=null)LiveDeviceState.Text+="　"+live.Progress;
             SourceStatus.Text=(IsSimulation?"共用 Compare 模擬":"實機取像")+" · "+(hardware!=null?readings.Length:(pendingPlans?.Count(p=>p.Enabled)??0))+" 支相機";
+            var rescan=hardware?.RescanNotice;
+            reason=reason??rescan;
+            if(rescan!=null && Notice.Text.StartsWith("已登錄下一盤號"))Notice.Text=rescan;
             reason=reason??(hardwareBusy?"設備操作中":hardware==null?(IsSimulation?"尚未啟動模擬":"尚未啟動實機取像"):
-                !screen.Accepting?"已停止接收觸發":live.InTray?"本盤取像尚未完成":!Runtime.HasCapacity(hardwareBytes)?"等待取像或存檔容量":hardware.NeedsCode?"等待登錄下一盤條碼":null);
+                !screen.Accepting?"已停止接收觸發":live.InTray?"本盤取像尚未完成":Runtime.CapacityIssue(hardwareBytes)??(hardware.NeedsCode?"等待登錄下一盤條碼":null));
             var start=(hardware==null?devices:hardwareLayout.DeviceSettings).TrayStart;
             bool pair=IsSimulation && hardware!=null && readings.Select(c=>c.Camera).SequenceEqual(new[]{1,2});
             LateCameraTwo.IsEnabled=pair && !live.InTray;

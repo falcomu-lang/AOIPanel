@@ -1,0 +1,51 @@
+{
+  "tray": "20261128-143205-980-b896e48a47fe42eca99b2a5d37366001",
+  "camera": 2,
+  "column": 2,
+  "row": 1,
+  "scratchPixels": 67,
+  "boundaryUnitEdges": 80,
+  "mismatchedEdges": [
+    0,
+    0
+  ],
+  "pixelSha256": "5008238467AB5E309820A8F167587DBC36D3B9544566EFA58B9AA50B3CF55DF9",
+  "sources": [
+    {
+      "frame": 3,
+      "seam": false,
+      "height": 550,
+      "sendStart": 950,
+      "localCenter": [
+        450.0,
+        180.0
+      ],
+      "tiffCenter": [
+        450.0,
+        1130.0
+      ],
+      "bodyCenter": [
+        40.0,
+        20.0
+      ]
+    },
+    {
+      "frame": 2,
+      "seam": true,
+      "height": 1000,
+      "sendStart": 500,
+      "localCenter": [
+        450.0,
+        630.0
+      ],
+      "tiffCenter": [
+        450.0,
+        1130.0
+      ],
+      "bodyCenter": [
+        40.0,
+        20.0
+      ]
+    }
+  ]
+}

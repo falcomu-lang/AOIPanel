@@ -15,7 +15,7 @@ namespace AoiStation
         internal string Description => Error??("歷史磁碟　新盤 "+Size(Incoming)+"　前盤待寫 "+Size(Outstanding)+
             "　保留 "+Size(Floor)+"　合計需 "+Size(Required)+"　可用 "+Size(Free));
         internal string Warning => Error??(Free<Required?"磁碟空間不足（尚缺 "+(Required-Free).ToString("N0")+" 位元組）":null);
-        internal string Issue => Warning==null?null:Error??(Warning+"　"+Description);
+        internal string Issue => Warning==null?null:Error??(Warning+" [DiskFreeBytes] 需要 "+Required+"，可用 "+Free+"　"+Description);
     }
 
     public partial class Station

@@ -1,0 +1,4 @@
+true-NG tray=20261129-004936-531-365524c20278458db7c61e01a1380515
+逐幅檢測　OK 20　NG 0　·　已保存　·　C1 sample-1.0　C2 sample-1.1
+幅 1　行 0–499　OK　Grade NG　缺陷 0　2.5 ms　Pass True　Error —
+僅異常盤：本盤正常，未保存原圖

@@ -21,6 +21,8 @@
   </PropertyGroup>
   <PropertyGroup Condition="'$(AoiOutputName)'!=''"><OutputPath>bin\x64\$(AoiOutputName)\</OutputPath></PropertyGroup>
   <ItemGroup><Reference Include="System" /><Reference Include="System.Core" /><Reference Include="System.Xml" /><Reference Include="System.Xml.Linq" /><Reference Include="System.Web.Extensions" /><Reference Include="WindowsBase" /><Reference Include="System.Windows.Forms"/><Reference Include="System.Drawing"/><Reference Include="PresentationCore" /><Reference Include="PresentationFramework" /><Reference Include="System.Xaml" /></ItemGroup>
+  <ItemGroup><Reference Include="System.IO.Compression.FileSystem"/><Reference Include="UIAutomationClient"/><Reference Include="UIAutomationTypes"/></ItemGroup>
+  <ItemGroup><ProjectReference Include="..\Tools\SeamFixture\SeamFixture.csproj"><Project>{BD3F48DD-DF0C-4CDF-A24D-2DE07BF00157}</Project><Name>SeamFixture</Name></ProjectReference></ItemGroup>
   <ItemGroup><Compile Include="**\*.cs" Exclude="obj\**;bin\**" /><ProjectReference Include="..\AoiStation\AoiStation.csproj"><Project>{D5146222-D092-47EE-88FB-D87EF420C713}</Project><Name>AoiStation</Name></ProjectReference></ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
 </Project>

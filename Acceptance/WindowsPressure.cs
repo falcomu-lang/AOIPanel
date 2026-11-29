@@ -17,9 +17,17 @@ namespace Acceptance
             w.Show();
             try
             {
-                OpenSmallSamples(w);
+                string folder=Fixture("pressure-input");
+                Samples.CreateRecipes(folder,3);
+                var images=SampleInputs(3,2000).Select((input,i)=>{
+                    string stem=Path.Combine(folder,"CAM"+(i+1));
+                    input.Image.Save(stem+".tif");
+                    return stem+".tif";
+                }).ToArray();
+                w.ChooseFiles=(filter,many)=>images;Press(w,"ImagesButton");
+                Pump(()=>Ui<TextBlock>(w,"SourceStatus").Text.Contains("3 支"),"三機壓力測試圖");
                 Ui<ComboBox>(w,"Mode").SelectedIndex=1;Page(w,1);
-                Ui<TextBox>(w,"FrameHeight").Text="2500";Ui<TextBox>(w,"FrameCount").Text="2";
+                Ui<ComboBox>(w,"FrameHeight").SelectedItem=1000;Ui<TextBox>(w,"FrameCount").Text="2";
                 Ui<TextBox>(w,"Rows").Text="2";Ui<TextBox>(w,"Columns").Text="3";
                 Page(w,0);Press(w,"TriggerButton");Pump(()=>s.View(()=>s.Current!=null && s.Current.Closed) && Ui<Button>(w,"TriggerButton").IsEnabled,"A 取像");var a=s.Current.Id;
                 Page(w,1);string[] versions={"new-ui-1","unsupported","new-ui-3"};

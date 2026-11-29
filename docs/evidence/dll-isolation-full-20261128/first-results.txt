@@ -1,0 +1,5 @@
+Evidence C:\Users\falcomu\Documents\Codex\程式撰寫 專案資料夾\現場使用的檢測軟體\TestRuns\dll-isolation-20261128-110620360
+IPC hang: n=360, p50=3.23 ms, p95=5.95 ms, max=23.11 ms
+PASS ISOLATION hang AOI PID 20968, child 23868, A=20261128-110651-564-eccbafe1e54247668c43ca48b0a246c8, B=20261128-110703-562-4e24549fdfca4f3ea145ec828cad8b8c, fault=檢測回傳逾時, worker=211a9d93df26477a83a6d60907080618 call=112; 360 distinct submissions, 9 pixel-exact TIFFs, history by tray, normal exit, zero children.
+IPC crash: n=360, p50=3.26 ms, p95=5.21 ms, max=20.09 ms
+PASS ISOLATION crash AOI PID 7912, child 32432, A=20261128-110811-186-d4440736ac7746fea26b7c3c8bf2bd01, B=20261128-110823-181-b335d6601c6b493a981e5d0583f56300, fault=檢測工作程序中斷 PID 32432，退出碼 0x80131623, worker=1fa876abd5b3480c9a1421ef32c6d841 call=114; 360 distinct submissions, 9 pixel-exact TIFFs, history by tray, normal exit, zero children.

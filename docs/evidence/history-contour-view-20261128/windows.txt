@@ -1,0 +1,148 @@
+Evidence C:\Users\falcomu\Documents\Codex\程式撰寫 專案資料夾\現場使用的檢測軟體\TestRuns\20261128-145249037
+PASS FLOW: 1/2/3 cameras; first 500, subsequent 550; every pixel of 6 composites and all submissions matched.
+CAM1 journal held 1200 ms; CAM2/3 callback return 1.931/1.814 ms; three TIFFs matched.
+CAM1 journal held 1200 ms; CAM2/3 callback return 11.250/0.670 ms; three TIFFs matched.
+CAM1 journal held 1200 ms; CAM2/3 callback return 1.847/1.793 ms; three TIFFs matched.
+PASS CALLBACK: three trials; native buffers overwritten after each callback, nine TIFFs compared.
+PASS INBOX CAM 1 6 取像交接容量不足：[CaptureEntries] 2/2，本次 +1
+PASS INBOX CAM 1 6 取像交接容量不足：[CaptureBytes] 6/6，本次需要 1
+PASS INBOX HISTORY 20261128-145302-974-06ad0b64a2d24d21a4dd2387d95e894f CAM 2 起行 128 取像交接容量不足：[CaptureEntries] 128/128，本次 +1
+PASS INBOX EDGE: overflow during shared edge admission, zero wheel presets.
+PASS LIMIT 20261128-145303-495-64f321a5dc274a3098c6b09b177672ae 容量不足：[MaxResidentTrays] 駐留盤數 1/1，新盤 +1
+PASS LIMIT 20261128-145303-866-aa3b9fa994c747b4ac23277132516b91 容量不足：[MaxJobs] 未完成檢測幅數 1/1
+PASS LIMIT 20261128-145304-345-1cc1f4afa2aa496e94f0869971b28e2a 容量不足：[MaxBytes] 影像位元組 300000/360000，本次需要 180000
+PASS LIMIT 20261128-145304-739-6cb6b236ddd547edbd04db7cce04c64c 容量不足：[MaxResidentTrays] 駐留盤數 1/1，新盤 +1；[MaxJobs] 未完成檢測幅數 1/1；[MaxBytes] 影像位元組 300000/360000，本次需要 180000
+PASS WORKER-RETIRE: ordinary NG reused its worker; exception, late return and wrong key each retired one worker. Six archived calls traced to four IDs, no retry.
+TRACE CAM 1 幅 17　行 8000–8499　入列 22:53:06.721　開始 22:53:06.721　結束 22:53:06.772　　實例 e39bb5643fb243a1827ff56b18501ff2　第 17 次
+TRACE CAM 1 幅 18　行 8500–8999　入列 22:53:06.745　開始 22:53:06.745　結束 22:53:06.767　　實例 112c7d76db0c4db7bd2893b6fd7a94e8　第 1 次
+TRACE CAM 1 幅 19　行 9000–9499　入列 22:53:06.767　開始 22:53:06.767　結束 22:53:06.771　　實例 112c7d76db0c4db7bd2893b6fd7a94e8　第 2 次
+PASS SCHEDULE-ORDER: CAM1 held frame 17; 18 completed and 19 ran before 17 returned; exclusive workers, one frame NG, no slot NG.
+PASS SCHEDULE-120: three cameras each 3 active, alarm at 9 running + 1 queued, peak 9 running + 111 queued, 120 keyed outcomes, three TIFFs pixel-exact, one alarm and one recovery.
+PASS OVERLAP: A still running, B acquired both cameras. CAM2 started immediately; saturated CAM1 granted its next slot to B1, then A4 despite queued B2. Both trays complete.
+PASS SCHEDULE-LIMIT: legacy singleton limited to one, late worker retained until return, queue timeout and hard rejection archived by frame, TIFF retained.
+PASS ROW RETRY: CAM2 journal write blocked, same replay step resumed without duplicating CAM1; both TIFFs byte-matched.
+PASS ROW ORDER: new trigger waited for pending journal flush; 250 committed rows retained on A, remaining gap preserved.
+PASS CRASH: four separate writer processes killed during receipt, after CAM1 TIFF, after all TIFFs and after preparation before publication; fresh process reconciled all 4 IDs and byte-verified exports.
+PASS T01: three old last lines 2709/2730/2751; CAM2 quarantined [0,9), CAM3 unknown origin; delayed A data & results retained.
+PASS T02: replies 2,1,3; tail-overlap held; 1 and 2 separate scars; NG/OK in fixed slots, one publication each.
+PASS T03: 9/10 valid frames, missing rows 2500..2999, frame 7 at 3000, historical and replay scar y=3015; blank slot missing.
+PASS T04: failed CAM 2 tail rejected; both runs archived all three original/new recipes and referenced bytes; old results isolated.
+PASS T05: 3 cameras, A 2/2 B 1/2 frames, pending 9 then 12; oldest increased; blocked trigger logged; 2 saves then 0; recovery accepted.
+PASS SEAM: 20261128-145322-165-952c452dc7fe45b5aeb9f92307da49c6 CAM2 frames 2+3 [500,1500), all pixels matched; both centers in frame 3; row 1 Tail NG (2,1020), row 2 Head OK. 20261128-145322-382-6aae2994d60c419e9141c2c846f4629a saved before A released; row 1 ERROR/review, missing unknown, row 2 OK; both TIFFs exact.
+PASS SEAM-GUARDS: opposite adjacent pair recovered Head; 500 missing lines never submitted; reserved slot excluded; variable positions and injected DLL exception remained unresolved; no DLL remains uninspected.
+PASS SCRATCH one 20261128-145324-373-2dcbf1a24f4d4ffcabce98d390345aeb CAM2: frame 3 (500) and frames 2+3 (1000) each returned 1; final 1, each with both archived sources.
+PASS SCRATCH two 20261128-145324-645-479ae7cfa03246359e099db0a3db64eb CAM2: frame 3 (500) and frames 2+3 (1000) each returned 2; final 2, each with both archived sources.
+PASS SCRATCH two-overlapping-boxes 20261128-145325-181-4d5b90dea4b347579590720170d0f3a1 CAM2: frame 3 (500) and frames 2+3 (1000) each returned 2; final 2, each with both archived sources.
+PASS FAILURES: early publication, normal-image policy, write failure and retry, lost/mismatched/failed/unlocated DLL replies, fixed-rate transport, stop and DLL interlocks.
+PASS FORMATS: odd-width Gray8/Gray16/Rgb24/Bgr24/Bgra32/Rgb48/Rgba64 TIFF pixel round trips.
+PASS FRAME: 2 cameras, five grades/pass/error cases, overlap coordinate y=1953, no slot verdict publication, archive round trip.
+PASS SHIPPED REVIEW: A/B demo archive and portable recipe package verified.
+PASS REVIEW: 2 cameras x 4 frames, 4 changed, reordered boxes equivalent, seam y=95 -> 15, gap protected; immutable tray and 5 human revisions; rejects 1 pixel, overlap and parent mismatch. A=20261128-145327-898-a81b15c74f26455ea6efc6642cfac912 B=20261128-145328-292-53b1d8390cb443ccbfaa87031d53efad
+PASS MASTER-LOGIC: CAM 1+3, unequal grids/counts, all three modes and actual parameter payloads, Full/Head/Middle/Tail replies, immutable snapshots, missing parameter rejection.
+PASS QUANTITY-EDGE: older archives, frame-only/invalid results, camera-local shortages and unexpected products.
+PASS ORDER: all 90 legal three-lane edge/image interleavings; one tray and one wheel action per pulse, exact lane bytes, no leader timeout isolated.
+PASS ARCHIVE: nested template-only change creates a new version, source removed, both trays replayed, tampered asset rejected, two interrupted records isolated.
+PASS AMBIGUITY: two separate boxes bridged by one box; NG preserved, count flagged for review, all three source boxes and frames archived.
+PASS BUFFER: queued detector copies blocked the next tray at the byte limit; completion released capacity and a subsequent tray saved.
+PASS DISK: configured floor 1000; one byte below estimated need blocked, exact need admitted, 250 held save, space restored and retry published the same tray and pixels.
+PASS STARTUP: standalone WPF executable opened its main window and exited normally.
+WPF sample loaded
+WPF two camera images loaded
+PASS CAMERA-TUNING: CAM1/2/3 simultaneous independent previews; CAM2 exposure/gain restart, fresh Snap, six grayscale samples and all 51200 pixels of PNG/TIFF confirmed; interlock, signal loss, restart, close, no production trays.
+PASS DISPLAY 96 DPI equivalent: client 1900,998, uniform scale 1.109, all 120 cells hit without scrolling, five pages and wheel save reachable.
+PASS DISPLAY 120 DPI equivalent: client 1520,798.4, uniform scale 0.887, all 120 cells hit without scrolling, five pages and wheel save reachable.
+PASS DISPLAY 144 DPI equivalent: client 1266.66666666667,665.333333333333, uniform scale 0.739, all 120 cells hit without scrolling, five pages and wheel save reachable.
+PASS NEXT-READY: missing CAM2 named on monitor; both triggers disabled; added CAM2 alone, retained CAM1, both entries ready.
+PASS MASTER-SAMPLE: shipped portable master and both image files loaded through WPF; all composite pixels matched.
+PASS MASTER-SPARSE-WPF: reversed CAM3/CAM1 image selection; 34 slots in a 5x10 envelope, blank cells retained; clicked CAM3 local (2,2) and matched its image.
+PASS MASTER-WPF: saved and reopened master recipe; one trigger, CAM 1+2 each 3x10, 60 positions in one 6x10 tray. Clicked 60 live + 60 historical positions, checked camera, local coordinates, actual pixels, archived replay with external parameter offline.
+PASS WPF-SEAM: saved and reopened per-camera review range, triggered with fixture DLL on monitor, clicked both slots live and by tray ID in history; ERROR/review and confirmed head distinguished.
+PASS WPF-REGISTRATION within 20261128-145359-703-b71a697f9d8c46c381cd74add746d092 CAM1 (2,-2), CAM2 (-2,2), assigned=4, unassigned=0, both TIFFs exact, monitor/history each clicked 60 cells; raw review overlays verified.
+PASS WPF-REGISTRATION limit 20261128-145402-704-2cbf37e1c51547c0a08472d6ad916bc3 CAM1 (3,3), CAM2 (-3,-3), assigned=4, unassigned=0, both TIFFs exact, monitor/history each clicked 60 cells; raw review overlays verified.
+PASS WPF-REGISTRATION over-x-positive 20261128-145405-522-66bcce9ad5e147d6981177e8be1b376f CAM1 (4,0), CAM2 (-3,0), assigned=2, unassigned=2, both TIFFs exact, monitor/history each clicked 60 cells; raw review overlays verified.
+PASS WPF-REGISTRATION over-x-negative 20261128-145408-521-b6e865a3eee94c1a99fa2af3e532643a CAM1 (2,0), CAM2 (-4,0), assigned=2, unassigned=2, both TIFFs exact, monitor/history each clicked 60 cells; raw review overlays verified.
+PASS WPF-REGISTRATION over-y 20261128-145411-494-a791b2c1206c48aa8b6e8326bc6eaa8c CAM1 (0,4), CAM2 (0,-4), assigned=0, unassigned=4, both TIFFs exact, monitor/history each clicked 60 cells; raw review overlays verified.
+PASS WPF-REGISTRATION straddle 20261128-145414-461-6f8531afea1f4f6a810253f14eda4608 CAM1 (0,0), CAM2 (0,0), assigned=2, unassigned=2, both TIFFs exact, monitor/history each clicked 60 cells; raw review overlays verified.
+PASS WPF-REGISTRATION outside-grid 20261128-145417-436-cbef03b047c1438b89c1def75b8359bc CAM1 (0,0), CAM2 (0,0), assigned=0, unassigned=2, both TIFFs exact, monitor/history each clicked 60 cells; raw review overlays verified.
+PASS WPF-REGISTRATION location-error 20261128-145420-312-2d2e9ec6cffc484dadcac033837c9526 CAM1 (0,0), CAM2 (0,0), assigned=0, unassigned=4, both TIFFs exact, monitor/history each clicked 60 cells; raw review overlays verified.
+PASS WPF-REGISTRATION mixed-timeout 20261128-145423-567-c2875e7d7ed74dad83939aaeed07a851 CAM1 (0,0), CAM2 (0,0), assigned=2, unassigned=0, both TIFFs exact, monitor/history each clicked 6 cells; raw review overlays verified.
+PASS SLOT-GAP between-cells 20261128-145425-765-aeeb3d2d3c3c4e18a68abdb8a47a5be4 monitor/history all 6, TIFFs exact; CAM1 OK,NG,OK review=1 / CAM2 OK,NG,OK review=1
+PASS SLOT-GAP lost-registration 20261128-145426-729-2697b9114ddb4eb294b9af4872f7c875 monitor/history all 6, TIFFs exact; CAM1 檢測無效,檢測無效,檢測無效 review=2 / CAM2 OK,NG,OK review=1
+PASS MULTI-ISSUE scratch-first A=20261128-145427-606-b646c9268c7d4173acccf89bffb3b42e B=20261128-145427-710-69641896307a44f6a300dfa191a7efaa timeout F1=2026-11-28T14:54:31.6690000Z scratch F3=2026-11-28T14:54:27.6890000Z; one scratch at (10,1480), F3+4; A pending at B capture, B all 6 OK, four TIFFs exact; 已發現缺陷；送檢 第 1 幅　檢測回傳逾時 [0, 500)；取像缺行 第 2 幅　漏拍 500 行 [500, 1000)
+PASS MULTI-ISSUE timeout-first A=20261128-145432-138-94aac45f8465486c91f2da658654d209 B=20261128-145436-256-1922ed83bb3949ae97e0405280cf1274 timeout F1=2026-11-28T14:54:36.2110000Z scratch F3=2026-11-28T14:54:36.2400000Z; one scratch at (10,1480), F3+4; A pending at B capture, B all 6 OK, four TIFFs exact; 已發現缺陷；送檢 第 1 幅　檢測回傳逾時 [0, 500)；取像缺行 第 2 幅　漏拍 500 行 [500, 1000)
+PASS SLOT-ISSUE ORDER: identical final reason in both completion orders: 已發現缺陷；送檢 第 1 幅　檢測回傳逾時 [0, 500)；取像缺行 第 2 幅　漏拍 500 行 [500, 1000)
+PASS OWNERSHIP write pid=19364 20261128-145437-021-26a83836a807434992500151804fec70 CAM1 F1 X=38 Y=150 人工指定片位　CAM 1　整盤第 1 列、第 1 行 測試甲 2026-11-28T22:54:39.0638416+08:00 靠左刮傷，已比對外形
+PASS OWNERSHIP write pid=19364 20261128-145437-021-26a83836a807434992500151804fec70 CAM1 F1 X=40 Y=150 無法確認 測試乙 2026-11-28T22:54:39.3416525+08:00 兩格間特徵不足
+PASS OWNERSHIP reopen pid=2944 20261128-145437-021-26a83836a807434992500151804fec70 CAM1 F1 X=38 Y=150 人工指定片位　CAM 1　整盤第 1 列、第 1 行 測試甲 2026-11-28T22:54:39.0638416+08:00 靠左刮傷，已比對外形
+PASS OWNERSHIP reopen pid=2944 20261128-145437-021-26a83836a807434992500151804fec70 CAM1 F1 X=40 Y=150 無法確認 測試乙 2026-11-28T22:54:39.3416525+08:00 兩格間特徵不足
+PASS OWNERSHIP IMMUTABLE: both original red boxes rendered, tray.json and both TIFF files byte-exact; six original grades, one machine defect, two camera-level observations and two human conclusions.
+PASS POSE EDGE negative rotation, subpixel origin, partial/NaN/absent pose
+PASS POSE REOPEN pid=13272 20261128-145441-547-a08a86fdbcec4a11a2daf9b57c8449ee A-基準
+PASS POSE REOPEN pid=13272 20261128-145442-863-02c39d32a8f940c98cfafd65bbec531a B-平移
+PASS POSE REOPEN pid=13272 20261128-145443-928-bb0be460f3094811bc1fa60a822bf566 C-旋轉
+PASS POSE REOPEN pid=13272 20261128-145444-984-b62dda980565489883299a00bc4e8ad8 D-基準不可見
+PASS CONTOUR-INPUT 16384x500 Gray8 last vertex=16383,499
+PASS CONTOUR-INPUT 16384x550 Gray8 last vertex=16383,549
+PASS CONTOUR-INPUT 16384x1000 Gray8 last vertex=16383,999
+PASS CONTOUR-INPUT 16384x1050 Gray8 last vertex=16383,1049
+PASS CONTOUR-INPUT 16384x2000 Gray8 last vertex=16383,1999
+PASS CONTOUR-HEIGHT CAM2 20261128-145450-127-efe7ce29149f4ea3b1a749b7081db7bd H=500 submissions=500/550/550/1000 two paths, raw/seam TIFF vertices and WPF polylines matched; 499/550/1050/2000/2050/4000 rejected as recipe heights
+PASS CONTOUR-HEIGHT CAM2 20261128-145451-177-b7b027f3c86d41808f16feb89426c3dc H=1000 submissions=1000/1050/1050/2000 two paths, raw/seam TIFF vertices and WPF polylines matched; 499/550/1050/2000/2050/4000 rejected as recipe heights
+PASS HISTORY-CONTOUR view=0 paths=0 scale=12.8 TIFF(450,1130) body(40,20)
+PASS HISTORY-CONTOUR view=1 paths=1 scale=12.8 TIFF(450,1130) body(40,20)
+PASS HISTORY-CONTOUR view=2 paths=1 scale=12.8 TIFF(450,1130) body(40,20)
+PASS HISTORY-CONTOUR view=3 paths=2 scale=12.8 TIFF(450,1130) body(40,20)
+PASS HISTORY-CONTOUR REOPEN PID=32080 20261128-143205-980-b896e48a47fe42eca99b2a5d37366001 CAM2 R1C2 zoom and four modes
+PASS WPF-SCRATCH: separate station without detector reopened 3 trays by ID; each of 5 defects showed both original and seam submission rows and local boxes.
+PASS PORTABLE-MASTER 20261128-145456-253-9eaa66f34af74675be4ac34ce5194b8c: A folder moved offline. Three stage modes, six B parameters and nested templates archived; external path preserved on separate save; one 9x10 tray.
+PASS ARCHIVE-IDENTITY 20261128-145456-253-9eaa66f34af74675be4ac34ce5194b8c: CAM2 pixels substituted into CAM1; history and monitor blocked both triggers, zero detector calls. Restored original, 30 submissions on replay.
+PASS LEGACY-IDENTITY: modern missing digest refused; legacy CAM1 opens with unverified-source warning in history and replay.
+Quantity tray 20261128-145501-635-cf53c9472f2a4025b13a9965703e00d5 格位 4　預計 3 片　實見 未檢測　缺片 未檢測
+Quantity tray 20261128-145502-787-a254c4f8d4244a36882e8b57167a4c9d 格位 4　預計 3 片　實見 3　缺片 0
+Quantity tray 20261128-145503-941-690bddd2802845a2aa5e483fd18ea3f7 格位 4　預計 3 片　實見 2　缺片 1
+Quantity tray 20261128-145505-259-5c4e1d4f0841444db6cc6b02a0edcd4d 格位 4　預計 3 片　實見 3　缺片 0
+Quantity tray 20261128-145506-378-202340134ad841f39561ebeef6050cce 格位 4　預計 3 片　實見 3　缺片 1
+PASS QUANTITY-WPF: four slots / expected three: capture unknown; variable observed 3 -> missing 0, observed 2 -> missing 1 with two empty cells. Fixed slot 3 reserved; misplaced product did not cancel missing required slot. Live/history and abnormal-only image policy checked.
+PASS MASTER-SWITCH-REPAIR: A ready -> imported B missing tail file; both entries blocked even after file repair and Validate. Explicit Apply enabled B; archived B head/tail matched byte-for-byte. Tray 20261128-145508-945-cb5d908c5fac4ab5a084d8435a7117e8
+PASS MASTER-SWITCH-RESELECT: applying edited B with unassigned tail blocked both entries. Manually selected A on monitor; replay trigger archived original A layout and recipe hash. Baseline 20261128-145507-628-93297f6bc74947bb9564ba66f05c00f7; restored 20261128-145510-306-7588e7a45db44dbd827a04fabf69792f
+PASS DIAGNOSTICS: encoder 12345->12362 without edge, triggered CAM2 without first image, partial CAM2 last row 730/4999, timestamps/accepted tray retained after stop; no extra wheel preset.
+PASS RECOVERY-WPF: missing barcode blocked, CAM2 stopped at line 731, exact 4269 missing rows; rearms, old-session callback isolated, barcode reuse and fresh ID per tray.
+PASS EQUIPMENT-WPF: padded Mono8 copy, CAM2 apply/readback, profile persistence, disconnected CAM2 rollback, one wheel preset/open, reversed events, one 6x10 tray, 120 clicked positions and two byte-exact composites, rejected B pulse, reselect A, rearm B, signal loss, ambiguous mid-frame trigger, hardware archive replay. 20261128-145512-278-a086b99e40c14ca1a39898fd3f28d872
+PASS DI POLL: 2/2/40 ms observed in monitor; initial active and held level ignored. Opening edge snapshot: Sensor DI 輪詢　成功讀取 6 次　有效邊緣 1 次　最近間隔 0.001 ms　平均 25.822 ms　最長 85.107 ms　距上次讀值 0.04 ms
+PASS BURST SensorDI: 2 distinct starts, first tray 20261128-145523-391-f50658176ce84e9dbdb7c0b2c24ca32d, 6x10, both cameras stopped at 40x500, extra compare pulses, 2 pixel-exact TIFFs, 60 monitor + 60 history clicks.
+PASS BURST CameraInput: 2 distinct starts, first tray 20261128-145530-685-0d80754117084fdda4bba263efe278da, 6x10, both cameras stopped at 40x500, extra compare pulses, 2 pixel-exact TIFFs, 60 monitor + 60 history clicks.
+PASS BURST Manual: 2 distinct starts, first tray 20261128-145538-390-95807ba9ce4c494bba6d28beef856694, 6x10, both cameras stopped at 40x500, extra compare pulses, 2 pixel-exact TIFFs, 60 monitor + 60 history clicks.
+PASS COMPARE SensorDI 20261128-145545-560-6900e6c1605d40c3a2363d04289a8ba2: 40+40 frames, first pulses 127/127, 40000 decoded row markers, 模擬首行一致（差 0 行）
+PASS COMPARE SensorDI 20261128-145547-927-ca4b2b6f15c54144859bbd497f674fe6: 40+40 frames, first pulses 20127/20128, 40000 decoded row markers, CAM 2 比 CAM 1 晚 1 行
+PASS COMPARE CameraInput 20261128-145550-415-7f6c5cd99ab24dfda13d0244d48647dc: 40+40 frames, first pulses 127/127, 40000 decoded row markers, 模擬首行一致（差 0 行）
+PASS COMPARE CameraInput 20261128-145552-808-2daacd229186490ab9368027e83b0abf: 40+40 frames, first pulses 20127/20128, 40000 decoded row markers, CAM 2 比 CAM 1 晚 1 行
+PASS COMPARE HISTORY: all four tray IDs reopened and queried in WPF.
+PASS START RECOVERY CAM 2 啟動 Snap 失敗 20261128-145555-682-0a3b5d09e93b49758b992322b7408cb3 -> 20261128-145556-243-0d5f08ba79db4df8a58a9ed343a6fc1d: stopped 1 armed cameras once; valid rows CAM1/CAM2 500/0, missing rows 19500/20000; 2 x 40 recovery frames pixel-exact.
+PASS START RECOVERY Encoder=33 寫入失敗 20261128-145558-780-8c0e82df9c8e4d4e9b144eaa179012ec -> 20261128-145559-151-4e6e1dfb748344a98373c6e77b836237: stopped 2 armed cameras once; valid rows CAM1/CAM2 0/0, missing rows 20000/20000; 2 x 40 recovery frames pixel-exact.
+Evidence C:\Users\falcomu\Documents\Codex\�{�����g �M�׸�Ƨ�\�{���ϥΪ��˴��n��\TestRuns\20261128-145249037
+Evidence C:\Users\falcomu\Documents\Codex\�{�����g �M�׸�Ƨ�\�{���ϥΪ��˴��n��\TestRuns\20261128-145249037
+Evidence C:\Users\falcomu\Documents\Codex\�{�����g �M�׸�Ƨ�\�{���ϥΪ��˴��n��\TestRuns\20261128-145249037
+PASS INTERRUPTED TIMING snap 20261128-145601-666-1476fbe7318b42b885cfce78b472562f: opened by ID in WPF; source, saved timestamps, unknown fields and valid rows verified.
+PASS INTERRUPTED TIMING frames 20261128-145601-987-686c9743125c4e52b4170b8b1f2641ab: opened by ID in WPF; source, saved timestamps, unknown fields and valid rows verified.
+PASS INTERRUPTED TIMING pending 20261128-145603-420-216e10ca52b34d72af2cb2b9707644c6: opened by ID in WPF; source, saved timestamps, unknown fields and valid rows verified.
+PASS TIMING FALLBACK: foreign tray checkpoint rejected; previous same-tray checkpoint and 20000 CAM1 rows recovered.
+PASS REFERENCE-SETTINGS: original camera form and dedicated shared WPF wheel page, manual/capture exclusion, invalid CMP save rejected, one card, manual Set/Clear, CMP0-7 mask/offset/output/status, signed increment, pulse width, multiply, reverse, offline edits and INI round trip.
+PASS ACTIVE-CAM 1 -> one 3x10 tray 20261128-145604-493-6b80fc443dd04698adfbdcad2d796867
+PASS ACTIVE-CAM 2 -> one 3x10 tray 20261128-145605-492-509270d846fd4911aaec340f23d96328
+PASS ACTIVE-CAM 3 -> one 3x10 tray 20261128-145606-573-2cb3e8c362c84f4a8519d10b41903cd2
+PASS ACTIVE-CAM 1+2 -> one 6x10 tray 20261128-145607-451-fcf9c605445240c481105dcf6749e6e3
+PASS ACTIVE-CAM 1+3 -> one 6x10 tray 20261128-145609-808-3a7003b2d2c4499eacba0a57b1e8fbc4
+PASS ACTIVE-CAM 2+3 -> one 6x10 tray 20261128-145611-947-5512562ed4f5460993a87d367ab6b76e
+PASS ACTIVE-CAM 1+2+3 -> one 9x10 tray 20261128-145614-163-c525ef3a41d146a4b8a98a680feb3c6b
+PASS MULTI-EQUIPMENT: seven camera subsets, 720 monitored and historical slot/pixel checks, archived TIFF bytes, one wheel action per tray; legacy migration and reference INI.
+PASS WPF-FRAME: password-free offline history displays five frame results and red defect outline.
+PASS WPF-REVIEW: edited original mark, drew global (12,320,5,6) on OK frame, saved standard, reopened review; picked A/B, filtered 8 to 4, verified both seam overlays, loaded same sample for replay.
+PASS WPF-ORIGIN/RECOVERY: missing recipe capture-only, two mixed tray cases and unpublished TIFF blocked with 0 detector calls; all 4 interruptions visible, exports and checksum-verified publication from history.
+PASS WPF-T04/T05: per-camera recipe selection, DLL preflight error, atomic correction, two independent progress cards, backlog sources, capacity rejection, in-flight history, two saves and recovery.
+PASS WPF-SCHEDULE: settings validated, persisted and loaded; busy change blocked; monitor showed 2 running / 1 queued; history showed frame timing.
+PASS SENSOR-OVERLAP: two simulated DI edges through WPF equipment mode, A=20261128-145627-884-e1552950cc5b43dcbf84512dce42b00c B=20261128-145630-055-a23a38db5430446db8fa1aa4ecb2e02d, 2x40 frames per tray, B1 ran on both cameras before A4. All 160 tray-coded outcomes matched.
+PASS DISK-WPF: incoming 7026664 bytes, floor 12000, prior outputs 4506664; exact boundary, both trigger buttons, refused overlap, first saved, subsequent tray saved.
+PASS LIVE MONITOR: 3 WPF refreshes in 515 ms during held CAM1 flush; committed cursor stayed zero, three saved camera images byte-matched.
+PASS DISK-RIG: three armed cameras, low space rejected external pulse with zero wheel actions; same connection recovered and saved one tray.
+PASS TIMING: controlled detector and TIFF stalls separated from both queues in WPF, two trays/two cameras, five archived stages, capture-only and legacy history, CAM1/CAM2 history detail.
+PASS WPF: Windows x64 window loaded; all four navigation entries, file picker result, two trays, pinned slot, overlap, continuous/pause/step, history/replay and pixel checks. PNG evidence written.

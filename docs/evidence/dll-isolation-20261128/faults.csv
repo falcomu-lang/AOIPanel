@@ -1,0 +1,3 @@
+"Scenario","Tray","Camera","Frame","StartRow","EndRowExclusive","Inspector","Call","Reason","DLLFaultTrace"
+"hang","20261128-105741-654-683995e46a7045a4a017a7a42cb7b345","2","39","19000","19500","2a00c988ed774a6c8aec2a47f5f68cf8","114","檢測回傳逾時","16984 20261128-105741-654-683995e46a7045a4a017a7a42cb7b345/2/39/19000 hang"
+"crash","20261128-105822-985-bc3ba9dc6fa64445838acf9daae7666d","2","39","19000","19500","5bfd0c7b0e8f4a1993afd59b49ccc13a","114","檢測工作程序中斷 PID 11312，退出碼 0x80131623","11312 20261128-105822-985-bc3ba9dc6fa64445838acf9daae7666d/2/39/19000 crash"

@@ -8,7 +8,7 @@ using System.Windows.Shapes;
 
 namespace AoiStation
 {
-    public class Mark { public Box Box; public Brush Color; public bool Band,Dashed; }
+    public class Mark { public Box Box; public Brush Color; public bool Band,Dashed; public InspectionContour Contour; public int SendStart; }
     public partial class ImageViewer : UserControl
     {
         Raster source; double scale=1; bool fit=true;
@@ -17,6 +17,7 @@ namespace AoiStation
         int tileWidth,tileHeight;
         IList<Mark> marks=new List<Mark>();
         public ImageViewer(){InitializeComponent();}
+        internal event Action<Point?> PointerPixel;
         public void Set(Raster b,IList<Mark> overlay)
         {
             if(source!=b){fit=true;CancelBox();}
@@ -58,6 +59,7 @@ namespace AoiStation
         }
         void BoxMove(object sender,System.Windows.Input.MouseEventArgs e)
         {
+            ReportPointer(e.GetPosition(Surface));
             if(anchor==null || outline==null)return;
             var b=DragBounds(e.GetPosition(Surface));
             Canvas.SetLeft(outline,b.X*scale);Canvas.SetTop(outline,b.Y*scale);
@@ -83,15 +85,37 @@ namespace AoiStation
             Scroll.ScrollToVerticalOffset((b.Y+b.H/2.0)*scale-Scroll.ViewportHeight/2);
         }
         void Fit(object s,RoutedEventArgs e){fit=true;UpdateScale();}
-        void ZoomIn(object s,RoutedEventArgs e){fit=false;scale=Math.Min(16,scale*1.6);UpdateScale();}
-        void ZoomOut(object s,RoutedEventArgs e){fit=false;scale=Math.Max(.005,scale/1.6);UpdateScale();}
+        void ZoomIn(object s,RoutedEventArgs e)=>Zoom(Math.Min(16,scale*1.6));
+        void ZoomOut(object s,RoutedEventArgs e)=>Zoom(Math.Max(.005,scale/1.6));
+        void Zoom(double zoom)
+        {
+            if(source==null)return;
+            // Locate queues scroll offsets in WPF. Apply them before reading the zoom center.
+            Scroll.UpdateLayout();
+            double x=(Scroll.HorizontalOffset+Math.Min(Surface.Width,Scroll.ViewportWidth)/2)/scale;
+            double y=(Scroll.VerticalOffset+Math.Min(Surface.Height,Scroll.ViewportHeight)/2)/scale;
+            fit=false;scale=zoom;UpdateScale();Scroll.UpdateLayout();
+            Scroll.ScrollToHorizontalOffset(x*scale-Scroll.ViewportWidth/2);
+            Scroll.ScrollToVerticalOffset(y*scale-Scroll.ViewportHeight/2);
+        }
+        void SurfaceLeft(object sender,System.Windows.Input.MouseEventArgs e)=>PointerPixel?.Invoke(null);
+        internal void ReportPointer(Point surfacePosition)
+        {
+            if(source!=null)PointerPixel?.Invoke(new Point(surfacePosition.X/scale,surfacePosition.Y/scale));
+        }
         void Resized(object s,SizeChangedEventArgs e){UpdateScale();}
-        void Scrolled(object s,ScrollChangedEventArgs e){Draw();}
+        void Scrolled(object s,ScrollChangedEventArgs e)
+        {
+            Draw();
+            if(PointerPixel!=null && Surface.IsMouseOver)
+                ReportPointer(System.Windows.Input.Mouse.GetPosition(Surface));
+        }
         void UpdateScale()
         {
             if(source==null){ScaleLabel.Text="";Tile.Source=null;tileSource=null;Marks.Children.Clear();Surface.Width=Surface.Height=0;return;}
             if(fit) scale=Math.Max(.0001,Math.Min(Math.Max(1,Scroll.ActualWidth-18)/source.Width,Math.Max(1,Scroll.ActualHeight-18)/source.Height));
             Surface.Width=source.Width*scale;Surface.Height=source.Height*scale;
+            RenderOptions.SetBitmapScalingMode(Tile,scale>=1?BitmapScalingMode.NearestNeighbor:BitmapScalingMode.Linear);
             ScaleLabel.Text=string.Format("{0} × {1} px　{2:P0}",source.Width,source.Height,scale);
             Draw();
         }
@@ -112,6 +136,16 @@ namespace AoiStation
             Marks.Children.Clear();
             foreach(var m in marks)
             {
+                if(m.Contour!=null)
+                {
+                    var line=new Polyline{Stroke=m.Color,StrokeThickness=1.5,IsHitTestVisible=false};
+                    if(m.Dashed)line.StrokeDashArray=new DoubleCollection{4,3};
+                    foreach(var point in m.Contour.Points)
+                        line.Points.Add(new Point(point.X*scale,(point.Y+m.SendStart)*scale));
+                    if(m.Contour.Closed)line.Points.Add(line.Points[0]);
+                    Marks.Children.Add(line);
+                    continue;
+                }
                 var b=m.Box;if(b==null || b.Y>y+h || b.End<y || b.X>x+w || b.Right<x)continue;
                 var rect=new Rectangle {Width=Math.Max(1,b.W*scale),Height=Math.Max(1,b.H*scale),Stroke=m.Color,StrokeThickness=1.5,
                     Fill=m.Band?m.Color:Brushes.Transparent,Opacity=m.Band?.42:1};

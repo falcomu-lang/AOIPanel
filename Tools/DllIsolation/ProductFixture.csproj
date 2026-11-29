@@ -1,0 +1,16 @@
+<Project ToolsVersion="Current" DefaultTargets="Build" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <Import Project="$(MSBuildExtensionsPath)\$(MSBuildToolsVersion)\Microsoft.Common.props"/>
+  <PropertyGroup>
+    <AssemblyName>ProductDetector</AssemblyName><OutputType>Library</OutputType>
+    <TargetFrameworkVersion>v4.7.2</TargetFrameworkVersion><LangVersion>7.3</LangVersion>
+    <PlatformTarget>x64</PlatformTarget><Prefer32Bit>false</Prefer32Bit>
+    <OutputPath>bin\product\$(Configuration)\</OutputPath><IntermediateOutputPath>obj\product\$(Configuration)\</IntermediateOutputPath>
+  </PropertyGroup>
+  <ItemGroup>
+    <Reference Include="System"/><Reference Include="PresentationCore"/><Reference Include="WindowsBase"/>
+    <Compile Include="ProductFixture.cs"/>
+    <ProjectReference Include="..\..\AoiStation\AoiStation.csproj"><Project>{D5146222-D092-47EE-88FB-D87EF420C713}</Project><Name>AoiStation</Name></ProjectReference>
+    <ProjectReference Include="..\SeamFixture\SeamFixture.csproj"><Project>{BD3F48DD-DF0C-4CDF-A24D-2DE07BF00157}</Project><Name>SeamFixture</Name></ProjectReference>
+  </ItemGroup>
+  <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets"/>
+</Project>

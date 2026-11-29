@@ -1,0 +1,7 @@
+"Case","Completed","Planned","Started","ReturnedOrThrew","Abnormal","AbnormalPercent","WorkerExitCode"
+"repeated","True","100000","100000","100000","5","0.005","0"
+"clean","True","100","100","100","0","0","0"
+"late-error","True","5","5","5","1","20","0"
+"exit","False","100","13","12","1","7.6923076923076925","73"
+"hang","False","100","11","10","1","9.090909090909092","-1"
+"wrong-provider","False","100","0","0","0",,"3"

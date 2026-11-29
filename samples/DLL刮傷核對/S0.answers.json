@@ -1,0 +1,19 @@
+{
+  "Version": 1,
+  "Camera": 2,
+  "PixelSha256": "030BCDC6FDF1D73002D04E51B27034AABF7206CDFFEB529D36B253FADDD13118",
+  "Slots": [
+    {
+      "Row": 1,
+      "Column": 1,
+      "Grade": "OK",
+      "Defects": []
+    },
+    {
+      "Row": 2,
+      "Column": 1,
+      "Grade": "OK",
+      "Defects": []
+    }
+  ]
+}

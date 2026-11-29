@@ -4,6 +4,7 @@
  <TextBlock x:Name="Number" FontSize="20" FontWeight="SemiBold" TextWrapping="Wrap"/>
  <TextBlock x:Name="Progress" Foreground="{StaticResource Accent}" FontWeight="SemiBold"/>
  <TextBlock x:Name="Summary" Style="{StaticResource Caption}" Margin="0,3,0,8"/>
+ <Button x:Name="OwnershipReview" Visibility="Collapsed" HorizontalAlignment="Left" Click="ReviewOwnership"/>
  <StackPanel x:Name="OverviewPanel" Visibility="Collapsed"><TextBlock Text="全盤概覽 · 點選片位放大" Style="{StaticResource Caption}"/>
  <Image x:Name="Overview" Stretch="Fill" Height="60" MouseLeftButtonDown="OverviewClick"/>
  <WrapPanel><Button Content="上一組行" Tag="-1,0" Click="MovePage"/><Button Content="下一組行" Tag="1,0" Click="MovePage"/><Button Content="向左" Tag="0,-1" Click="MovePage"/><Button Content="向右" Tag="0,1" Click="MovePage"/></WrapPanel></StackPanel>

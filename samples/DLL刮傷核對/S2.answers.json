@@ -1,0 +1,40 @@
+{
+  "Version": 1,
+  "Camera": 2,
+  "PixelSha256": "13690D382B6BFD425C725FA8F7C51C50607E61015B0BFA70AEF2A67F6445CDFC",
+  "Slots": [
+    {
+      "Row": 1,
+      "Column": 1,
+      "Grade": "NG",
+      "Defects": [
+        {
+          "Id": "A",
+          "Kind": "刮傷",
+          "Bounds": {
+            "X": 5,
+            "Y": 1018,
+            "W": 1,
+            "H": 9
+          }
+        },
+        {
+          "Id": "B",
+          "Kind": "刮傷",
+          "Bounds": {
+            "X": 7,
+            "Y": 1018,
+            "W": 1,
+            "H": 9
+          }
+        }
+      ]
+    },
+    {
+      "Row": 2,
+      "Column": 1,
+      "Grade": "OK",
+      "Defects": []
+    }
+  ]
+}

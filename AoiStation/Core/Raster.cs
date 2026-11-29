@@ -39,6 +39,15 @@ namespace AoiStation
                 var r=new Raster(b.PixelWidth,b.PixelHeight,b.Format); b.CopyPixels(r.Bytes,r.Stride,0); return r;
             }
         }
+        internal static int Mono8StripRows(int width)=>Math.Max(1,Math.Min(256,4*1024*1024/width));
+        internal static void DeliverMono8(IntPtr address,int width,int height,int pitch,int first,Action<int,Raster> deliver)
+        {
+            if(deliver==null)return;
+            int step=Mono8StripRows(width);
+            for(int y=0;y<height;y+=step)
+                deliver(first+y,CopyMono8(address,width,height,pitch,y,Math.Min(step,height-y)));
+        }
+
         public static Raster CopyMono8(IntPtr address,int width,int height,int pitch,int first,int count)
         {
             return CopyPackedBuffer(address,width,height,pitch,first,count,PixelFormats.Gray8);

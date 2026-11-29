@@ -45,12 +45,13 @@ namespace AoiStation
             {
                 var c=t.Cameras[i];var from=source.Cameras[i];c.CompleteFrames=from.CompleteFrames;c.Timing=from.Timing;
                 if(from.Inspections.Count>c.Inspections.Count)c.Inspections.AddRange(from.Inspections.GetRange(c.Inspections.Count,from.Inspections.Count-c.Inspections.Count));
+                if(from.Unassigned.Count>c.Unassigned.Count)c.Unassigned.AddRange(from.Unassigned.GetRange(c.Unassigned.Count,from.Unassigned.Count-c.Unassigned.Count));
                 if(from.Spans.Count>c.Spans.Count)c.Spans.AddRange(from.Spans.GetRange(c.Spans.Count,from.Spans.Count-c.Spans.Count));
             }
             for(int i=0;i<t.Slots.Count;i++)
             {
                 var s=t.Slots[i];var from=source.Slots[i];s.State=from.State;s.Reason=from.Reason;s.ProductSeen=from.ProductSeen;
-                if(from.Final)s.Defects=from.Defects;
+                if(from.Final){s.Defects=from.Defects;s.Issues=from.Issues;}
             }
             return t;
         }

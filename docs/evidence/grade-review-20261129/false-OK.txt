@@ -1,0 +1,5 @@
+false-OK tray=20261129-013736-798-e8e7b6899ea542bdbfa6156ae15bbd92
+逐幅檢測　OK 0　NG 20（待複判 20）　·　已保存　·　C1 sample-1.0　C2 sample-1.1
+幅 1　行 0–499　NG（待複判）　Grade OK　缺陷 0　2.5 ms　Pass False　Error —　DLL 回傳矛盾：Pass=false、Grade=OK
+已保存原圖
+CAM 1、2 各 10 幅封存原因：DLL 回傳矛盾：Pass=false、Grade=OK

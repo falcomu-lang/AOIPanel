@@ -7,6 +7,7 @@
     <OutputType>WinExe</OutputType><AssemblyName>AoiStation</AssemblyName><RootNamespace>AoiStation</RootNamespace>
     <TargetFrameworkVersion>v4.7.2</TargetFrameworkVersion><PlatformTarget>x64</PlatformTarget><LangVersion>7.3</LangVersion>
     <Prefer32Bit>false</Prefer32Bit>
+    <StartupObject>AoiStation.StationEntry</StartupObject>
     <AutoGenerateBindingRedirects>true</AutoGenerateBindingRedirects>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)' == 'Debug|x64'">
@@ -27,16 +28,10 @@
   </ItemGroup>
   <ItemGroup><Compile Include="**\*.cs" Exclude="obj\**;bin\**" /><ApplicationDefinition Include="App.xaml"/><Page Include="Views\*.xaml"/></ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
-  <ItemGroup Condition="'$(VisionAutoLibs)' != ''">
-    <Reference Include="VisionAuto.Core"><HintPath>$(VisionAutoLibs)\VisionAuto.Core.dll</HintPath><Private>false</Private></Reference>
-    <Reference Include="OpenCvSharp"><HintPath>$(VisionAutoLibs)\OpenCvSharp.dll</HintPath><Private>false</Private></Reference>
-    <VisionAutoDependency Include="$(VisionAutoLibs)\*.dll" />
-  </ItemGroup>
-  <Target Name="CheckVisionAutoFiles" BeforeTargets="PrepareForBuild" Condition="'$(VisionAutoLibs)' != ''">
-    <Error Condition="!Exists('$(VisionAutoLibs)\VisionAuto.Core.dll') Or !Exists('$(VisionAutoLibs)\OpenCvSharp.dll') Or !Exists('$(VisionAutoLibs)\OpenCvSharpExtern.dll')" Text="VisionAutoLibs must contain VisionAuto.Core.dll, OpenCvSharp.dll and OpenCvSharpExtern.dll." />
-  </Target>
-  <Target Name="CopyVisionAutoFiles" AfterTargets="Build" Condition="'$(VisionAutoLibs)' != ''">
-    <Copy SourceFiles="@(VisionAutoDependency)" DestinationFolder="$(TargetDir)" SkipUnchangedFiles="true" />
+  <Import Project="..\Integration\VisionAuto\VisionAutoLibs.targets"/>
+  <Target Name="BuildVisionAutoAdapter" AfterTargets="CopyVisionAutoFiles" Condition="'$(VisionAutoTemplate)' != ''">
+    <MSBuild Projects="..\Integration\VisionAuto\VisionAutoAdapter.csproj" Targets="Build"
+             Properties="Configuration=$(Configuration);Platform=x64;StationExe=$(TargetPath);OutputPath=$(TargetDir)" />
   </Target>
   <PropertyGroup>
     <SaperaManaged Condition="'$(SaperaManaged)'==''">$(ProgramW6432)\Teledyne DALSA\Sapera\Components\NET\Bin\DALSA.SaperaLT.SapClassBasic.dll</SaperaManaged>

@@ -24,6 +24,7 @@ namespace Acceptance
         }
         static void InspectionScheduling()
         {
+            WorkerRetirement();
             var dll=new FrameGate();
             var station=new Station(new Archive(Fixture("schedule-two")),dll,new StationOptions{Parallelism=2});
             var group=SampleInputs(1);
@@ -116,6 +117,51 @@ namespace Acceptance
             }
             Console.WriteLine("PASS OVERLAP: A still running, B acquired both cameras. CAM2 started immediately; saturated CAM1 granted its next slot to B1, then A4 despite queued B2. Both trays complete.");
         }
+        sealed class FaultyFrameDetector:IFrameDetector,IDetectorWorkerFactory,IDisposable
+        {
+            readonly FaultyFrameDetector owner;
+            internal int Created,Disposed;
+            internal readonly TaskCompletionSource<bool> Late=new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
+            internal FaultyFrameDetector(){owner=this;}
+            FaultyFrameDetector(FaultyFrameDetector root){owner=root;}
+            public string Version=>"retirement-fixture";
+            public void ValidateRecipe(int camera,Recipe recipe){}
+            public IDetector CreateWorker(){Interlocked.Increment(ref Created);return new FaultyFrameDetector(this);}
+            public void Dispose(){Interlocked.Increment(ref owner.Disposed);}
+            public async Task<Reply> InspectAsync(Job job,CancellationToken token)
+            {
+                if(job.Frame==3)throw new InvalidOperationException("test core exception");
+                if(job.Frame==4)await owner.Late.Task.ConfigureAwait(false);
+                return new Reply{Key=job.Frame==5?"wrong":job.Key,Outcome=new FrameOutcome{Pass=job.Frame!=2,Grade=job.Frame==2?"NG":"OK"}};
+            }
+        }
+        static void WorkerRetirement()
+        {
+            var dll=new FaultyFrameDetector();
+            var s=new Station(new Archive(Fixture("worker-retirement")),dll,new StationOptions{Parallelism=1,TimeoutMs=800});
+            var run=new ReplaySource(s,new Layout{Frames=6,Rows=1,Columns=1},SampleInputs(1,3000),false,"檢測實例退役");
+            for(int frame=1;frame<=6;frame++)
+            {
+                run.Step();
+                if(frame==4)
+                {
+                    Wait(()=>s.Queues().TimedOutRunning==1,"未記錄逾時");
+                    Check(dll.Created==2 && dll.Disposed==1,"仍在執行的實例提前釋放");
+                    dll.Late.SetResult(true);
+                }
+                Wait(()=>s.Queues().Jobs==0,"檢測實例清理未完成");
+            }
+            Saved(s);
+            var camera=s.Store.Read(run.Id).Cameras.Single();
+            var spans=camera.InspectionSchedule.OrderBy(x=>x.Frame).ToArray();
+            Check(dll.Created==4 && dll.Disposed==3 && spans.All(x=>x.Camera==1 && Guid.TryParse(x.InspectorId,out _)) &&
+                spans.Select(x=>x.InspectorCall).SequenceEqual(new long[]{1,2,3,1,1,1}) &&
+                spans.Select(x=>x.InspectorId).Distinct().Count()==4 && spans.Take(3).Select(x=>x.InspectorId).Distinct().Count()==1 &&
+                spans[2].Error=="test core exception" && spans[3].Error=="檢測回傳逾時" && spans[4].Error=="識別不符" &&
+                camera.Inspections.OrderBy(f=>f.Frame).Select(f=>f.Verdict).SequenceEqual(new[]{"OK","NG","NG","NG","NG","OK"}),
+                "逐幅歷史、獨立序號或退役結果錯誤");
+            Console.WriteLine("PASS WORKER-RETIRE: ordinary NG reused its worker; exception, late return and wrong key each retired one worker. Six archived calls traced to four IDs, no retry.");
+        }
         class LateDetector:IDetector
         {
             public string Version=>"late";
@@ -137,7 +183,7 @@ namespace Acceptance
             run.Step();run.Step();Saved(s);
             var q=s.Queues();var camera=s.Store.Read(run.Id).Cameras[0];
             Check(q.Limit==1 && q.TimedOutRunning==1 && q.Running==1 && q.Queued==0 &&
-                camera.InspectionSchedule.Select(f=>f.Error).SequenceEqual(new[]{"檢測回傳逾時","檢測排程逾時","待檢容量不足"}) &&
+                camera.InspectionSchedule.Select(f=>f.Error).SequenceEqual(new[]{"檢測回傳逾時","檢測排程逾時","待檢容量不足：[MaxJobs] 未完成檢測幅數 2/2"}) &&
                 !camera.InspectionSchedule[2].StartedUtc.HasValue && camera.Image!=null,"逾時隔離、拒收或歷史原因");
             dll.Return.SetResult(Empty(dll.First));Wait(()=>s.Queues().Jobs==0,"逾時實例尚未釋放");
             Check(s.Store.Read(run.Id).Slots.Single().State=="檢測無效","晚到回傳改寫結算");
@@ -173,7 +219,9 @@ namespace Acceptance
                 Render(w,"UI-inspection-schedule");
                 Wait(()=>{foreach(var call in dll.Calls.Values)FinishFrame(call);return s.Queues().Jobs==0;},"UI 排程清空");
                 Saved(s);Page(w,2);
-                Pump(()=>Ui<TextBox>(w,"HistorySnapshot").Text.Contains("CAM 1 幅 3"),"歷史幅號與時間");
+                var archived=s.Store.Read(run.Id).Cameras.Single().InspectionSchedule.Single(x=>x.Frame==3);
+                Pump(()=>Ui<TextBox>(w,"HistorySnapshot").Text.Contains(archived.ToString()) && archived.InspectorCall>=1,
+                    "歷史幅號、實例、呼叫序號與時間");
             }
             finally{w.Close();}
             Console.WriteLine("PASS WPF-SCHEDULE: settings validated, persisted and loaded; busy change blocked; monitor showed 2 running / 1 queued; history showed frame timing.");

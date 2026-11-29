@@ -1,0 +1,62 @@
+[
+  {
+    "provider": "Fixture",
+    "core": "EnduranceFixture/1",
+    "processId": 32380,
+    "instanceId": "8dcb0c227f9b4d6b95efd07222ef87e2",
+    "camera": 1,
+    "slot": 1,
+    "createdUtc": "2026-11-28T18:44:49.9044779+08:00",
+    "recipeSha256": "DCB61BAABD5C55EA7B9CB65013C3FAEEDEA17BF961981DB1A358D499ED1F6D5A",
+    "images": [
+      {
+        "File": "C:\\Users\\falcomu\\Documents\\Codex\\程式撰寫 專案資料夾\\現場使用的檢測軟體\\TestRuns\\parallel-20261128-104438125\\OK.raw",
+        "sha256": "F2330398CF1152C1F88113268001EA888E35E8588A98F82E18BB00BB0F26421E"
+      },
+      {
+        "File": "C:\\Users\\falcomu\\Documents\\Codex\\程式撰寫 專案資料夾\\現場使用的檢測軟體\\TestRuns\\parallel-20261128-104438125\\NG.raw",
+        "sha256": "D35CDE428F3A1463F2F20C9753412188D08835E0E515B8E85524B99B572AE9BE"
+      }
+    ]
+  },
+  {
+    "provider": "Fixture",
+    "core": "EnduranceFixture/1",
+    "processId": 32380,
+    "instanceId": "8e91a8058a604e5a87596890e8061ec5",
+    "camera": 2,
+    "slot": 1,
+    "createdUtc": "2026-11-28T18:44:49.9044779+08:00",
+    "recipeSha256": "DCB61BAABD5C55EA7B9CB65013C3FAEEDEA17BF961981DB1A358D499ED1F6D5A",
+    "images": [
+      {
+        "File": "C:\\Users\\falcomu\\Documents\\Codex\\程式撰寫 專案資料夾\\現場使用的檢測軟體\\TestRuns\\parallel-20261128-104438125\\OK.raw",
+        "sha256": "F2330398CF1152C1F88113268001EA888E35E8588A98F82E18BB00BB0F26421E"
+      },
+      {
+        "File": "C:\\Users\\falcomu\\Documents\\Codex\\程式撰寫 專案資料夾\\現場使用的檢測軟體\\TestRuns\\parallel-20261128-104438125\\NG.raw",
+        "sha256": "D35CDE428F3A1463F2F20C9753412188D08835E0E515B8E85524B99B572AE9BE"
+      }
+    ]
+  },
+  {
+    "provider": "Fixture",
+    "core": "EnduranceFixture/1",
+    "processId": 32380,
+    "instanceId": "fc95f2ea653e47b9b9ec76cd068b6d2c",
+    "camera": 3,
+    "slot": 1,
+    "createdUtc": "2026-11-28T18:44:49.9044779+08:00",
+    "recipeSha256": "DCB61BAABD5C55EA7B9CB65013C3FAEEDEA17BF961981DB1A358D499ED1F6D5A",
+    "images": [
+      {
+        "File": "C:\\Users\\falcomu\\Documents\\Codex\\程式撰寫 專案資料夾\\現場使用的檢測軟體\\TestRuns\\parallel-20261128-104438125\\OK.raw",
+        "sha256": "F2330398CF1152C1F88113268001EA888E35E8588A98F82E18BB00BB0F26421E"
+      },
+      {
+        "File": "C:\\Users\\falcomu\\Documents\\Codex\\程式撰寫 專案資料夾\\現場使用的檢測軟體\\TestRuns\\parallel-20261128-104438125\\NG.raw",
+        "sha256": "D35CDE428F3A1463F2F20C9753412188D08835E0E515B8E85524B99B572AE9BE"
+      }
+    ]
+  }
+]

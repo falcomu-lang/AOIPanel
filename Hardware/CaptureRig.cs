@@ -7,7 +7,7 @@ using CameraCaptureApp.Services;
 
 namespace AoiHardware
 {
-    public sealed class CaptureRig : ICaptureRig, ISetupRig, IBurstRig, ISensorPollingRig
+    public sealed class CaptureRig : IOwnedCaptureStrips, ISetupRig, IBurstRig, ISensorPollingRig
     {
         readonly HashSet<string> connected=new HashSet<string>(StringComparer.OrdinalIgnoreCase);
         readonly List<CameraService> services=new List<CameraService>();

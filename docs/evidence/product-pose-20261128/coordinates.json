@@ -1,0 +1,286 @@
+[
+  {
+    "case": "A-基準",
+    "trayId": "20261128-134630-545-fc951fdf68124358b4380ce380a0640c",
+    "camera": 2,
+    "row": 1,
+    "column": 1,
+    "state": "NG",
+    "defectCount": 1,
+    "detector": "TEST/product-pose-markers/1",
+    "pixelSha256": "DB465ED48E3830689851F87679FE00E958A8D8200A6767D2FD14F574C6B6BB22",
+    "tiffBox": {
+      "X": 334,
+      "Y": 1127,
+      "W": 12,
+      "H": 6,
+      "End": 1133,
+      "Right": 346
+    },
+    "sources": [
+      {
+        "JobKey": "20261128-134630-545-fc951fdf68124358b4380ce380a0640c/2/3/1000",
+        "Frame": 3,
+        "IsSeamReview": false,
+        "SendStart": 950,
+        "Height": 550,
+        "LocalBounds": {
+          "X": 334,
+          "Y": 177,
+          "W": 12,
+          "H": 6,
+          "End": 183,
+          "Right": 346
+        },
+        "Pose": {
+          "Valid": true,
+          "DatumId": "定位孔與正向標記",
+          "Reason": null,
+          "OriginX": 300,
+          "OriginY": 160,
+          "AngleDeg": 0
+        },
+        "ProductU": 40,
+        "ProductV": 20
+      },
+      {
+        "JobKey": "20261128-134630-545-fc951fdf68124358b4380ce380a0640c/2/2/500/seam",
+        "Frame": 2,
+        "IsSeamReview": true,
+        "SendStart": 500,
+        "Height": 1000,
+        "LocalBounds": {
+          "X": 334,
+          "Y": 627,
+          "W": 12,
+          "H": 6,
+          "End": 633,
+          "Right": 346
+        },
+        "Pose": {
+          "Valid": true,
+          "DatumId": "定位孔與正向標記",
+          "Reason": null,
+          "OriginX": 300,
+          "OriginY": 610,
+          "AngleDeg": 0
+        },
+        "ProductU": 40,
+        "ProductV": 20
+      }
+    ]
+  },
+  {
+    "case": "B-平移",
+    "trayId": "20261128-134631-743-02ea8e6c2f634741bcf4cbbed8795214",
+    "camera": 2,
+    "row": 1,
+    "column": 1,
+    "state": "NG",
+    "defectCount": 1,
+    "detector": "TEST/product-pose-markers/1",
+    "pixelSha256": "CD1F5DF77CCD07EAA04EFE4E75FB342D3645F22878E9AEB11BCB7A6EEE5D1C67",
+    "tiffBox": {
+      "X": 414,
+      "Y": 1167,
+      "W": 12,
+      "H": 6,
+      "End": 1173,
+      "Right": 426
+    },
+    "sources": [
+      {
+        "JobKey": "20261128-134631-743-02ea8e6c2f634741bcf4cbbed8795214/2/3/1000",
+        "Frame": 3,
+        "IsSeamReview": false,
+        "SendStart": 950,
+        "Height": 550,
+        "LocalBounds": {
+          "X": 414,
+          "Y": 217,
+          "W": 12,
+          "H": 6,
+          "End": 223,
+          "Right": 426
+        },
+        "Pose": {
+          "Valid": true,
+          "DatumId": "定位孔與正向標記",
+          "Reason": null,
+          "OriginX": 380,
+          "OriginY": 200,
+          "AngleDeg": 0
+        },
+        "ProductU": 40,
+        "ProductV": 20
+      },
+      {
+        "JobKey": "20261128-134631-743-02ea8e6c2f634741bcf4cbbed8795214/2/2/500/seam",
+        "Frame": 2,
+        "IsSeamReview": true,
+        "SendStart": 500,
+        "Height": 1000,
+        "LocalBounds": {
+          "X": 414,
+          "Y": 667,
+          "W": 12,
+          "H": 6,
+          "End": 673,
+          "Right": 426
+        },
+        "Pose": {
+          "Valid": true,
+          "DatumId": "定位孔與正向標記",
+          "Reason": null,
+          "OriginX": 380,
+          "OriginY": 650,
+          "AngleDeg": 0
+        },
+        "ProductU": 40,
+        "ProductV": 20
+      }
+    ]
+  },
+  {
+    "case": "C-旋轉",
+    "trayId": "20261128-134632-732-fd024a769f8742b3a6ef8472e969b6f0",
+    "camera": 2,
+    "row": 1,
+    "column": 1,
+    "state": "NG",
+    "defectCount": 1,
+    "detector": "TEST/product-pose-markers/1",
+    "pixelSha256": "869BFC872724B0970DC15BFF56E6271F778D97B0659E7290CCC8C874D078E327",
+    "tiffBox": {
+      "X": 357,
+      "Y": 1184,
+      "W": 6,
+      "H": 12,
+      "End": 1196,
+      "Right": 363
+    },
+    "sources": [
+      {
+        "JobKey": "20261128-134632-732-fd024a769f8742b3a6ef8472e969b6f0/2/3/1000",
+        "Frame": 3,
+        "IsSeamReview": false,
+        "SendStart": 950,
+        "Height": 550,
+        "LocalBounds": {
+          "X": 357,
+          "Y": 234,
+          "W": 6,
+          "H": 12,
+          "End": 246,
+          "Right": 363
+        },
+        "Pose": {
+          "Valid": true,
+          "DatumId": "定位孔與正向標記",
+          "Reason": null,
+          "OriginX": 380,
+          "OriginY": 200,
+          "AngleDeg": 90
+        },
+        "ProductU": 40,
+        "ProductV": 20.000000000000004
+      },
+      {
+        "JobKey": "20261128-134632-732-fd024a769f8742b3a6ef8472e969b6f0/2/2/500/seam",
+        "Frame": 2,
+        "IsSeamReview": true,
+        "SendStart": 500,
+        "Height": 1000,
+        "LocalBounds": {
+          "X": 357,
+          "Y": 684,
+          "W": 6,
+          "H": 12,
+          "End": 696,
+          "Right": 363
+        },
+        "Pose": {
+          "Valid": true,
+          "DatumId": "定位孔與正向標記",
+          "Reason": null,
+          "OriginX": 380,
+          "OriginY": 650,
+          "AngleDeg": 90
+        },
+        "ProductU": 40,
+        "ProductV": 20.000000000000004
+      }
+    ]
+  },
+  {
+    "case": "D-基準不可見",
+    "trayId": "20261128-134633-778-4d5590792ab843fc9843e35298e95311",
+    "camera": 2,
+    "row": 1,
+    "column": 1,
+    "state": "NG",
+    "defectCount": 1,
+    "detector": "TEST/product-pose-markers/1",
+    "pixelSha256": "077FBAE793402F2C76D2FC94EDFA857D77ED78B52C4E17EBD864C8245AAB2636",
+    "tiffBox": {
+      "X": 357,
+      "Y": 1184,
+      "W": 6,
+      "H": 12,
+      "End": 1196,
+      "Right": 363
+    },
+    "sources": [
+      {
+        "JobKey": "20261128-134633-778-4d5590792ab843fc9843e35298e95311/2/3/1000",
+        "Frame": 3,
+        "IsSeamReview": false,
+        "SendStart": 950,
+        "Height": 550,
+        "LocalBounds": {
+          "X": 357,
+          "Y": 234,
+          "W": 6,
+          "H": 12,
+          "End": 246,
+          "Right": 363
+        },
+        "Pose": {
+          "Valid": false,
+          "DatumId": "定位孔與正向標記",
+          "Reason": "產品定位基準不可見",
+          "OriginX": null,
+          "OriginY": null,
+          "AngleDeg": null
+        },
+        "ProductU": null,
+        "ProductV": null
+      },
+      {
+        "JobKey": "20261128-134633-778-4d5590792ab843fc9843e35298e95311/2/2/500/seam",
+        "Frame": 2,
+        "IsSeamReview": true,
+        "SendStart": 500,
+        "Height": 1000,
+        "LocalBounds": {
+          "X": 357,
+          "Y": 684,
+          "W": 6,
+          "H": 12,
+          "End": 696,
+          "Right": 363
+        },
+        "Pose": {
+          "Valid": false,
+          "DatumId": "定位孔與正向標記",
+          "Reason": "產品定位基準不可見",
+          "OriginX": null,
+          "OriginY": null,
+          "AngleDeg": null
+        },
+        "ProductU": null,
+        "ProductV": null
+      }
+    ]
+  }
+]

@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using System.Runtime.CompilerServices;
 
 namespace AoiStation
 {
@@ -15,13 +16,24 @@ namespace AoiStation
     public sealed class InspectionSpan
     {
         public int Camera,Frame,RawStart,RawEnd;
+        public string SeamTargets;
+        public int? ExpectedAreaReceipts,CompletedAreaReceipts;
+        public InspectionCell[] RequestedCells;
+        public AreaReceipt[] ReceivedAreas;
+        public int? OffsetX,OffsetY;
         public DateTime EnqueuedUtc;
         public DateTime? StartedUtc,FinishedUtc;
         public string Error;
+        public string InspectorId;
+        public long InspectorCall;
+        internal bool CallTimedOut;
         public override string ToString()
         {
             return string.Format("CAM {0} 幅 {1}　行 {2}–{3}　入列 {4:HH:mm:ss.fff}　開始 {5}　結束 {6}　{7}",
-                Camera,Frame,RawStart,RawEnd-1,EnqueuedUtc.ToLocalTime(),Time(StartedUtc),Time(FinishedUtc),Error??"");
+                Camera,Frame,RawStart,RawEnd-1,EnqueuedUtc.ToLocalTime(),Time(StartedUtc),Time(FinishedUtc),Error??"")
+                +(InspectorId==null?"":"　實例 "+InspectorId+"　第 "+InspectorCall+" 次")
+                +(OffsetX.HasValue?"　定位偏移 ("+OffsetX+", "+OffsetY+") px":"")
+                +(SeamTargets==null?"":"　跨幅補判 "+Frame+"＋"+(Frame+1)+"　"+SeamTargets);
         }
         static string Time(DateTime? utc)=>utc?.ToLocalTime().ToString("HH:mm:ss.fff")??"—";
     }
@@ -34,8 +46,16 @@ namespace AoiStation
 
     public partial class Station
     {
-        readonly Stack<IDetector> idleWorkers=new Stack<IDetector>();
-        readonly List<IDetector> workers=new List<IDetector>();
+        sealed class WorkerLease
+        {
+            internal readonly string Id=Guid.NewGuid().ToString("N");
+            internal readonly IDetector Detector;
+            internal long Calls;
+            internal WorkerLease(IDetector detector){Detector=detector;}
+        }
+        readonly Stack<WorkerLease> idleWorkers=new Stack<WorkerLease>();
+        // Reject a factory returning a previously retired object, without keeping it alive.
+        readonly ConditionalWeakTable<IDetector,WorkerLease> workers=new ConditionalWeakTable<IDetector,WorkerLease>();
         readonly object factoryGate=new object();
         int EffectiveLimit(int requested)=>detector==null || detector is IDetectorWorkerFactory?requested:1;
         int StationLimit=>EffectiveLimit(Math.Min(options.MaxJobs,Math.Min(options.Parallelism,3*options.PerCameraParallelism)));
@@ -73,14 +93,14 @@ namespace AoiStation
                 {
                     while(idleWorkers.Count>StationLimit)
                     {
-                        var retired=idleWorkers.Pop();workers.Remove(retired);
+                        var retired=idleWorkers.Pop().Detector;
                         if(!ReferenceEquals(retired,detector))
                             try {(retired as IDisposable)?.Dispose();} catch(Exception ex){Log(null,"釋放檢測實例失敗 "+ex.Message);}
                     }
                 }
             }
         }
-        IDetector RentWorker()
+        WorkerLease RentWorker()
         {
             lock(workers)
                 if(idleWorkers.Count>0)return idleWorkers.Pop();
@@ -90,15 +110,18 @@ namespace AoiStation
             lock(workers)
             {
                 if(worker==null || (factory!=null && ReferenceEquals(worker,detector)) ||
-                    workers.Any(w=>ReferenceEquals(w,worker)) || (worker is IFrameDetector)!=(detector is IFrameDetector) ||
+                    workers.TryGetValue(worker,out _) || (worker is IFrameDetector)!=(detector is IFrameDetector) ||
                     worker.Version!=detector.Version)
                     throw new InvalidOperationException("介接器未提供獨立且相容的檢測實例");
-                workers.Add(worker);return worker;
+                var lease=new WorkerLease(worker);
+                workers.Add(worker,lease);
+                return lease;
             }
         }
-        void ReturnWorker(IDetector worker,Job job)
+        void ReturnWorker(WorkerLease worker,Job job,bool retire)
         {
-            if(worker!=null)lock(workers)idleWorkers.Push(worker);
+            if(worker!=null && !(retire && detector is IDetectorWorkerFactory))
+                lock(workers)idleWorkers.Push(worker);
             dispatcher.Release(job.TrayId,job.Camera);
         }
     }

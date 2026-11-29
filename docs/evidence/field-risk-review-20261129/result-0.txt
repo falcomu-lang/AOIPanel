@@ -1,0 +1,7 @@
+busy event: 20261128-234647-523-aa56c5136bfe41b6badcbeb89d216d62　收到共用觸發 ，遭阻擋：Sensor DI PCIe-1730,BID#0 P0.0：上一盤仍取像中，無可靠切盤行界
+third DI without scan: B
+assetsMiB=0 tray A edge to CAM1 Snap ms=84.6814
+assetsMiB=0 tray B edge to CAM1 Snap ms=50.2162
+memory after reject: 20261128-234648-505-b34cefa7de084e4f8b43f4b59fe59d0a　收到共用觸發 REFUSED-WHILE-LOG-LOCKED，遭阻擋：test-only；事件寫入失敗 由於另一個處理序正在使用檔案 'C:\Users\falcomu\Documents\Codex\程式撰寫 專案資料夾\現場使用的檢測軟體\TestRuns\review-20261129-barcode\071110a08ef44c2e8e86b857cfe8fe60\history\events.jsonl'，所以無法存取該檔案。
+persistent reject found after release: False
+Pass=true Grade=NG Error=empty -> OK

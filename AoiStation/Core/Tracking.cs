@@ -9,33 +9,74 @@ namespace AoiStation
     {
         public string Job,Kind;
         public int Frame;
+        public int? LastFrame;
         public Box Box;
+        public DefectSource Source;
+        public InspectionContour Outline;
+        public decimal? LengthMm,AreaMm2;
     }
     internal class Track
     {
         public Slot Slot;
         public bool Head,Tail,Product;
         public string EmptyState="缺片";
-        public string Failure;
+        public bool HasIssues => Slot.Issues!=null && Slot.Issues.Count>0;
+        internal void AddIssue(SlotIssue issue)
+        {
+            if(Slot.Issues==null)Slot.Issues=new List<SlotIssue>();
+            if(!Slot.Issues.Any(i=>i.Start==issue.Start && i.End==issue.End && i.FirstFrame==issue.FirstFrame &&
+                i.LastFrame==issue.LastFrame && i.Source==issue.Source && i.Reason==issue.Reason))Slot.Issues.Add(issue);
+        }
         public int Pending;
+        internal readonly List<SeamTarget> SeamTargets=new List<SeamTarget>();
         public readonly List<Observation> Observations=new List<Observation>();
 
-        public void Apply(Job job, Region region)
+        public void Apply(Job job, Region region,ContourSubmission contours=null)
         {
             Product=true;
             Head |= region.Stage=="Head" || region.Stage=="Full"; Tail |= region.Stage=="Tail" || region.Stage=="Full";
             foreach(var d in region.Defects)
-                Observations.Add(new Observation {Job=job.Key,Frame=job.Frame,Kind=d.Kind,Box=d.Bounds.Shift(0,job.SendStart)});
+            {
+                int first=job.Frame,last=first;
+                if(job.IsSeamReview)
+                {
+                    int half=job.Pixels.Height/2;
+                    first+=d.Bounds.Y/half;
+                    last+=(d.Bounds.End-1)/half;
+                }
+                var source=DefectSource.From(job,d.Bounds,region.Pose);
+                source.ObjectIndex=region.ObjectIndex;source.RegionIndex=region.RegionIndex;source.DefectIndex=d.DefectIndex;
+                Observations.Add(new Observation {Job=job.Key,Frame=first,LastFrame=last,Kind=d.Kind,Box=d.Bounds.Shift(0,job.SendStart),
+                    Source=source,Outline=DefectContours.UniqueOutline(source,contours),LengthMm=d.CompleteLengthMm,AreaMm2=d.CompleteAreaMm2});
+            }
         }
-        public void Finish(bool captureOnly)
+        public void Finish(bool captureOnly,bool verifyOutlines=false)
         {
-            Slot.ProductSeen=captureOnly || Failure!=null?(bool?)null:Product;
-            if(Failure!=null) { Slot.State="檢測無效"; Slot.Reason=Failure; }
+            var missed=SeamTargets.Where(s=>s.Required && !s.Found).ToArray();
+            string failure=null;
+            if(HasIssues)
+            {
+                Slot.Issues=Slot.Issues.OrderBy(i=>i.FirstFrame).ThenBy(i=>i.Start).ThenBy(i=>i.End)
+                    .ThenBy(i=>i.Source,StringComparer.Ordinal).ThenBy(i=>i.Reason,StringComparer.Ordinal).ToList();
+                failure=string.Join("；",Slot.Issues.Select(i=>i.Describe()));
+            }
+            if(failure==null && missed.Length>0)
+                failure="ERROR 待複核　"+string.Join("、",missed.Select(s=>s.StageName).Distinct())+"未確認";
+            Slot.ProductSeen=captureOnly || failure!=null?(bool?)null:Product;
+            if(failure!=null) { Slot.State="檢測無效"; Slot.Reason=failure; }
             else if(captureOnly) Slot.State="未檢測";
             else if(!Product) Slot.State=EmptyState;
             else if(!Head || !Tail) { Slot.State="檢測無效"; Slot.Reason="產品頭尾未收齊"; }
             else Slot.State=Observations.Count==0?"OK":"NG";
             if(Slot.ProductSeen==true && EmptyState=="預留空位")Slot.Reason="預留空位出現產品　"+Slot.Reason;
+            if(Slot.State=="檢測無效" && Observations.Count>0)
+            {
+                string missing=string.Join("、",new[]{Head?null:"頭段",Tail?null:"尾段"}.Where(s=>s!=null));
+                string stageReason=missing+"未確認";
+                Slot.Reason="已發現缺陷；"+(missing.Length==0 || Slot.Reason.Contains(stageReason)?"":stageReason+"；")+Slot.Reason;
+            }
+            var attempts=SeamTargets.Where(s=>s.Note!=null).Select(s=>s.Note).ToArray();
+            if(attempts.Length>0)Slot.Reason=string.Join("；",new[]{Slot.Reason}.Concat(attempts).Where(s=>!string.IsNullOrEmpty(s)));
             // Connected observations must share actual pixels from different submissions.
             // Comparing original boxes avoids merging nearby scratches through a growing bounding box.
             var left=Observations.ToList();
@@ -45,12 +86,37 @@ namespace AoiStation
                 for(int i=0;i<group.Count;i++)
                     foreach(var match in left.Where(o=>o.Job!=group[i].Job && o.Kind==group[i].Kind && o.Box.Touches(group[i].Box)).ToArray())
                     { left.Remove(match); group.Add(match); }
-                Slot.Defects.Add(new Defect { Kind=group[0].Kind,Bounds=group.Select(o=>o.Box).Aggregate((a,b)=>a.Union(b)),
-                    AmbiguousObservations=group.GroupBy(o=>o.Job).Any(g=>g.Count()>1)?
-                        group.OrderBy(o=>o.Frame).ThenBy(o=>o.Box.X).ThenBy(o=>o.Box.Y)
-                            .Select(o=>new DefectObservation{Frame=o.Frame,Bounds=o.Box}).ToList():null,
-                    Frames=group.Select(o=>o.Frame).Distinct().OrderBy(f=>f).ToList() });
+                var jobs=group.Select(o=>o.Job).Distinct().Count();
+                bool ambiguous=group.Count>jobs;
+                if(ambiguous && jobs>1)
+                {
+                    // Overlapping boxes for separate scratches may coincide exactly across all submissions.
+                    // Split only when every source independently reported the same distinct boxes once each.
+                    var boxes=group.GroupBy(o=>new{o.Box.X,o.Box.Y,o.Box.W,o.Box.H}).ToArray();
+                    if(boxes.All(b=>b.Count()==jobs && b.Select(o=>o.Job).Distinct().Count()==jobs))
+                    {
+                        foreach(var box in boxes.OrderBy(b=>b.Key.X).ThenBy(b=>b.Key.Y))AddDefect(box,false,verifyOutlines);
+                        continue;
+                    }
+                }
+                AddDefect(group,ambiguous,verifyOutlines);
             }
+        }
+        void AddDefect(IEnumerable<Observation> observations,bool ambiguous,bool verifyOutlines)
+        {
+            var items=observations.OrderBy(o=>o.Frame).ThenBy(o=>o.Box.X).ThenBy(o=>o.Box.Y)
+                .ThenBy(o=>o.Source?.IsSeamReview).ThenBy(o=>o.Job,StringComparer.Ordinal).ToList();
+            if(verifyOutlines && items.Skip(1).Any(other=>!DefectContours.SameOutline(items[0],other)))ambiguous=true;
+            Slot.Defects.Add(new Defect{Kind=items[0].Kind,Bounds=items.Select(o=>o.Box).Aggregate((a,b)=>a.Union(b)),
+                CompleteLengthMm=WholeMeasurement(items.Select(o=>o.LengthMm)),CompleteAreaMm2=WholeMeasurement(items.Select(o=>o.AreaMm2)),
+                AmbiguousObservations=ambiguous?items.Select(o=>new DefectObservation{Frame=o.Frame,Bounds=o.Box}).ToList():null,
+                Sources=items.Where(o=>o.Source!=null).Select(o=>o.Source).ToList(),
+                Frames=items.SelectMany(o=>Enumerable.Range(o.Frame,(o.LastFrame??o.Frame)-o.Frame+1)).Distinct().OrderBy(f=>f).ToList()});
+        }
+        static decimal? WholeMeasurement(IEnumerable<decimal?> values)
+        {
+            var available=values.Where(v=>v.HasValue).Distinct().Take(2).ToArray();
+            return available.Length==1 && available[0]>0?available[0]:null;
         }
     }
     public class InputCamera
@@ -75,9 +141,11 @@ namespace AoiStation
         internal CameraClock.Span Acquisition,WriterWait;
         public int Cursor,LastValidEnd=-1,LastValidStart,LastSpanFrame=-1;
         public List<Track> Tracks=new List<Track>();
+        internal List<SeamPair> SeamPairs;
     }
     internal class Run
     {
+        public RecipePackages.ArmedRecipes ArmedRecipes;
         public FileStream Owner;
         public Tray Tray; public Channel[] Channels; public int Pending;
         public long ReservedBytes,OutputBudget;

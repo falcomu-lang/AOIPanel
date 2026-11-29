@@ -1,0 +1,1375 @@
+[
+  {
+    "Case": "within",
+    "Tray": "20261128-125007-535-3a80a46268f6425c9d9002df6b1811a1",
+    "Cameras": [
+      {
+        "Id": 1,
+        "TIFF": "CAM1.tif",
+        "PixelsSHA256": "D6D0C715964783624D063C566440AF382ED20A94E1DF8803ED56B088411AFEBE",
+        "Margin": 3,
+        "Unassigned": []
+      },
+      {
+        "Id": 2,
+        "TIFF": "CAM2.tif",
+        "PixelsSHA256": "32AE053A075083E335430590DC0EDED1285F98D1A2F508E042F6C1692B4D95FF",
+        "Margin": 3,
+        "Unassigned": []
+      }
+    ],
+    "Assigned": [
+      {
+        "Camera": 1,
+        "Column": 1,
+        "Row": 2,
+        "State": "NG",
+        "Reason": null,
+        "Defects": [
+          {
+            "Kind": "刮傷",
+            "Bounds": {
+              "X": 41,
+              "Y": 997,
+              "W": 1,
+              "H": 1,
+              "End": 998,
+              "Right": 42
+            },
+            "Frames": [
+              2
+            ],
+            "Crop": "R2C1-1.tif",
+            "AmbiguousObservations": null,
+            "Sources": [
+              {
+                "JobKey": "20261128-125007-535-3a80a46268f6425c9d9002df6b1811a1/1/2/500",
+                "Frame": 2,
+                "IsSeamReview": false,
+                "SendStart": 500,
+                "Height": 500,
+                "LocalBounds": {
+                  "X": 41,
+                  "Y": 497,
+                  "W": 1,
+                  "H": 1,
+                  "End": 498,
+                  "Right": 42
+                }
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "Camera": 1,
+        "Column": 2,
+        "Row": 3,
+        "State": "NG",
+        "Reason": null,
+        "Defects": [
+          {
+            "Kind": "刮傷",
+            "Bounds": {
+              "X": 42,
+              "Y": 998,
+              "W": 1,
+              "H": 1,
+              "End": 999,
+              "Right": 43
+            },
+            "Frames": [
+              2
+            ],
+            "Crop": "R3C2-1.tif",
+            "AmbiguousObservations": null,
+            "Sources": [
+              {
+                "JobKey": "20261128-125007-535-3a80a46268f6425c9d9002df6b1811a1/1/2/500",
+                "Frame": 2,
+                "IsSeamReview": false,
+                "SendStart": 500,
+                "Height": 500,
+                "LocalBounds": {
+                  "X": 42,
+                  "Y": 498,
+                  "W": 1,
+                  "H": 1,
+                  "End": 499,
+                  "Right": 43
+                }
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "Camera": 2,
+        "Column": 5,
+        "Row": 2,
+        "State": "NG",
+        "Reason": null,
+        "Defects": [
+          {
+            "Kind": "刮傷",
+            "Bounds": {
+              "X": 77,
+              "Y": 1001,
+              "W": 1,
+              "H": 1,
+              "End": 1002,
+              "Right": 78
+            },
+            "Frames": [
+              3
+            ],
+            "Crop": "R2C5-1.tif",
+            "AmbiguousObservations": null,
+            "Sources": [
+              {
+                "JobKey": "20261128-125007-535-3a80a46268f6425c9d9002df6b1811a1/2/3/1000",
+                "Frame": 3,
+                "IsSeamReview": false,
+                "SendStart": 1000,
+                "Height": 500,
+                "LocalBounds": {
+                  "X": 77,
+                  "Y": 1,
+                  "W": 1,
+                  "H": 1,
+                  "End": 2,
+                  "Right": 78
+                }
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "Camera": 2,
+        "Column": 6,
+        "Row": 3,
+        "State": "NG",
+        "Reason": null,
+        "Defects": [
+          {
+            "Kind": "刮傷",
+            "Bounds": {
+              "X": 78,
+              "Y": 1002,
+              "W": 1,
+              "H": 1,
+              "End": 1003,
+              "Right": 79
+            },
+            "Frames": [
+              3
+            ],
+            "Crop": "R3C6-1.tif",
+            "AmbiguousObservations": null,
+            "Sources": [
+              {
+                "JobKey": "20261128-125007-535-3a80a46268f6425c9d9002df6b1811a1/2/3/1000",
+                "Frame": 3,
+                "IsSeamReview": false,
+                "SendStart": 1000,
+                "Height": 500,
+                "LocalBounds": {
+                  "X": 78,
+                  "Y": 2,
+                  "W": 1,
+                  "H": 1,
+                  "End": 3,
+                  "Right": 79
+                }
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "Case": "limit",
+    "Tray": "20261128-125011-111-4a013211d8c7435091f3b44d30a84073",
+    "Cameras": [
+      {
+        "Id": 1,
+        "TIFF": "CAM1.tif",
+        "PixelsSHA256": "7F3EE44B2E5476488B2B6EEE8BEFDE6E593CC88ACFD7D6C6DDB733426BF4D041",
+        "Margin": 3,
+        "Unassigned": []
+      },
+      {
+        "Id": 2,
+        "TIFF": "CAM2.tif",
+        "PixelsSHA256": "23B7C035CEDC638AB3842F6930EFD8E41122B14D06F77C52A9EE6394F537DC8A",
+        "Margin": 3,
+        "Unassigned": []
+      }
+    ],
+    "Assigned": [
+      {
+        "Camera": 1,
+        "Column": 1,
+        "Row": 2,
+        "State": "NG",
+        "Reason": null,
+        "Defects": [
+          {
+            "Kind": "刮傷",
+            "Bounds": {
+              "X": 42,
+              "Y": 1002,
+              "W": 1,
+              "H": 1,
+              "End": 1003,
+              "Right": 43
+            },
+            "Frames": [
+              3
+            ],
+            "Crop": "R2C1-1.tif",
+            "AmbiguousObservations": null,
+            "Sources": [
+              {
+                "JobKey": "20261128-125011-111-4a013211d8c7435091f3b44d30a84073/1/3/1000",
+                "Frame": 3,
+                "IsSeamReview": false,
+                "SendStart": 1000,
+                "Height": 500,
+                "LocalBounds": {
+                  "X": 42,
+                  "Y": 2,
+                  "W": 1,
+                  "H": 1,
+                  "End": 3,
+                  "Right": 43
+                }
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "Camera": 1,
+        "Column": 2,
+        "Row": 3,
+        "State": "NG",
+        "Reason": null,
+        "Defects": [
+          {
+            "Kind": "刮傷",
+            "Bounds": {
+              "X": 43,
+              "Y": 1003,
+              "W": 1,
+              "H": 1,
+              "End": 1004,
+              "Right": 44
+            },
+            "Frames": [
+              3
+            ],
+            "Crop": "R3C2-1.tif",
+            "AmbiguousObservations": null,
+            "Sources": [
+              {
+                "JobKey": "20261128-125011-111-4a013211d8c7435091f3b44d30a84073/1/3/1000",
+                "Frame": 3,
+                "IsSeamReview": false,
+                "SendStart": 1000,
+                "Height": 500,
+                "LocalBounds": {
+                  "X": 43,
+                  "Y": 3,
+                  "W": 1,
+                  "H": 1,
+                  "End": 4,
+                  "Right": 44
+                }
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "Camera": 2,
+        "Column": 5,
+        "Row": 2,
+        "State": "NG",
+        "Reason": null,
+        "Defects": [
+          {
+            "Kind": "刮傷",
+            "Bounds": {
+              "X": 76,
+              "Y": 996,
+              "W": 1,
+              "H": 1,
+              "End": 997,
+              "Right": 77
+            },
+            "Frames": [
+              2
+            ],
+            "Crop": "R2C5-1.tif",
+            "AmbiguousObservations": null,
+            "Sources": [
+              {
+                "JobKey": "20261128-125011-111-4a013211d8c7435091f3b44d30a84073/2/2/500",
+                "Frame": 2,
+                "IsSeamReview": false,
+                "SendStart": 500,
+                "Height": 500,
+                "LocalBounds": {
+                  "X": 76,
+                  "Y": 496,
+                  "W": 1,
+                  "H": 1,
+                  "End": 497,
+                  "Right": 77
+                }
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "Camera": 2,
+        "Column": 6,
+        "Row": 3,
+        "State": "NG",
+        "Reason": null,
+        "Defects": [
+          {
+            "Kind": "刮傷",
+            "Bounds": {
+              "X": 77,
+              "Y": 997,
+              "W": 1,
+              "H": 1,
+              "End": 998,
+              "Right": 78
+            },
+            "Frames": [
+              2
+            ],
+            "Crop": "R3C6-1.tif",
+            "AmbiguousObservations": null,
+            "Sources": [
+              {
+                "JobKey": "20261128-125011-111-4a013211d8c7435091f3b44d30a84073/2/2/500",
+                "Frame": 2,
+                "IsSeamReview": false,
+                "SendStart": 500,
+                "Height": 500,
+                "LocalBounds": {
+                  "X": 77,
+                  "Y": 497,
+                  "W": 1,
+                  "H": 1,
+                  "End": 498,
+                  "Right": 78
+                }
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "Case": "over-x-positive",
+    "Tray": "20261128-125014-909-ae52a26844f349079fe6786116c14e3e",
+    "Cameras": [
+      {
+        "Id": 1,
+        "TIFF": "CAM1.tif",
+        "PixelsSHA256": "B6D2D4C20CAD07B131ECD69C781210D2BF429593151455F0574B8FA52AC300A3",
+        "Margin": 3,
+        "Unassigned": [
+          {
+            "Camera": 1,
+            "Kind": "刮傷",
+            "Stage": "Full",
+            "Reason": "歸屬待複核　定位偏移超過 Recipe 容差 ±3 px（X=4，Y=0）",
+            "OffsetX": 4,
+            "OffsetY": 0,
+            "Bounds": {
+              "X": 43,
+              "Y": 999,
+              "W": 1,
+              "H": 1,
+              "End": 1000,
+              "Right": 44
+            },
+            "Source": {
+              "JobKey": "20261128-125014-909-ae52a26844f349079fe6786116c14e3e/1/2/500",
+              "Frame": 2,
+              "IsSeamReview": false,
+              "SendStart": 500,
+              "Height": 500,
+              "LocalBounds": {
+                "X": 43,
+                "Y": 499,
+                "W": 1,
+                "H": 1,
+                "End": 500,
+                "Right": 44
+              }
+            }
+          },
+          {
+            "Camera": 1,
+            "Kind": "刮傷",
+            "Stage": "Full",
+            "Reason": "歸屬待複核　定位偏移超過 Recipe 容差 ±3 px（X=4，Y=0）",
+            "OffsetX": 4,
+            "OffsetY": 0,
+            "Bounds": {
+              "X": 44,
+              "Y": 1000,
+              "W": 1,
+              "H": 1,
+              "End": 1001,
+              "Right": 45
+            },
+            "Source": {
+              "JobKey": "20261128-125014-909-ae52a26844f349079fe6786116c14e3e/1/3/1000",
+              "Frame": 3,
+              "IsSeamReview": false,
+              "SendStart": 1000,
+              "Height": 500,
+              "LocalBounds": {
+                "X": 44,
+                "Y": 0,
+                "W": 1,
+                "H": 1,
+                "End": 1,
+                "Right": 45
+              }
+            }
+          }
+        ]
+      },
+      {
+        "Id": 2,
+        "TIFF": "CAM2.tif",
+        "PixelsSHA256": "B1F3B428C11D6FD8423DB6D35E62A54C4A52DB16C41F11A30B94EFD69C01337D",
+        "Margin": 3,
+        "Unassigned": []
+      }
+    ],
+    "Assigned": [
+      {
+        "Camera": 2,
+        "Column": 5,
+        "Row": 2,
+        "State": "NG",
+        "Reason": null,
+        "Defects": [
+          {
+            "Kind": "刮傷",
+            "Bounds": {
+              "X": 76,
+              "Y": 999,
+              "W": 1,
+              "H": 1,
+              "End": 1000,
+              "Right": 77
+            },
+            "Frames": [
+              2
+            ],
+            "Crop": "R2C5-1.tif",
+            "AmbiguousObservations": null,
+            "Sources": [
+              {
+                "JobKey": "20261128-125014-909-ae52a26844f349079fe6786116c14e3e/2/2/500",
+                "Frame": 2,
+                "IsSeamReview": false,
+                "SendStart": 500,
+                "Height": 500,
+                "LocalBounds": {
+                  "X": 76,
+                  "Y": 499,
+                  "W": 1,
+                  "H": 1,
+                  "End": 500,
+                  "Right": 77
+                }
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "Camera": 2,
+        "Column": 6,
+        "Row": 3,
+        "State": "NG",
+        "Reason": null,
+        "Defects": [
+          {
+            "Kind": "刮傷",
+            "Bounds": {
+              "X": 77,
+              "Y": 1000,
+              "W": 1,
+              "H": 1,
+              "End": 1001,
+              "Right": 78
+            },
+            "Frames": [
+              3
+            ],
+            "Crop": "R3C6-1.tif",
+            "AmbiguousObservations": null,
+            "Sources": [
+              {
+                "JobKey": "20261128-125014-909-ae52a26844f349079fe6786116c14e3e/2/3/1000",
+                "Frame": 3,
+                "IsSeamReview": false,
+                "SendStart": 1000,
+                "Height": 500,
+                "LocalBounds": {
+                  "X": 77,
+                  "Y": 0,
+                  "W": 1,
+                  "H": 1,
+                  "End": 1,
+                  "Right": 78
+                }
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "Case": "over-x-negative",
+    "Tray": "20261128-125019-138-746762048e9d4fde9b0ba8ce9a4a7e5d",
+    "Cameras": [
+      {
+        "Id": 1,
+        "TIFF": "CAM1.tif",
+        "PixelsSHA256": "1AF0C5A2EBDDEE770450343DD7BE13B0729D502FD1B3FC098465C8E5FF058B57",
+        "Margin": 3,
+        "Unassigned": []
+      },
+      {
+        "Id": 2,
+        "TIFF": "CAM2.tif",
+        "PixelsSHA256": "96A307A551A570D37064B01AC201635B48FCF54FC6449677FF0CE8F4AE48331B",
+        "Margin": 3,
+        "Unassigned": [
+          {
+            "Camera": 2,
+            "Kind": "刮傷",
+            "Stage": "Full",
+            "Reason": "歸屬待複核　定位偏移超過 Recipe 容差 ±3 px（X=-4，Y=0）",
+            "OffsetX": -4,
+            "OffsetY": 0,
+            "Bounds": {
+              "X": 75,
+              "Y": 999,
+              "W": 1,
+              "H": 1,
+              "End": 1000,
+              "Right": 76
+            },
+            "Source": {
+              "JobKey": "20261128-125019-138-746762048e9d4fde9b0ba8ce9a4a7e5d/2/2/500",
+              "Frame": 2,
+              "IsSeamReview": false,
+              "SendStart": 500,
+              "Height": 500,
+              "LocalBounds": {
+                "X": 75,
+                "Y": 499,
+                "W": 1,
+                "H": 1,
+                "End": 500,
+                "Right": 76
+              }
+            }
+          },
+          {
+            "Camera": 2,
+            "Kind": "刮傷",
+            "Stage": "Full",
+            "Reason": "歸屬待複核　定位偏移超過 Recipe 容差 ±3 px（X=-4，Y=0）",
+            "OffsetX": -4,
+            "OffsetY": 0,
+            "Bounds": {
+              "X": 76,
+              "Y": 1000,
+              "W": 1,
+              "H": 1,
+              "End": 1001,
+              "Right": 77
+            },
+            "Source": {
+              "JobKey": "20261128-125019-138-746762048e9d4fde9b0ba8ce9a4a7e5d/2/3/1000",
+              "Frame": 3,
+              "IsSeamReview": false,
+              "SendStart": 1000,
+              "Height": 500,
+              "LocalBounds": {
+                "X": 76,
+                "Y": 0,
+                "W": 1,
+                "H": 1,
+                "End": 1,
+                "Right": 77
+              }
+            }
+          }
+        ]
+      }
+    ],
+    "Assigned": [
+      {
+        "Camera": 1,
+        "Column": 1,
+        "Row": 2,
+        "State": "NG",
+        "Reason": null,
+        "Defects": [
+          {
+            "Kind": "刮傷",
+            "Bounds": {
+              "X": 41,
+              "Y": 999,
+              "W": 1,
+              "H": 1,
+              "End": 1000,
+              "Right": 42
+            },
+            "Frames": [
+              2
+            ],
+            "Crop": "R2C1-1.tif",
+            "AmbiguousObservations": null,
+            "Sources": [
+              {
+                "JobKey": "20261128-125019-138-746762048e9d4fde9b0ba8ce9a4a7e5d/1/2/500",
+                "Frame": 2,
+                "IsSeamReview": false,
+                "SendStart": 500,
+                "Height": 500,
+                "LocalBounds": {
+                  "X": 41,
+                  "Y": 499,
+                  "W": 1,
+                  "H": 1,
+                  "End": 500,
+                  "Right": 42
+                }
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "Camera": 1,
+        "Column": 2,
+        "Row": 3,
+        "State": "NG",
+        "Reason": null,
+        "Defects": [
+          {
+            "Kind": "刮傷",
+            "Bounds": {
+              "X": 42,
+              "Y": 1000,
+              "W": 1,
+              "H": 1,
+              "End": 1001,
+              "Right": 43
+            },
+            "Frames": [
+              3
+            ],
+            "Crop": "R3C2-1.tif",
+            "AmbiguousObservations": null,
+            "Sources": [
+              {
+                "JobKey": "20261128-125019-138-746762048e9d4fde9b0ba8ce9a4a7e5d/1/3/1000",
+                "Frame": 3,
+                "IsSeamReview": false,
+                "SendStart": 1000,
+                "Height": 500,
+                "LocalBounds": {
+                  "X": 42,
+                  "Y": 0,
+                  "W": 1,
+                  "H": 1,
+                  "End": 1,
+                  "Right": 43
+                }
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "Case": "over-y",
+    "Tray": "20261128-125022-888-4609b4c7d25340c4af4ac1dd903fda4f",
+    "Cameras": [
+      {
+        "Id": 1,
+        "TIFF": "CAM1.tif",
+        "PixelsSHA256": "CBE02663424A03E7A40628D85160A5B779D6C305F46927D92815F3179287BF90",
+        "Margin": 3,
+        "Unassigned": [
+          {
+            "Camera": 1,
+            "Kind": "刮傷",
+            "Stage": "Full",
+            "Reason": "歸屬待複核　定位偏移超過 Recipe 容差 ±3 px（X=0，Y=4）",
+            "OffsetX": 0,
+            "OffsetY": 4,
+            "Bounds": {
+              "X": 39,
+              "Y": 1003,
+              "W": 1,
+              "H": 1,
+              "End": 1004,
+              "Right": 40
+            },
+            "Source": {
+              "JobKey": "20261128-125022-888-4609b4c7d25340c4af4ac1dd903fda4f/1/3/1000",
+              "Frame": 3,
+              "IsSeamReview": false,
+              "SendStart": 1000,
+              "Height": 500,
+              "LocalBounds": {
+                "X": 39,
+                "Y": 3,
+                "W": 1,
+                "H": 1,
+                "End": 4,
+                "Right": 40
+              }
+            }
+          },
+          {
+            "Camera": 1,
+            "Kind": "刮傷",
+            "Stage": "Full",
+            "Reason": "歸屬待複核　定位偏移超過 Recipe 容差 ±3 px（X=0，Y=4）",
+            "OffsetX": 0,
+            "OffsetY": 4,
+            "Bounds": {
+              "X": 40,
+              "Y": 1004,
+              "W": 1,
+              "H": 1,
+              "End": 1005,
+              "Right": 41
+            },
+            "Source": {
+              "JobKey": "20261128-125022-888-4609b4c7d25340c4af4ac1dd903fda4f/1/3/1000",
+              "Frame": 3,
+              "IsSeamReview": false,
+              "SendStart": 1000,
+              "Height": 500,
+              "LocalBounds": {
+                "X": 40,
+                "Y": 4,
+                "W": 1,
+                "H": 1,
+                "End": 5,
+                "Right": 41
+              }
+            }
+          }
+        ]
+      },
+      {
+        "Id": 2,
+        "TIFF": "CAM2.tif",
+        "PixelsSHA256": "B537C6E36BB3E24D5CD52E221E6AAC0B352BC561F324260624AAF1E908FF34E4",
+        "Margin": 3,
+        "Unassigned": [
+          {
+            "Camera": 2,
+            "Kind": "刮傷",
+            "Stage": "Full",
+            "Reason": "歸屬待複核　定位偏移超過 Recipe 容差 ±3 px（X=0，Y=-4）",
+            "OffsetX": 0,
+            "OffsetY": -4,
+            "Bounds": {
+              "X": 79,
+              "Y": 995,
+              "W": 1,
+              "H": 1,
+              "End": 996,
+              "Right": 80
+            },
+            "Source": {
+              "JobKey": "20261128-125022-888-4609b4c7d25340c4af4ac1dd903fda4f/2/2/500",
+              "Frame": 2,
+              "IsSeamReview": false,
+              "SendStart": 500,
+              "Height": 500,
+              "LocalBounds": {
+                "X": 79,
+                "Y": 495,
+                "W": 1,
+                "H": 1,
+                "End": 496,
+                "Right": 80
+              }
+            }
+          },
+          {
+            "Camera": 2,
+            "Kind": "刮傷",
+            "Stage": "Full",
+            "Reason": "歸屬待複核　定位偏移超過 Recipe 容差 ±3 px（X=0，Y=-4）",
+            "OffsetX": 0,
+            "OffsetY": -4,
+            "Bounds": {
+              "X": 80,
+              "Y": 996,
+              "W": 1,
+              "H": 1,
+              "End": 997,
+              "Right": 81
+            },
+            "Source": {
+              "JobKey": "20261128-125022-888-4609b4c7d25340c4af4ac1dd903fda4f/2/2/500",
+              "Frame": 2,
+              "IsSeamReview": false,
+              "SendStart": 500,
+              "Height": 500,
+              "LocalBounds": {
+                "X": 80,
+                "Y": 496,
+                "W": 1,
+                "H": 1,
+                "End": 497,
+                "Right": 81
+              }
+            }
+          }
+        ]
+      }
+    ],
+    "Assigned": []
+  },
+  {
+    "Case": "straddle",
+    "Tray": "20261128-125026-987-62f91613c1f34616b115540f75274ea1",
+    "Cameras": [
+      {
+        "Id": 1,
+        "TIFF": "CAM1.tif",
+        "PixelsSHA256": "0F803984A26C195EDCBB1DE8CDFAFB1D66F0375BDF6B2FCF7741FB1858B15B60",
+        "Margin": 3,
+        "Unassigned": [
+          {
+            "Camera": 1,
+            "Kind": "刮傷",
+            "Stage": "Full",
+            "Reason": "歸屬待複核　產品區域跨越格線",
+            "OffsetX": 0,
+            "OffsetY": 0,
+            "Bounds": {
+              "X": 39,
+              "Y": 990,
+              "W": 2,
+              "H": 1,
+              "End": 991,
+              "Right": 41
+            },
+            "Source": {
+              "JobKey": "20261128-125026-987-62f91613c1f34616b115540f75274ea1/1/2/500",
+              "Frame": 2,
+              "IsSeamReview": false,
+              "SendStart": 500,
+              "Height": 500,
+              "LocalBounds": {
+                "X": 39,
+                "Y": 490,
+                "W": 2,
+                "H": 1,
+                "End": 491,
+                "Right": 41
+              }
+            }
+          }
+        ]
+      },
+      {
+        "Id": 2,
+        "TIFF": "CAM2.tif",
+        "PixelsSHA256": "90267B08220E2448E8C73B8201832DA303B6EF09231D38133B8034D1618AE449",
+        "Margin": 3,
+        "Unassigned": [
+          {
+            "Camera": 2,
+            "Kind": "刮傷",
+            "Stage": "Full",
+            "Reason": "歸屬待複核　缺陷框與產品片位不唯一",
+            "OffsetX": 0,
+            "OffsetY": 0,
+            "Bounds": {
+              "X": 79,
+              "Y": 990,
+              "W": 2,
+              "H": 1,
+              "End": 991,
+              "Right": 81
+            },
+            "Source": {
+              "JobKey": "20261128-125026-987-62f91613c1f34616b115540f75274ea1/2/2/500",
+              "Frame": 2,
+              "IsSeamReview": false,
+              "SendStart": 500,
+              "Height": 500,
+              "LocalBounds": {
+                "X": 79,
+                "Y": 490,
+                "W": 2,
+                "H": 1,
+                "End": 491,
+                "Right": 81
+              }
+            }
+          }
+        ]
+      }
+    ],
+    "Assigned": [
+      {
+        "Camera": 1,
+        "Column": 3,
+        "Row": 2,
+        "State": "NG",
+        "Reason": null,
+        "Defects": [
+          {
+            "Kind": "刮傷",
+            "Bounds": {
+              "X": 110,
+              "Y": 980,
+              "W": 1,
+              "H": 1,
+              "End": 981,
+              "Right": 111
+            },
+            "Frames": [
+              2
+            ],
+            "Crop": "R2C3-1.tif",
+            "AmbiguousObservations": null,
+            "Sources": [
+              {
+                "JobKey": "20261128-125026-987-62f91613c1f34616b115540f75274ea1/1/2/500",
+                "Frame": 2,
+                "IsSeamReview": false,
+                "SendStart": 500,
+                "Height": 500,
+                "LocalBounds": {
+                  "X": 110,
+                  "Y": 480,
+                  "W": 1,
+                  "H": 1,
+                  "End": 481,
+                  "Right": 111
+                }
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "Camera": 2,
+        "Column": 4,
+        "Row": 2,
+        "State": "NG",
+        "Reason": null,
+        "Defects": [
+          {
+            "Kind": "刮傷",
+            "Bounds": {
+              "X": 10,
+              "Y": 980,
+              "W": 1,
+              "H": 1,
+              "End": 981,
+              "Right": 11
+            },
+            "Frames": [
+              2
+            ],
+            "Crop": "R2C4-1.tif",
+            "AmbiguousObservations": null,
+            "Sources": [
+              {
+                "JobKey": "20261128-125026-987-62f91613c1f34616b115540f75274ea1/2/2/500",
+                "Frame": 2,
+                "IsSeamReview": false,
+                "SendStart": 500,
+                "Height": 500,
+                "LocalBounds": {
+                  "X": 10,
+                  "Y": 480,
+                  "W": 1,
+                  "H": 1,
+                  "End": 481,
+                  "Right": 11
+                }
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "Case": "outside-grid",
+    "Tray": "20261128-125030-471-ed3d75dda5e140c897c070fdc9fb90f2",
+    "Cameras": [
+      {
+        "Id": 1,
+        "TIFF": "CAM1.tif",
+        "PixelsSHA256": "EC1CD63B1B959B29748AB52A5852EC593AA28D9AF876BB76F32D5AA9A0B0E687",
+        "Margin": 3,
+        "Unassigned": [
+          {
+            "Camera": 1,
+            "Kind": "刮傷",
+            "Stage": "Full",
+            "Reason": "歸屬待複核　產品區域未定位到唯一片位",
+            "OffsetX": 0,
+            "OffsetY": 0,
+            "Bounds": {
+              "X": 40,
+              "Y": 4100,
+              "W": 1,
+              "H": 1,
+              "End": 4101,
+              "Right": 41
+            },
+            "Source": {
+              "JobKey": "20261128-125030-471-ed3d75dda5e140c897c070fdc9fb90f2/1/9/4000",
+              "Frame": 9,
+              "IsSeamReview": false,
+              "SendStart": 4000,
+              "Height": 500,
+              "LocalBounds": {
+                "X": 40,
+                "Y": 100,
+                "W": 1,
+                "H": 1,
+                "End": 101,
+                "Right": 41
+              }
+            }
+          }
+        ]
+      },
+      {
+        "Id": 2,
+        "TIFF": "CAM2.tif",
+        "PixelsSHA256": "231E125F1F447EAB5B4957A56CB3F7541D1782255D4119AE414C5497CB80D711",
+        "Margin": 3,
+        "Unassigned": [
+          {
+            "Camera": 2,
+            "Kind": "刮傷",
+            "Stage": "Full",
+            "Reason": "歸屬待複核　產品區域未定位到唯一片位",
+            "OffsetX": 0,
+            "OffsetY": 0,
+            "Bounds": {
+              "X": 80,
+              "Y": 4100,
+              "W": 1,
+              "H": 1,
+              "End": 4101,
+              "Right": 81
+            },
+            "Source": {
+              "JobKey": "20261128-125030-471-ed3d75dda5e140c897c070fdc9fb90f2/2/9/4000",
+              "Frame": 9,
+              "IsSeamReview": false,
+              "SendStart": 4000,
+              "Height": 500,
+              "LocalBounds": {
+                "X": 80,
+                "Y": 100,
+                "W": 1,
+                "H": 1,
+                "End": 101,
+                "Right": 81
+              }
+            }
+          }
+        ]
+      }
+    ],
+    "Assigned": []
+  },
+  {
+    "Case": "location-error",
+    "Tray": "20261128-125034-017-ca0215c8eacd4f30ad5bb8d59037dab4",
+    "Cameras": [
+      {
+        "Id": 1,
+        "TIFF": "CAM1.tif",
+        "PixelsSHA256": "4FCD69D418695E6BDF99A13DBD69F7FB194327C622721CE49ED7F8621F9C44DA",
+        "Margin": 3,
+        "Unassigned": [
+          {
+            "Camera": 1,
+            "Kind": "刮傷",
+            "Stage": "Full",
+            "Reason": "歸屬待複核　測試定位標記遺失",
+            "OffsetX": 0,
+            "OffsetY": 0,
+            "Bounds": {
+              "X": 39,
+              "Y": 999,
+              "W": 1,
+              "H": 1,
+              "End": 1000,
+              "Right": 40
+            },
+            "Source": {
+              "JobKey": "20261128-125034-017-ca0215c8eacd4f30ad5bb8d59037dab4/1/2/500",
+              "Frame": 2,
+              "IsSeamReview": false,
+              "SendStart": 500,
+              "Height": 500,
+              "LocalBounds": {
+                "X": 39,
+                "Y": 499,
+                "W": 1,
+                "H": 1,
+                "End": 500,
+                "Right": 40
+              }
+            }
+          },
+          {
+            "Camera": 1,
+            "Kind": "刮傷",
+            "Stage": "Full",
+            "Reason": "歸屬待複核　測試定位標記遺失",
+            "OffsetX": 0,
+            "OffsetY": 0,
+            "Bounds": {
+              "X": 40,
+              "Y": 1000,
+              "W": 1,
+              "H": 1,
+              "End": 1001,
+              "Right": 41
+            },
+            "Source": {
+              "JobKey": "20261128-125034-017-ca0215c8eacd4f30ad5bb8d59037dab4/1/3/1000",
+              "Frame": 3,
+              "IsSeamReview": false,
+              "SendStart": 1000,
+              "Height": 500,
+              "LocalBounds": {
+                "X": 40,
+                "Y": 0,
+                "W": 1,
+                "H": 1,
+                "End": 1,
+                "Right": 41
+              }
+            }
+          }
+        ]
+      },
+      {
+        "Id": 2,
+        "TIFF": "CAM2.tif",
+        "PixelsSHA256": "7F8BCCA2C4920C83BBC62A8A345891D71143ECA3EA52C710DE991EBFBEE9611A",
+        "Margin": 3,
+        "Unassigned": [
+          {
+            "Camera": 2,
+            "Kind": "刮傷",
+            "Stage": "Full",
+            "Reason": "歸屬待複核　測試定位標記遺失",
+            "OffsetX": 0,
+            "OffsetY": 0,
+            "Bounds": {
+              "X": 79,
+              "Y": 999,
+              "W": 1,
+              "H": 1,
+              "End": 1000,
+              "Right": 80
+            },
+            "Source": {
+              "JobKey": "20261128-125034-017-ca0215c8eacd4f30ad5bb8d59037dab4/2/2/500",
+              "Frame": 2,
+              "IsSeamReview": false,
+              "SendStart": 500,
+              "Height": 500,
+              "LocalBounds": {
+                "X": 79,
+                "Y": 499,
+                "W": 1,
+                "H": 1,
+                "End": 500,
+                "Right": 80
+              }
+            }
+          },
+          {
+            "Camera": 2,
+            "Kind": "刮傷",
+            "Stage": "Full",
+            "Reason": "歸屬待複核　測試定位標記遺失",
+            "OffsetX": 0,
+            "OffsetY": 0,
+            "Bounds": {
+              "X": 80,
+              "Y": 1000,
+              "W": 1,
+              "H": 1,
+              "End": 1001,
+              "Right": 81
+            },
+            "Source": {
+              "JobKey": "20261128-125034-017-ca0215c8eacd4f30ad5bb8d59037dab4/2/3/1000",
+              "Frame": 3,
+              "IsSeamReview": false,
+              "SendStart": 1000,
+              "Height": 500,
+              "LocalBounds": {
+                "X": 80,
+                "Y": 0,
+                "W": 1,
+                "H": 1,
+                "End": 1,
+                "Right": 81
+              }
+            }
+          }
+        ]
+      }
+    ],
+    "Assigned": []
+  },
+  {
+    "Case": "mixed-timeout",
+    "Tray": "20261128-125037-398-fef12851d19b4f2f873598822756b609",
+    "Cameras": [
+      {
+        "Id": 1,
+        "TIFF": "CAM1.tif",
+        "PixelsSHA256": "89D5A6C5BAA8FE415F4A448C5000C876F51DA786D49EC49544BB4CE14151EBD1",
+        "Margin": 3,
+        "Unassigned": []
+      },
+      {
+        "Id": 2,
+        "TIFF": "CAM2.tif",
+        "PixelsSHA256": "1B57F36B1D29229500BE091121948EA061645BC0BCAF51E80EFBC5BCB71B7D29",
+        "Margin": 3,
+        "Unassigned": []
+      }
+    ],
+    "Assigned": [
+      {
+        "Camera": 1,
+        "Column": 1,
+        "Row": 1,
+        "State": "檢測無效",
+        "Reason": "已發現缺陷；ERROR 待複核　尾段未確認；幅 1＋2 尾段　檢測回傳逾時",
+        "Defects": [
+          {
+            "Kind": "刮傷",
+            "Bounds": {
+              "X": 10,
+              "Y": 110,
+              "W": 1,
+              "H": 1,
+              "End": 111,
+              "Right": 11
+            },
+            "Frames": [
+              1
+            ],
+            "Crop": "R1C1-1.tif",
+            "AmbiguousObservations": null,
+            "Sources": [
+              {
+                "JobKey": "20261128-125037-398-fef12851d19b4f2f873598822756b609/1/1/0",
+                "Frame": 1,
+                "IsSeamReview": false,
+                "SendStart": 0,
+                "Height": 500,
+                "LocalBounds": {
+                  "X": 10,
+                  "Y": 110,
+                  "W": 1,
+                  "H": 1,
+                  "End": 111,
+                  "Right": 11
+                }
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "Camera": 2,
+        "Column": 4,
+        "Row": 1,
+        "State": "NG",
+        "Reason": null,
+        "Defects": [
+          {
+            "Kind": "刮傷",
+            "Bounds": {
+              "X": 10,
+              "Y": 110,
+              "W": 1,
+              "H": 1,
+              "End": 111,
+              "Right": 11
+            },
+            "Frames": [
+              1
+            ],
+            "Crop": "R1C4-1.tif",
+            "AmbiguousObservations": null,
+            "Sources": [
+              {
+                "JobKey": "20261128-125037-398-fef12851d19b4f2f873598822756b609/2/1/0",
+                "Frame": 1,
+                "IsSeamReview": false,
+                "SendStart": 0,
+                "Height": 500,
+                "LocalBounds": {
+                  "X": 10,
+                  "Y": 110,
+                  "W": 1,
+                  "H": 1,
+                  "End": 111,
+                  "Right": 11
+                }
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+]

@@ -1,0 +1,30 @@
+{
+  "Version": 1,
+  "Camera": 2,
+  "PixelSha256": "68C4538CECDAF144C18FA314DB56B14C5CF43D47416431C05261ED6D547620FD",
+  "Slots": [
+    {
+      "Row": 1,
+      "Column": 1,
+      "Grade": "OK",
+      "Defects": [
+        {
+          "Id": "A",
+          "Kind": "刮傷",
+          "Bounds": {
+            "X": 5,
+            "Y": 1018,
+            "W": 1,
+            "H": 9
+          }
+        }
+      ]
+    },
+    {
+      "Row": 2,
+      "Column": 1,
+      "Grade": "OK",
+      "Defects": []
+    }
+  ]
+}

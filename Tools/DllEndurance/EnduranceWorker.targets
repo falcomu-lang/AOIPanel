@@ -1,0 +1,8 @@
+<Project xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ItemGroup>
+    <Compile Include="$(MSBuildThisFileDirectory)InspectorAdapter.cs"><Link>Endurance\InspectorAdapter.cs</Link></Compile>
+    <ProjectReference Include="$(MSBuildThisFileDirectory)Runner\DllEndurance.csproj">
+      <Project>{DA74D5F4-C35E-47D0-86BE-3B4C59F2F51C}</Project><Name>DllEndurance</Name>
+    </ProjectReference>
+  </ItemGroup>
+</Project>

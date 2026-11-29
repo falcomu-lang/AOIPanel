@@ -1,0 +1,4 @@
+Evidence C:\Users\falcomu\Documents\Codex\程式撰寫 專案資料夾\現場使用的檢測軟體\TestRuns\product-isolation-small-final
+PASS PRODUCT-HISTORY crash 20261129-082109-375-efffea0335f14c9dbb8148a4a57e36e2 CAM2 2+3, selected invalid slot and retained scratch
+PASS PRODUCT-HISTORY hang 20261129-082111-444-3ade707bcae842c885ca11988f119ded CAM2 2+3, selected invalid slot and retained scratch
+PASS PRODUCT-HISTORY late 20261129-082117-272-0fbed8bfa1554cb58a9c9821d79da828 CAM2 2+3, selected invalid slot and retained scratch

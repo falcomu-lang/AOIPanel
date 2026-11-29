@@ -1,0 +1,122 @@
+[
+  {
+    "provider": "Fixture",
+    "core": "EnduranceFixture/1",
+    "processId": 32424,
+    "instanceId": "659bb607ac584e8aaaa6676a729d8810",
+    "camera": 1,
+    "slot": 1,
+    "createdUtc": "2026-11-28T18:44:50.1748081+08:00",
+    "recipeSha256": "065EA0252E4D82B02123D3EA4FE114E0C65D69E8FFA45D40C4EB1AAD811570E9",
+    "images": [
+      {
+        "File": "C:\\Users\\falcomu\\Documents\\Codex\\程式撰寫 專案資料夾\\現場使用的檢測軟體\\TestRuns\\parallel-20261128-104438125\\OK.raw",
+        "sha256": "F2330398CF1152C1F88113268001EA888E35E8588A98F82E18BB00BB0F26421E"
+      },
+      {
+        "File": "C:\\Users\\falcomu\\Documents\\Codex\\程式撰寫 專案資料夾\\現場使用的檢測軟體\\TestRuns\\parallel-20261128-104438125\\NG.raw",
+        "sha256": "D35CDE428F3A1463F2F20C9753412188D08835E0E515B8E85524B99B572AE9BE"
+      }
+    ]
+  },
+  {
+    "provider": "Fixture",
+    "core": "EnduranceFixture/1",
+    "processId": 32424,
+    "instanceId": "e30f5a1567964a4d856a00856eb9f3d1",
+    "camera": 1,
+    "slot": 2,
+    "createdUtc": "2026-11-28T18:44:50.1753545+08:00",
+    "recipeSha256": "065EA0252E4D82B02123D3EA4FE114E0C65D69E8FFA45D40C4EB1AAD811570E9",
+    "images": [
+      {
+        "File": "C:\\Users\\falcomu\\Documents\\Codex\\程式撰寫 專案資料夾\\現場使用的檢測軟體\\TestRuns\\parallel-20261128-104438125\\OK.raw",
+        "sha256": "F2330398CF1152C1F88113268001EA888E35E8588A98F82E18BB00BB0F26421E"
+      },
+      {
+        "File": "C:\\Users\\falcomu\\Documents\\Codex\\程式撰寫 專案資料夾\\現場使用的檢測軟體\\TestRuns\\parallel-20261128-104438125\\NG.raw",
+        "sha256": "D35CDE428F3A1463F2F20C9753412188D08835E0E515B8E85524B99B572AE9BE"
+      }
+    ]
+  },
+  {
+    "provider": "Fixture",
+    "core": "EnduranceFixture/1",
+    "processId": 32424,
+    "instanceId": "139b1ac7e9304118a1f5ce46a73cc66b",
+    "camera": 2,
+    "slot": 1,
+    "createdUtc": "2026-11-28T18:44:50.1753545+08:00",
+    "recipeSha256": "065EA0252E4D82B02123D3EA4FE114E0C65D69E8FFA45D40C4EB1AAD811570E9",
+    "images": [
+      {
+        "File": "C:\\Users\\falcomu\\Documents\\Codex\\程式撰寫 專案資料夾\\現場使用的檢測軟體\\TestRuns\\parallel-20261128-104438125\\OK.raw",
+        "sha256": "F2330398CF1152C1F88113268001EA888E35E8588A98F82E18BB00BB0F26421E"
+      },
+      {
+        "File": "C:\\Users\\falcomu\\Documents\\Codex\\程式撰寫 專案資料夾\\現場使用的檢測軟體\\TestRuns\\parallel-20261128-104438125\\NG.raw",
+        "sha256": "D35CDE428F3A1463F2F20C9753412188D08835E0E515B8E85524B99B572AE9BE"
+      }
+    ]
+  },
+  {
+    "provider": "Fixture",
+    "core": "EnduranceFixture/1",
+    "processId": 32424,
+    "instanceId": "34e36ed917f24ceeb36d7f09dacd5a92",
+    "camera": 2,
+    "slot": 2,
+    "createdUtc": "2026-11-28T18:44:50.1748081+08:00",
+    "recipeSha256": "065EA0252E4D82B02123D3EA4FE114E0C65D69E8FFA45D40C4EB1AAD811570E9",
+    "images": [
+      {
+        "File": "C:\\Users\\falcomu\\Documents\\Codex\\程式撰寫 專案資料夾\\現場使用的檢測軟體\\TestRuns\\parallel-20261128-104438125\\OK.raw",
+        "sha256": "F2330398CF1152C1F88113268001EA888E35E8588A98F82E18BB00BB0F26421E"
+      },
+      {
+        "File": "C:\\Users\\falcomu\\Documents\\Codex\\程式撰寫 專案資料夾\\現場使用的檢測軟體\\TestRuns\\parallel-20261128-104438125\\NG.raw",
+        "sha256": "D35CDE428F3A1463F2F20C9753412188D08835E0E515B8E85524B99B572AE9BE"
+      }
+    ]
+  },
+  {
+    "provider": "Fixture",
+    "core": "EnduranceFixture/1",
+    "processId": 32424,
+    "instanceId": "af94b644053343f290159ba6bc1ca9ee",
+    "camera": 3,
+    "slot": 1,
+    "createdUtc": "2026-11-28T18:44:50.1753545+08:00",
+    "recipeSha256": "065EA0252E4D82B02123D3EA4FE114E0C65D69E8FFA45D40C4EB1AAD811570E9",
+    "images": [
+      {
+        "File": "C:\\Users\\falcomu\\Documents\\Codex\\程式撰寫 專案資料夾\\現場使用的檢測軟體\\TestRuns\\parallel-20261128-104438125\\OK.raw",
+        "sha256": "F2330398CF1152C1F88113268001EA888E35E8588A98F82E18BB00BB0F26421E"
+      },
+      {
+        "File": "C:\\Users\\falcomu\\Documents\\Codex\\程式撰寫 專案資料夾\\現場使用的檢測軟體\\TestRuns\\parallel-20261128-104438125\\NG.raw",
+        "sha256": "D35CDE428F3A1463F2F20C9753412188D08835E0E515B8E85524B99B572AE9BE"
+      }
+    ]
+  },
+  {
+    "provider": "Fixture",
+    "core": "EnduranceFixture/1",
+    "processId": 32424,
+    "instanceId": "7c9680ef691a41e19a91e3a04a3471ad",
+    "camera": 3,
+    "slot": 2,
+    "createdUtc": "2026-11-28T18:44:50.1748081+08:00",
+    "recipeSha256": "065EA0252E4D82B02123D3EA4FE114E0C65D69E8FFA45D40C4EB1AAD811570E9",
+    "images": [
+      {
+        "File": "C:\\Users\\falcomu\\Documents\\Codex\\程式撰寫 專案資料夾\\現場使用的檢測軟體\\TestRuns\\parallel-20261128-104438125\\OK.raw",
+        "sha256": "F2330398CF1152C1F88113268001EA888E35E8588A98F82E18BB00BB0F26421E"
+      },
+      {
+        "File": "C:\\Users\\falcomu\\Documents\\Codex\\程式撰寫 專案資料夾\\現場使用的檢測軟體\\TestRuns\\parallel-20261128-104438125\\NG.raw",
+        "sha256": "D35CDE428F3A1463F2F20C9753412188D08835E0E515B8E85524B99B572AE9BE"
+      }
+    ]
+  }
+]

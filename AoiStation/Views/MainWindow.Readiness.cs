@@ -50,7 +50,7 @@ namespace AoiStation
                     if(missing.Length!=0)throw new InvalidDataException("缺少 "+string.Join("、",missing)+" 原圖");
                 }
                 if(inputs.Length==0)throw new InvalidDataException("請載入同盤原圖");
-                var group=NextInputs(true);config.Validate(group.Length);InputOrigin.CheckGroup(group,Mode.SelectedIndex==0);VerifySampleLayout(config,group);
+                var group=NextInputs(true);config.ValidateGeometry(group.Length);InputOrigin.CheckGroup(group,Mode.SelectedIndex==0);VerifySampleLayout(config,group);
                 var slots=new List<Slot>();
                 bool capture=Mode.SelectedIndex==0;
                 for(int i=0;i<group.Length;i++)
@@ -91,7 +91,7 @@ namespace AoiStation
         }
         void UpdateReadiness()
         {
-            string key=string.Join("|",FrameHeight.Text,FrameCount.Text,Overlap.Text,Rows.Text,Columns.Text,Rate.Text,ClockMode.SelectedIndex,Mode.SelectedIndex);
+            string key=string.Join("|",FrameHeight.SelectedIndex,FrameCount.Text,Overlap.Text,Rows.Text,Columns.Text,Rate.Text,ClockMode.SelectedIndex,Mode.SelectedIndex);
             if(key!=nextValidationKey || ParametersChanged())
             {
                 CheckNextConfiguration();nextValidationKey=key;
@@ -100,7 +100,7 @@ namespace AoiStation
             DiskStatus.Text=disk?.Error==null?disk?.Description??"":"";
             string reason=masterSwitchError??nextInputError??nextError??disk?.Warning;
             if(reason==null && !screen.Accepting)reason="已停止接收觸發";
-            if(reason==null && !Runtime.HasCapacity(nextBytes))reason="容量不足，等待背景結算或存檔";
+            reason=reason??Runtime.CapacityIssue(nextBytes);
             bool ready=reason==null;
             NextReady.Text=ready?(busy?"下一盤設定已就緒 · 處理中":"下一盤已就緒"):"下一盤未就緒　"+reason;
             NextReady.Foreground=ready?Brushes.DarkGreen:Brushes.DarkRed;

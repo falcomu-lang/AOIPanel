@@ -63,9 +63,11 @@ namespace AoiStation
         int frameHeight,frameCount;
         bool pendingBurst;
         internal BurstRecorder Recorder {get;private set;}
-        bool IsBurst => profile.TrayStart.Mode!=TrayStartMode.SharedFrame;
+        internal bool IsBurst => profile.TrayStart.Mode!=TrayStartMode.SharedFrame;
         public string StartDescription => profile.TrayStart.Description();
-        internal event Action<string> BusyTrigger;
+        internal Func<bool,string> TakeBurstCode;
+        internal string BurstCode {get;private set;}
+        internal event Action<string,string> BusyTrigger;
         void SensorStart(){RequestBurst(TrayStartMode.SensorDI);}
         internal void ManualStart(){RequestBurst(TrayStartMode.Manual);}
 
@@ -74,11 +76,13 @@ namespace AoiStation
             if(profile.TrayStart.Mode!=source)return;
             long tick=System.Diagnostics.Stopwatch.GetTimestamp();
             var edgeTime=DateTimeOffset.Now;
-            string refusal=null;
+            string refusal=null,tag;
             lock(gate)
             {
                 if(starting && !running){Fail("設備尚未備妥即收到 "+StartDescription);return;}
-                if(!running || fault!=null)return;
+                if(devicesStopped || !running || fault!=null)return;
+                // Reserve the barcode in edge order, before another edge or the async Snap worker.
+                tag=TakeBurstCode?.Invoke(pendingBurst || open);
                 if(pendingBurst || open)
                 {
                     refusal=StartDescription+"：上一盤仍取像中，無可靠切盤行界";
@@ -87,6 +91,7 @@ namespace AoiStation
                 else
                 {
                     pendingBurst=true;
+                    BurstCode=tag;
                     bool simulation=rig is CompareSimulation;
                     var description=(simulation?"模擬 ":"")+StartDescription;
                     if(source==TrayStartMode.CameraInput)description+="　輸入 "+profile.Cameras.Single(c=>c.Id==profile.TrayStart.Camera).TriggerInput;
@@ -97,7 +102,7 @@ namespace AoiStation
             // Claim the edge on arrival. Do not hold the DI polling thread or a Sapera
             // notification thread through a journal write or re-enter Sapera from its callback.
             if(refusal==null)ThreadPool.QueueUserWorkItem(_=>StartRequestedBurst());
-            else BusyTrigger?.Invoke(refusal);
+            else BusyTrigger?.Invoke(tag,refusal);
         }
 
         void StartRequestedBurst()
@@ -105,6 +110,8 @@ namespace AoiStation
             bool failed=false;
             lock(delivery)
             {
+                // StopDevices records a queued edge that never entered the opening path.
+                if(devicesStopped)return;
                 try
                 {
                     lock(gate)

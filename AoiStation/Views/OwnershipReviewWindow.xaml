@@ -1,0 +1,29 @@
+<Window x:Class="AoiStation.OwnershipReviewWindow"
+ xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+ xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+ xmlns:local="clr-namespace:AoiStation"
+ Width="820" Height="620" WindowStartupLocation="CenterOwner">
+ <DockPanel Margin="10">
+  <ComboBox x:Name="Observations" DockPanel.Dock="Top" AutomationProperties.Name="選取待複核紅框"
+            SelectionChanged="PickObservation"/>
+  <TextBlock x:Name="Origin" DockPanel.Dock="Top" Margin="4" TextWrapping="Wrap"/>
+  <StackPanel DockPanel.Dock="Bottom" Margin="0,6,0,0">
+   <TextBlock x:Name="SavedConclusion" Margin="4" TextWrapping="Wrap"/>
+   <WrapPanel>
+    <TextBlock Text="人工結論"/><ComboBox x:Name="Decision" Width="124" SelectionChanged="EditChanged">
+     <ComboBoxItem Content="人工指定片位"/><ComboBoxItem Content="無法確認"/>
+    </ComboBox>
+    <TextBlock Text="整盤片位"/><ComboBox x:Name="TargetSlot" MinWidth="160" MaxDropDownHeight="200" SelectionChanged="EditChanged">
+     <ComboBox.ItemTemplate><DataTemplate><TextBlock><Run Text="第 "/><Run Text="{Binding Column, Mode=OneWay}"/><Run Text=" 列、第 "/><Run Text="{Binding Row, Mode=OneWay}"/><Run Text=" 行"/></TextBlock></DataTemplate></ComboBox.ItemTemplate>
+    </ComboBox>
+    <TextBlock Text="複核人員"/><TextBox x:Name="Reviewer" Width="136" TextChanged="EditChanged"/>
+   </WrapPanel>
+   <DockPanel Margin="0,4"><TextBlock DockPanel.Dock="Left" Text="備註"/>
+    <Button x:Name="SaveConclusion" DockPanel.Dock="Right" Content="儲存人工結論" Click="SaveClick" IsEnabled="False"/>
+    <TextBox x:Name="Note" VerticalContentAlignment="Center" AutomationProperties.Name="複核備註"/>
+   </DockPanel>
+   <TextBlock x:Name="Message" TextWrapping="Wrap"/>
+  </StackPanel>
+  <local:ImageViewer x:Name="Picture"/>
+ </DockPanel>
+</Window>

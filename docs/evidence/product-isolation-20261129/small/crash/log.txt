@@ -1,0 +1,3 @@
+Evidence C:\Users\falcomu\Documents\Codex\程式撰寫 專案資料夾\現場使用的檢測軟體\TestRuns\product-isolation-small-final\crash
+PASS PRODUCT-ISOLATION crash 12x2000, 2 trays, 6 pixel-exact TIFFs, sampled group peak 361.9 MiB
+PASS station exited; zero surviving inspection workers.

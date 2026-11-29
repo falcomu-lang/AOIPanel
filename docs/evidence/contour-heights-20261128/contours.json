@@ -1,0 +1,312 @@
+[
+  {
+    "trayId": "20261128-141351-770-14997dcbbbd04a3fb2ca9bc4f1fcc541",
+    "camera": 2,
+    "detector": "TEST/product-pose-markers/2",
+    "frameHeight": 500,
+    "pixelSha256": "D45328D230BED4E46B34812E752D6E52516FE710CCFEB2359D6F3957A295CAA2",
+    "submissions": [
+      {
+        "JobKey": "20261128-141351-770-14997dcbbbd04a3fb2ca9bc4f1fcc541/2/1/0",
+        "Frame": 1,
+        "SendStart": 0,
+        "Height": 500,
+        "IsSeamReview": false,
+        "Paths": [],
+        "Error": null
+      },
+      {
+        "JobKey": "20261128-141351-770-14997dcbbbd04a3fb2ca9bc4f1fcc541/2/2/500",
+        "Frame": 2,
+        "SendStart": 450,
+        "Height": 550,
+        "IsSeamReview": false,
+        "Paths": [],
+        "Error": null
+      },
+      {
+        "JobKey": "20261128-141351-770-14997dcbbbd04a3fb2ca9bc4f1fcc541/2/3/1000",
+        "Frame": 3,
+        "SendStart": 950,
+        "Height": 550,
+        "IsSeamReview": false,
+        "Paths": [
+          {
+            "ObjectIndex": 0,
+            "RegionIndex": 0,
+            "DefectIndex": null,
+            "Closed": true,
+            "Hole": false,
+            "Points": [
+              {
+                "X": 285,
+                "Y": 125
+              },
+              {
+                "X": 345,
+                "Y": 125
+              },
+              {
+                "X": 345,
+                "Y": 145
+              },
+              {
+                "X": 325,
+                "Y": 145
+              },
+              {
+                "X": 325,
+                "Y": 195
+              },
+              {
+                "X": 285,
+                "Y": 195
+              }
+            ]
+          },
+          {
+            "ObjectIndex": 0,
+            "RegionIndex": 0,
+            "DefectIndex": 0,
+            "Closed": false,
+            "Hole": false,
+            "Points": [
+              {
+                "X": 335,
+                "Y": 178
+              },
+              {
+                "X": 339,
+                "Y": 180
+              },
+              {
+                "X": 344,
+                "Y": 181
+              }
+            ]
+          }
+        ],
+        "Error": null
+      },
+      {
+        "JobKey": "20261128-141351-770-14997dcbbbd04a3fb2ca9bc4f1fcc541/2/2/500/seam",
+        "Frame": 2,
+        "SendStart": 500,
+        "Height": 1000,
+        "IsSeamReview": true,
+        "Paths": [
+          {
+            "ObjectIndex": 0,
+            "RegionIndex": 0,
+            "DefectIndex": null,
+            "Closed": true,
+            "Hole": false,
+            "Points": [
+              {
+                "X": 285,
+                "Y": 575
+              },
+              {
+                "X": 345,
+                "Y": 575
+              },
+              {
+                "X": 345,
+                "Y": 595
+              },
+              {
+                "X": 325,
+                "Y": 595
+              },
+              {
+                "X": 325,
+                "Y": 645
+              },
+              {
+                "X": 285,
+                "Y": 645
+              }
+            ]
+          },
+          {
+            "ObjectIndex": 0,
+            "RegionIndex": 0,
+            "DefectIndex": 0,
+            "Closed": false,
+            "Hole": false,
+            "Points": [
+              {
+                "X": 335,
+                "Y": 628
+              },
+              {
+                "X": 339,
+                "Y": 630
+              },
+              {
+                "X": 344,
+                "Y": 631
+              }
+            ]
+          }
+        ],
+        "Error": null
+      }
+    ]
+  },
+  {
+    "trayId": "20261128-141352-843-928ad895d68744fb9132f6eaedc64a3c",
+    "camera": 2,
+    "detector": "TEST/product-pose-markers/2",
+    "frameHeight": 1000,
+    "pixelSha256": "F57B841FFF1FA3E60A8FCA7752C422AB6D68A578B7DD38F21CBEB11D15FD52F5",
+    "submissions": [
+      {
+        "JobKey": "20261128-141352-843-928ad895d68744fb9132f6eaedc64a3c/2/1/0",
+        "Frame": 1,
+        "SendStart": 0,
+        "Height": 1000,
+        "IsSeamReview": false,
+        "Paths": [],
+        "Error": null
+      },
+      {
+        "JobKey": "20261128-141352-843-928ad895d68744fb9132f6eaedc64a3c/2/2/1000",
+        "Frame": 2,
+        "SendStart": 950,
+        "Height": 1050,
+        "IsSeamReview": false,
+        "Paths": [],
+        "Error": null
+      },
+      {
+        "JobKey": "20261128-141352-843-928ad895d68744fb9132f6eaedc64a3c/2/3/2000",
+        "Frame": 3,
+        "SendStart": 1950,
+        "Height": 1050,
+        "IsSeamReview": false,
+        "Paths": [
+          {
+            "ObjectIndex": 0,
+            "RegionIndex": 0,
+            "DefectIndex": null,
+            "Closed": true,
+            "Hole": false,
+            "Points": [
+              {
+                "X": 285,
+                "Y": 125
+              },
+              {
+                "X": 345,
+                "Y": 125
+              },
+              {
+                "X": 345,
+                "Y": 145
+              },
+              {
+                "X": 325,
+                "Y": 145
+              },
+              {
+                "X": 325,
+                "Y": 195
+              },
+              {
+                "X": 285,
+                "Y": 195
+              }
+            ]
+          },
+          {
+            "ObjectIndex": 0,
+            "RegionIndex": 0,
+            "DefectIndex": 0,
+            "Closed": false,
+            "Hole": false,
+            "Points": [
+              {
+                "X": 335,
+                "Y": 178
+              },
+              {
+                "X": 339,
+                "Y": 180
+              },
+              {
+                "X": 344,
+                "Y": 181
+              }
+            ]
+          }
+        ],
+        "Error": null
+      },
+      {
+        "JobKey": "20261128-141352-843-928ad895d68744fb9132f6eaedc64a3c/2/2/1000/seam",
+        "Frame": 2,
+        "SendStart": 1000,
+        "Height": 2000,
+        "IsSeamReview": true,
+        "Paths": [
+          {
+            "ObjectIndex": 0,
+            "RegionIndex": 0,
+            "DefectIndex": null,
+            "Closed": true,
+            "Hole": false,
+            "Points": [
+              {
+                "X": 285,
+                "Y": 1075
+              },
+              {
+                "X": 345,
+                "Y": 1075
+              },
+              {
+                "X": 345,
+                "Y": 1095
+              },
+              {
+                "X": 325,
+                "Y": 1095
+              },
+              {
+                "X": 325,
+                "Y": 1145
+              },
+              {
+                "X": 285,
+                "Y": 1145
+              }
+            ]
+          },
+          {
+            "ObjectIndex": 0,
+            "RegionIndex": 0,
+            "DefectIndex": 0,
+            "Closed": false,
+            "Hole": false,
+            "Points": [
+              {
+                "X": 335,
+                "Y": 1128
+              },
+              {
+                "X": 339,
+                "Y": 1130
+              },
+              {
+                "X": 344,
+                "Y": 1131
+              }
+            ]
+          }
+        ],
+        "Error": null
+      }
+    ]
+  }
+]

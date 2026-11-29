@@ -8,6 +8,8 @@
     <TextBlock Text="留白表示空位可變；由左至右再逐行編號，自 1 起算，以逗號分隔。"/></WrapPanel>
    <WrapPanel><Button x:Name="CalibrateGrid" Click="CalibrateClick" Content="從滿盤原圖校正格線…"/>
     <Button x:Name="ClearGrid" Click="ClearGridClick" Content="恢復均分"/><TextBlock x:Name="GridInfo" TextWrapping="Wrap"/></WrapPanel>
+   <WrapPanel x:Name="SeamOptions"><TextBlock Text="頭尾跨幅補判範圍（距接縫行數，0 關閉）"/><TextBox x:Name="SeamLines" Width="56"/></WrapPanel>
+   <WrapPanel><TextBlock Text="X、Y 定位容差（各軸 ±px）"/><TextBox x:Name="OffsetLimit" Width="56"/></WrapPanel>
    <StackPanel x:Name="Files"/>
   </StackPanel>
  </StackPanel>

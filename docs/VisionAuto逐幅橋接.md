@@ -1,8 +1,44 @@
 # VisionAuto 逐幅橋接進度
 
-目前可在沒有元件、沒有密碼的 Windows x64 電腦上啟動 AOI、取像回放、讀取逐幅歷史並顯示缺陷框。有元件的正式啟動仍待取得 IntegrationTemplate，屆時接入範本的 CheckPassword、RaiseOpenCvIoLimit 及 Inspector。此版本即使偵測到 VisionAuto.Core.dll，也只提供離線入口。
+## 2026-11-29　同事提供的公開介面
 
-## 建置與驗收
+**狀態：逐幅橋接程式與離線契約驗證通過，正式呼叫待 DLL。** 同事目前只交付介面說明。一般 Release 可直接啟動 WPF、取像、回放與查歷史，免輸入密碼。偵測到執行版核心但尚無正式範本驗證時，WPF 維持僅取像，檢測子程序也會拒絕執行。測試替身只部署在各次驗收的專屬目錄。
+
+### 如何建置與驗證
+
+於專案根目錄執行，工具鏈為 Windows x64、.NET Framework 4.7.2、C# 7.3、舊式 MSBuild。沒有外部檔案時即可完成前三個指令。
+
+```powershell
+.\build.ps1
+.\Tools\VisionAutoContract\verify.ps1 -Windows
+.\verify.ps1
+```
+
+收到檔案後，從 Visual Studio Developer PowerShell 執行以下指令編譯橋接器與主程式。路徑替換為同事交付的位置；範本路徑需包含原版 `VisionAutoInspector.cs`。獨立輸出目錄為 `AoiStation\bin\x64\VisionAuto\`。建置成功後仍須接入並實測原版啟動驗證才可開放正式檢測。
+
+```powershell
+MSBuild.exe AOI.sln /t:Build /p:Configuration=Release /p:Platform=x64 /p:AoiOutputName=VisionAuto "/p:VisionAutoLibs=D:\VisionAutoLibs" "/p:VisionAutoTemplate=D:\IntegrationTemplate"
+```
+
+編譯只參考 `ref\VisionAuto.Core.dll`，設定 `Private=false`。建置後的 Copy 目標將 DLL 資料夾根目錄全部 `*.dll` 放在 exe 同一層，包含執行版核心及原生相依檔。使用 `/p:VisionAutoLibs` 單獨建置可準備部署相依檔；加上 `/p:VisionAutoTemplate` 才會以外部原始碼編譯介接器。測試刻意將模擬的根目錄核心做成無法被 C# 編譯器讀取的檔案，核對建置結果及每個複製檔的 SHA-256。
+
+### 資料從哪裡進出
+
+- 配方應選一份可獨立執行的完整 JSON 及其旁檔。預檢讀取配方快照的實際資源路徑，建構 Inspector 或呼叫 `LoadRecipe` 後都檢查 `RecipeProblems`。任一問題會帶回 CAM 編號與原因，阻擋開盤。各機指定多份不同頭、中、尾參數時，這個橋接器會提示尚缺分段派送約定。
+- 預檢與檢測使用不同子程序。每個檢測工作程序先執行一次 `RaiseOpenCvIoLimit()`，使用一個可重用的 CPU Inspector。每幅傳入獨占的 Gray8／BGR24 位元組、寬、高、stride、channels 及實際 `SendStart`。測試替身驗證了 500、550、1000、1050、2000 行。現場使用者仍只設定 500 或 1000 行。
+- 使用公開的 `InspectAoi`。逐幅結果沿用現行 Pass／Grade 規則，Error 或明確的 ErrorCode 記 NG 並保存原因。缺陷框以左上取下整、右下取上整來涵蓋原像素，畫回 TIFF 時只加一次 SendStart。輪廓保留浮點頂點、歸屬索引及孔洞資訊。完整 `ToJson()` 保存在該相機該幅的 `Outcome.AoiResultJson`，包含核心實際提供的段別、定位基準、本體座標及備註。未知本體座標保留 null。
+- 此橋接器目前交付逐幅判定，片位顯示「未檢測」。完整逐枚放行、不同頭尾配方同幅選用、補判與逐區完成驗證，須取得正式 `Plate`、`Regions`、`Status` 的語意及實際回傳範例，再對接現有逐片流程。正式啟動時的影像初始化、範本 `CheckPassword()`、密碼錯誤退出及各子程序授權方式同樣列為待 DLL。
+
+### 本次實作檔案
+
+| 範圍 | 檔案 |
+|---|---|
+| 建置與逐幅橋接 | [主程式專案](../AoiStation/AoiStation.csproj)、[介接器專案](../Integration/VisionAuto/VisionAutoAdapter.csproj)、[編譯參考與複製目標](../Integration/VisionAuto/VisionAutoLibs.targets)、[Inspector 呼叫與結果轉換](../Integration/VisionAuto/VisionAutoAdapter.cs) |
+| WPF 共用執行路徑 | [子程序與能力辨識](../AoiStation/Core/ProductWorker.cs)、[隔離排程介接](../AoiStation/Core/IsolatedProductDetector.cs)、[逐幅歷史資料](../AoiStation/Core/FrameInspection.cs) |
+| 可重現測試 | [驗收入口](../Acceptance/Program.cs)、[契約與 WPF 測試](../Acceptance/VisionAutoContract.cs)、[測試 Inspector](../Tools/VisionAutoContract/TestInspector.cs)、[初始化替身](../Tools/VisionAutoContract/TestLargeImage.cs)、[建置部署與啟動驗證指令](../Tools/VisionAutoContract/verify.ps1) |
+| 維護文件 | 本文件、[核心介接需求](檢測DLL供應商介接需求.md)、[開發進度](../PROGRESS.md)、[驗收報告](驗收報告.md) |
+
+## 先前逐幅殼子的建置與驗收
 
 專案根目錄執行下列命令。第一行建立 .NET Framework 4.7.2 x64 程式，第二行會另外執行測試與 WPF 視窗操作。
 
@@ -26,7 +62,7 @@ MSBuild.exe AOI.sln /p:Configuration=Release /p:Platform=x64 /p:VisionAutoLibs="
 
 每台相機有五筆結果。第二幅 Grade 為 WARN、Pass 為 true，判 OK；第三幅 Grade 為 REVIEW、Pass 為 false，判 NG。第三幅的缺陷在送檢圖 y=3，歷史原圖 y=1953。第五幅即使 Pass 為 true，因 Error 有訊息而判 NG。受控回傳只存在驗收專案。實際元件的速度、判定與密碼流程尚待實測。
 
-## 本次修改的完整檔案清單
+## 先前逐幅殼子的修改檔案
 
 | 檔案 | 內容 |
 |---|---|

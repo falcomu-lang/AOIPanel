@@ -17,7 +17,7 @@ namespace Acceptance
             foreach(string part in new[]{"A-head","A-tail","B-head"})
                 Json.Save(Path.Combine(dir,part.Substring(0,1),part+".json"),new {stage=part});
             foreach(string name in new[]{"A","B"})
-                Json.Save(Path.Combine(dir,"master-"+name+".json"),new Layout {MasterName=name,Frames=1,FrameHeight=5000,Overlap=0,
+                Json.Save(Path.Combine(dir,"master-"+name+".json"),new Layout {MasterName=name,Frames=5,FrameHeight=1000,Overlap=0,
                     Cameras=new[]{new CameraPlan {Camera=1,Enabled=true,Columns=2,Rows=2,ExpectedProducts=4,Mode="頭尾",
                         Head=name+"/"+name+"-head.json",Tail=name+"/"+name+"-tail.json"}}});
             var station=new Station(new Archive(Fixture("Switch-history")),null);

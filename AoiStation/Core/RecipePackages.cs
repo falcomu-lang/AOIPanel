@@ -90,7 +90,60 @@ namespace AoiStation
                 foreach(var pair in group)recipe.Origins[pair.Key]=folder;
             }
         }
-        internal static void Pin(Recipe recipe,string archive)
+        // One owner while armed, plus one for each accepted tray still acquiring or inspecting.
+        // Windows share modes keep each verified file readable and deny writes and replacement.
+        internal sealed class ArmedRecipes : IDisposable
+        {
+            readonly Dictionary<int,Recipe> cameras=new Dictionary<int,Recipe>();
+            readonly Dictionary<string,HashSet<string>> folders=new Dictionary<string,HashSet<string>>(StringComparer.OrdinalIgnoreCase);
+            readonly List<FileStream> handles=new List<FileStream>();
+            int owners=1;
+
+            internal void AddCamera(int camera,Recipe recipe){cameras.Add(camera,recipe.Copy());}
+            internal Recipe Snapshot(int camera){return cameras[camera].Copy();}
+            internal ArmedRecipes Retain()
+            {
+                System.Threading.Interlocked.Increment(ref owners);
+                return this;
+            }
+            public void Dispose()
+            {
+                if(System.Threading.Interlocked.Decrement(ref owners)==0)
+                    foreach(var handle in handles)handle.Dispose();
+            }
+            static void CheckFolder(string folder,HashSet<string> expected)
+            {
+                if((File.GetAttributes(folder)&FileAttributes.ReparsePoint)!=0 ||
+                    !expected.SetEquals(Walk(folder)))
+                    throw new InvalidDataException("配方資源缺少或雜湊不符 "+folder);
+            }
+            internal void CheckFolders()
+            {
+                foreach(var folder in folders)
+                {
+                    try {CheckFolder(folder.Key,folder.Value);}
+                    catch(Exception ex)
+                    {
+                        int camera=cameras.First(pair=>pair.Value.Origins.Values.Contains(folder.Key)).Key;
+                        throw new InvalidDataException("CAM "+camera+"："+ex.Message,ex);
+                    }
+                }
+            }
+            internal void Hold(string folder,PackageEntry entry)
+            {
+                if(folders.ContainsKey(folder))return;
+                var paths=new HashSet<string>(entry.Files.Keys.Select(rel=>Path.Combine(folder,rel)),StringComparer.Ordinal);
+                CheckFolder(folder,paths);
+                foreach(var pair in entry.Files)
+                {
+                    var stream=File.OpenRead(Path.Combine(folder,pair.Key));
+                    handles.Add(stream);
+                    if(Digest(stream)!=pair.Value)throw new InvalidDataException("配方資源雜湊不符 "+stream.Name);
+                }
+                folders.Add(folder,paths);
+            }
+        }
+        internal static void Pin(Recipe recipe,string archive,ArmedRecipes armed=null)
         {
             if(recipe.Packages==null)return;
             foreach(var group in recipe.Packages.GroupBy(k=>k.Value.Digest))
@@ -118,11 +171,12 @@ namespace AoiStation
                         }
                         Verify(stage,entry);
                         try{Directory.Move(stage,dest);}
-                        catch(IOException) when(Directory.Exists(dest)){Verify(dest,entry);}
+                        catch(IOException) when(Directory.Exists(dest)){if(armed==null)Verify(dest,entry);}
                     }
                     finally{if(Directory.Exists(stage))Directory.Delete(stage,true);}
                 }
-                else Verify(dest,entry);
+                else if(armed==null)Verify(dest,entry);
+                armed?.Hold(dest,entry);
                 foreach(var pair in group)recipe.Origins[pair.Key]=dest;
             }
         }

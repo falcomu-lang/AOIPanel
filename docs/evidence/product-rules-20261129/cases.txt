@@ -1,0 +1,13 @@
+PASS RULE-CLUSTER: 160 seeded layouts vs exhaustive X/Y center enumeration, anisotropic calibration and exact edges.
+PRODUCT-RULE 分散 20261129-030900-609-85426a1917224f46bf6c6f76e62199ee OK 逐片規則；黑點 2 × 2 mm 區內最多 1 / 門檻 ≥ 3（缺陷 #1） | OK 逐片規則：未發現缺陷
+PRODUCT-RULE 集中 20261129-030901-052-0e0e1e7dff8b46c6b179e42a8ef99f4c NG 逐片規則；黑點 2 × 2 mm 區內最多 3 / 門檻 ≥ 3 命中（缺陷 #1、2、3） | OK 逐片規則：未發現缺陷
+PRODUCT-RULE 兩枚各兩點 20261129-030901-410-49cbf6c5c2f14586ab2b479f7e0e3f8b OK 逐片規則；黑點 2 × 2 mm 區內最多 2 / 門檻 ≥ 3（缺陷 #1、2） | OK 逐片規則；黑點 2 × 2 mm 區內最多 2 / 門檻 ≥ 3（缺陷 #1、2）
+PRODUCT-RULE 跨接縫 20261129-030901-765-bceec4b917394bde83ab4e1a74ce5483 NG 逐片規則；黑點 2 × 2 mm 區內最多 3 / 門檻 ≥ 3 命中（缺陷 #1、2、3） | OK 逐片規則：未發現缺陷
+PRODUCT-RULE 相同分散圖關閉 20261129-030902-074-69d8b052860f48fab783d94c81d298bf NG  | OK 
+PRODUCT-RULE 面積數量等號 20261129-030902-375-54561b3d595245218b1070714f3a5f27 NG 逐片規則；黑點 核心面積 0.01 / 門檻 ≥ 0.01 mm² 命中（缺陷 #1）；黑點 核心面積 0.01 / 門檻 ≥ 0.01 mm² 命中（缺陷 #2）；黑點 核心面積 0.01 / 門檻 ≥ 0.01 mm² 命中（缺陷 #3）；黑點 整枚 3 / 門檻 ≥ 3 命中（缺陷 #1、2、3）；黑點 2 × 2 mm 區內最多 1 / 門檻 ≥ 3（缺陷 #1） | OK 逐片規則：未發現缺陷
+PRODUCT-RULE 小點未達計數下限 20261129-030902-699-3199df839bb94fd29b3d31f70adaa08d OK 逐片規則；黑點 核心面積 0.01 / 門檻 ≥ 0.02 mm²（缺陷 #1）；黑點 核心面積 0.01 / 門檻 ≥ 0.02 mm²（缺陷 #2）；黑點 核心面積 0.01 / 門檻 ≥ 0.02 mm²（缺陷 #3）；黑點 整枚 0 / 門檻 ≥ 3；黑點 2 × 2 mm 區內最多 0 / 門檻 ≥ 3 | OK 逐片規則：未發現缺陷
+PRODUCT-RULE 缺少實際面積 20261129-030903-066-49acbe590322473abf8374ec54635c1d 檢測無效 逐片規則；黑點 核心面積 未知（缺陷 #1）；黑點 整枚 0 / 門檻 ≥ 3；黑點 2 × 2 mm 區內最多 0 / 門檻 ≥ 3 | OK 逐片規則：未發現缺陷
+PRODUCT-RULE 未列類型 20261129-030903-339-6b30a211cb444313b739fb822a9b7712 檢測無效 逐片規則；未設定缺陷類型：黑點（缺陷 #1、2、3） | OK 逐片規則：未發現缺陷
+PRODUCT-RULE 只記錄 20261129-030903-661-66daeb8bc87a4a4a8f45acbb71d138ce OK 逐片規則；黑點 只記錄（缺陷 #1、2、3） | OK 逐片規則：未發現缺陷
+PRODUCT-RULE 直接NG 20261129-030903-992-d13bb05b07a54762937e2e0fc6463c56 NG 逐片規則；黑點 直接 NG 命中（缺陷 #1、2、3） | OK 逐片規則：未發現缺陷
+PASS PRODUCT-RULES: off/on, spread, cluster, adjacent products, 500-row seam, inclusive size/count/floor, unknown measurements, snapshots and TIFFs.

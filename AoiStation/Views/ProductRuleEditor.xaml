@@ -1,0 +1,26 @@
+<UserControl x:Class="AoiStation.ProductRuleEditor" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+ <Expander x:Name="Panel" Header="逐片缺陷判定規則">
+  <StackPanel Margin="8">
+   <CheckBox x:Name="EnabledBox" Content="啟用自訂逐片判定（任一門檻達標即 NG）"/>
+   <StackPanel IsEnabled="{Binding IsChecked, ElementName=EnabledBox}">
+    <TextBlock TextWrapping="Wrap" Margin="0,4" Text="每種類型填一列，類型須與核心回傳相同。空白門檻代表停用。尺寸與計數下限共用量測種類，核心面積用 mm²，其餘用 mm。"/>
+    <DataGrid x:Name="RulesGrid" AutoGenerateColumns="False" CanUserAddRows="False" CanUserDeleteRows="True" HeadersVisibility="Column" MaxHeight="220" MinHeight="55" SelectionMode="Single">
+     <DataGrid.Columns>
+      <DataGridTextColumn Header="缺陷類型" Binding="{Binding Kind}" Width="100"/>
+      <DataGridComboBoxColumn x:Name="Actions" Header="處置" SelectedItemBinding="{Binding Action}" Width="98"/>
+      <DataGridComboBoxColumn x:Name="Metrics" Header="量測種類" SelectedItemBinding="{Binding Metric}" Width="100"/>
+      <DataGridTextColumn Header="單一尺寸 ≥" Binding="{Binding Size}" Width="88"/>
+      <DataGridTextColumn Header="參與計數 ≥" Binding="{Binding Floor}" Width="88"/>
+      <DataGridTextColumn Header="整枚數 ≥" Binding="{Binding Total}" Width="80"/>
+      <DataGridTextColumn Header="區寬 mm" Binding="{Binding W}" Width="80"/>
+      <DataGridTextColumn Header="區高 mm" Binding="{Binding H}" Width="80"/>
+      <DataGridTextColumn Header="區內數 ≥" Binding="{Binding Local}" Width="80"/>
+     </DataGrid.Columns>
+    </DataGrid>
+    <WrapPanel><Button Content="新增類型" Click="AddRow"/><Button Content="移除所選類型" Click="RemoveRow"/></WrapPanel>
+    <TextBlock Text="相機解析度（mm/px）　外框尺寸與局部計數使用 TIFF 的 X、Y 方向。"/>
+    <WrapPanel x:Name="ScaleFields"/>
+   </StackPanel>
+  </StackPanel>
+ </Expander>
+</UserControl>

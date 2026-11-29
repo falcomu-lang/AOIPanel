@@ -1,7 +1,7 @@
 {
   "MasterName": "四格預計三片",
-  "FrameHeight": 5000,
-  "Frames": 1,
+  "FrameHeight": 1000,
+  "Frames": 5,
   "Overlap": 0,
   "Clock": "Encoder",
   "OnlyAbnormal": true,

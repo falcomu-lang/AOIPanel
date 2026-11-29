@@ -35,6 +35,8 @@ namespace AoiStation
         {
             camera=p.Camera;EnabledCamera.Content="CAM "+camera;EnabledCamera.IsChecked=p.Enabled;
             SetGrid(p.Grid);
+            SeamLines.Text=p.SeamReviewLines.ToString();
+            OffsetLimit.Text=p.RegistrationMargin.ToString();
             ColumnCount.Text=p.Columns.ToString();RowCount.Text=p.Rows.ToString();ProductCount.Text=p.ExpectedProducts.ToString();
             FixedEmpty.Text=p.FixedEmptySlots==null?"":string.Join(",",p.FixedEmptySlots);
             paths["頭"].Text=p.Head;paths["中"].Text=p.Middle;paths["尾"].Text=p.Tail;paths["全幅"].Text=p.Full;
@@ -42,6 +44,7 @@ namespace AoiStation
         }
         void ChangeMode(object sender,SelectionChangedEventArgs e)
         {
+            SeamOptions.Visibility=InspectionMode.SelectedIndex==2?Visibility.Collapsed:Visibility.Visible;
             foreach (var field in paths)
             {
                 bool full=InspectionMode.SelectedIndex==2;
@@ -49,7 +52,7 @@ namespace AoiStation
                 ((DockPanel)field.Value.Parent).Visibility=visible?Visibility.Visible:Visibility.Collapsed;
             }
         }
-        public CameraPlan ReadPlan()
+        public CameraPlan ReadPlan(string folder=null)
         {
             bool enabled=EnabledCamera.IsChecked==true;
             int rows,columns,expected;
@@ -64,9 +67,13 @@ namespace AoiStation
                 if(tokens.Any(token=>!int.TryParse(token.Trim(),out _)))throw new InvalidDataException("CAM "+camera+" 固定空位請輸入整數編號");
                 fixedEmpty=tokens.Select(int.Parse).OrderBy(n=>n).ToArray();
             }
-            return new CameraPlan { Grid=grid, FixedEmptySlots=fixedEmpty, Camera=camera,Enabled=enabled,Rows=rows,Columns=columns,ExpectedProducts=expected,
+            int seamLines=0;
+            if(InspectionMode.SelectedIndex!=2 && !int.TryParse(SeamLines.Text,out seamLines) && enabled)
+                throw new InvalidDataException("CAM "+camera+" 跨幅補判範圍須為整數行數");
+            if(!int.TryParse(OffsetLimit.Text,out var margin) && enabled)throw new InvalidDataException("CAM "+camera+" 定位容差須為非負整數");
+            return new CameraPlan { RegistrationMargin=margin,SeamReviewLines=seamLines, Grid=grid, FixedEmptySlots=fixedEmpty, Camera=camera,Enabled=enabled,Rows=rows,Columns=columns,ExpectedProducts=expected,
                 Mode=((ComboBoxItem)InspectionMode.SelectedItem).Content.ToString(),
-                Head=PathValue("頭"),Middle=PathValue("中"),Tail=PathValue("尾"),Full=PathValue("全幅") };
+                Head=PathValue("頭",folder),Middle=PathValue("中",folder),Tail=PathValue("尾",folder),Full=PathValue("全幅",folder) };
         }
         void SetGrid(GridCalibration value)
         {
@@ -94,10 +101,10 @@ namespace AoiStation
             catch(Exception ex){GridInfo.Text="格線校正失敗　"+ex.GetBaseException().Message;}
             finally{CalibrateGrid.IsEnabled=true;}
         }
-        string PathValue(string key)
+        string PathValue(string key,string folder)
         {
             var path=paths[key].Text.Trim();
-            return path.Length==0?null:Path.GetFullPath(path);
+            return path.Length==0?null:Path.GetFullPath(Path.Combine(folder??Environment.CurrentDirectory,path));
         }
     }
 }

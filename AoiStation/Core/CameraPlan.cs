@@ -16,6 +16,8 @@ namespace AoiStation
         // Local slot numbers run left to right, then top to bottom, starting at one.
         public int[] FixedEmptySlots { get; set; }
         public GridCalibration Grid { get; set; }
+        public int SeamReviewLines { get; set; }
+        public int RegistrationMargin { get; set; }
         public string Mode { get; set; } = "頭中尾";
         public string Head { get; set; }
         public string Middle { get; set; }
@@ -50,6 +52,9 @@ namespace AoiStation
                 FixedEmptySlots.Any(n => n < 1 || n > Rows * Columns)))
                 throw new InvalidDataException("CAM " + Camera + " 固定空位須在格位範圍內、不重複，數量等於格位數減預計片數");
             Grid?.Validate(Columns, Rows);
+            if(RegistrationMargin<0)throw new InvalidDataException("CAM "+Camera+" 定位容差不可為負數");
+            if(SeamReviewLines<0 || (SeamReviewLines>0 && Mode=="全幅"))
+                throw new InvalidDataException("CAM "+Camera+" 跨幅補判範圍無效");
             foreach(var part in RequiredParameters())
                 if(string.IsNullOrWhiteSpace(part.Value))
                     throw new InvalidDataException("CAM "+Camera+" 缺少"+part.Key+"參數");
@@ -66,7 +71,7 @@ namespace AoiStation
             var recipe = new Recipe {
                 Name = "主配方/CAM " + Camera + " " + Mode, Version = "主配方/1",
                 Original = Encoding.UTF8.GetBytes(Json.Write(this)),
-                Parameters = new RecipeFile { Version = "主配方/1", Head = Mode == "全幅" ? null : Head,
+                Parameters = new RecipeFile { Version = "主配方/1", RegistrationMargin=RegistrationMargin, Head = Mode == "全幅" ? null : Head,
                     Middle = Mode == "頭中尾" ? Middle : null, Tail = Mode == "全幅" ? null : Tail }
             };
             foreach (var part in RequiredParameters())

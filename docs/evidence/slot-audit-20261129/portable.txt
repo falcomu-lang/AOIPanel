@@ -1,0 +1,6 @@
+VERIFIED duplicate-reference CAM 2　第 1 列、第 1 行　預期 2／NG　實際 2／NG　相符
+VERIFIED misroute CAM 2　第 1 列、第 1 行　預期 2／NG　實際 2／NG　相符
+VERIFIED double-a CAM 2　第 1 列、第 1 行　預期 2／NG　實際 2／NG　有差異
+VERIFIED silent-filter CAM 2　第 1 列、第 1 行　預期 2／NG　實際 1／OK　有差異
+VERIFIED reference CAM 2　第 1 列、第 1 行　預期 2／NG　實際 2／NG　相符
+VERIFIED legacy summary-only archive reports unavailable slot receipt details.

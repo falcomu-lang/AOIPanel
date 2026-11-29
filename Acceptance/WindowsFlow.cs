@@ -57,7 +57,7 @@ namespace Acceptance
             {
                 var windows=Application.Current?.Windows.OfType<MainWindow>().Where(w=>w.IsLoaded).ToArray();
                 string states=string.Join(" / ",(windows??new MainWindow[0]).Select(w=>
-                    Ui<TextBlock>(w,"ReplayState").Text+"　"+Ui<TextBlock>(w,"Notice").Text));
+                    Ui<TextBlock>(w,"ReplayState").Text+"　"+Ui<TextBlock>(w,"Notice").Text+"　"+Ui<TextBlock>(w,"NextReady").Text));
                 throw new TimeoutException(description+"　"+states);
             }
         }
@@ -141,6 +141,16 @@ namespace Acceptance
             CameraTuningWindow();
             DisplayLayoutWindow();
             MasterWindow();
+            SeamReviewWindow();
+            RegistrationWindow();
+            SlotIssueCases();
+            OwnershipReviewCase();
+            ProductPoseCase();
+            ContourHeightCase();
+            HistoryContourViewCase();
+            ScratchPairHistory();
+            ScratchHistoryWindow();
+            ArchiveIdentityWindow();
             QuantityWindow();
             MasterSwitchWindow();
             DeviceWindow();
@@ -151,6 +161,10 @@ namespace Acceptance
             MultiDeviceWindow();
             HistoryDefects();
             FrameHistoryWindow();
+            GradeConflictWindow();
+            ProductRulesWindow();
+            ReleaseGuardCases();
+            SlotAudit();
             ReviewWindow();
             OriginAndRecoveryWindow();
             WindowsPressure();

@@ -47,6 +47,39 @@ namespace Acceptance
                 root=Path.GetFullPath(args.FirstOrDefault(a=>!a.StartsWith("--"))??Path.Combine("TestRuns",DateTime.UtcNow.ToString("yyyyMMdd-HHmmssfff")));
                 if(args.Any(a=>a.StartsWith("--power-"))){FieldPowerTest(args);return 0;}
                 Directory.CreateDirectory(root);Console.WriteLine("Evidence "+root);
+                if(args.Contains("--visionauto-contract")){VisionAutoContract();return 0;}
+                if(args.Contains("--visionauto-startup")){VisionAutoStartup();return 0;}
+                if(args.Contains("--product-isolation")){ProductIsolation(args.Contains("--full"));return 0;}
+                if(args.Contains("--product-history")){ProductIsolationHistory();return 0;}
+                if(args.Contains("--reject-and-exit"))
+                {
+                    var station=new Station(new Archive(root));
+                    foreach(string code in new[]{"RESTART","AFTER-FLUSH","MID-WRITE"})station.Rejected(code,"busy");
+                    return 0;
+                }
+                if(args.Contains("--rejection-journal")){RejectionJournalCase();return 0;}
+                if(args.Contains("--armed-recipe-timing")){ArmedRecipeTiming();return 0;}
+                if(args.Contains("--armed-recipe-guards")){ArmedRecipeGuards();return 0;}
+                if(args.Contains("--grade-conflict")){Samples.CreateSmall(Fixture("samples"));StartLargeApplication();GradeConflictWindow();return 0;}
+                if(args.Contains("--product-rules")){StartLargeApplication();ProductRulesWindow();return 0;}
+                if(args.Contains("--release-guard")){StartLargeApplication();ReleaseGuardCases();return 0;}
+                if(args.Contains("--scratch-reference")){ScratchReference();return 0;}
+                if(args.Contains("--slot-audit")){StartLargeApplication();SlotAudit();return 0;}
+                if(args.Contains("--seam-review")){SeamReviewCases();return 0;}
+                if(args.Contains("--registration")){StartLargeApplication();RegistrationWindow();return 0;}
+                if(args.Contains("--slot-issues")){StartLargeApplication();SlotIssueCases();return 0;}
+                if(args.Contains("--ownership-review")){StartLargeApplication();OwnershipReviewCase();return 0;}
+                if(args.Contains("--pose-write")){StartLargeApplication();WritePoseTrays();return 0;}
+                if(args.Contains("--review-replay")){Samples.CreateSmall(Fixture("samples"));ReviewEvidence();StartLargeApplication();ReviewWindow();return 0;}
+                if(args.Contains("--history-contour-view")){StartLargeApplication();HistoryContourViewCase();return 0;}
+                if(args.Contains("--scratch-pair")){StartLargeApplication();ScratchPairHistory();return 0;}
+                if(args.Contains("--scratch-overlay")){StartLargeApplication();ScratchOverlayExample();return 0;}
+                if(args.Contains("--contour-heights")){StartLargeApplication();ContourHeightCase();return 0;}
+                if(args.Contains("--product-pose")){ProductPoseCase();return 0;}
+                if(args.Contains("--seam-scratches")){SeamScratches();StartLargeApplication();ScratchHistoryWindow();return 0;}
+                if(args.Contains("--seam-window")){SeamReviewCases();StartLargeApplication();SeamReviewWindow();return 0;}
+                if(args.Contains("--isolated-station")){IsolatedStation();return 0;}
+                if(args.Contains("--isolated-full")){IsolatedStation(true);return 0;}
                 var writer=args.FirstOrDefault(a=>a.StartsWith("--writer="));
                 var timingWriter=args.FirstOrDefault(a=>a.StartsWith("--timing-writer="));
                 if(timingWriter!=null){TimingWriter(timingWriter.Substring("--timing-writer=".Length));return 0;}
@@ -55,9 +88,12 @@ namespace Acceptance
                 if(args.Contains("--pages-1080")){StartLargeApplication();PageControls1080();return 0;}
                 if(writer!=null){WriterChild(writer.Substring(9));return 0;}
                 if(args.Contains("--reopen")){RestartAudit();return 0;}
+                if(args.Contains("--handoff-before")){CallbackHandoff(false);return 0;}
+                if(args.Contains("--handoff")){HandoffCases();return 0;}
                 if(args.Contains("--soak")){StorageSoak();return 0;}
                 if(args.Contains("--burst")){StartLargeApplication();BurstWindow();return 0;}
                 if(args.Contains("--compare")){StartLargeApplication();ComparePulseWindow();return 0;}
+                if(args.Contains("--archive-identity")){StartLargeApplication();ArchiveIdentityWindow();return 0;}
                 if(args.Contains("--burst-recovery")){StartLargeApplication();BurstRecoveryWindow();return 0;}
                 if(args.Contains("--burst-large")){StartLargeApplication();BurstWindow(true);return 0;}
                 if(args.Contains("--large-images")){LargeImages();return 0;}
@@ -69,14 +105,15 @@ namespace Acceptance
                 if(args.Contains("--grid-review")){GridReviewCases();return 0;}
                 if(args.Contains("--large-tuning")){LargeTuning();return 0;}
                 if(args.Contains("--large-equipment")){LargeEquipment();return 0;}
+                if(args.Contains("--equipment-cadence")){LargeEquipment(true);return 0;}
                 if(args.Contains("--large-noise")){NoiseImages();return 0;}
                 if(args.Contains("--schedule-full")){FullSizeSchedule();return 0;}
                 if(args.Contains("--inspection-schedule"))
                 {
                     Samples.CreateSmall(Path.Combine(root,"samples"));InspectionScheduling();StartLargeApplication();ScheduleWindow();return 0;
                 }
-                RoundTrip();InspectionScheduling();RetryInterruptedStep();TriggerDuringRowWrite();CrashCases();
-                T01();T02();T03();T04();T05();Failures();ImageFormats();FrameResults();ReviewEvidence();MasterLogic();QuantityEvidenceGaps();OfflineRecovery();
+                RoundTrip();ArmedRecipeGuards();RejectionJournalCase();HandoffCases();InspectionScheduling();RetryInterruptedStep();TriggerDuringRowWrite();CrashCases();
+                T01();T02();T03();T04();T05();SeamReviewCases();SeamScratches();Failures();ImageFormats();FrameResults();ReviewEvidence();MasterLogic();QuantityEvidenceGaps();OfflineRecovery();
                 if(args.Contains("--windows"))WindowsFlow();
                 return 0;
             }catch(Exception e)

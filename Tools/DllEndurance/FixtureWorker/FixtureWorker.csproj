@@ -1,0 +1,22 @@
+<Project ToolsVersion="Current" DefaultTargets="Build" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <Import Project="$(MSBuildExtensionsPath)\$(MSBuildToolsVersion)\Microsoft.Common.props" />
+  <PropertyGroup>
+    <Configuration Condition="'$(Configuration)'==''">Release</Configuration>
+    <Platform Condition="'$(Platform)'==''">x64</Platform>
+    <ProjectGuid>{6C805FBC-DDB7-4E00-87BC-34EF7980E61F}</ProjectGuid>
+    <AssemblyName>FixtureWorker</AssemblyName><OutputType>Exe</OutputType>
+    <TargetFrameworkVersion>v4.7.2</TargetFrameworkVersion><LangVersion>7.3</LangVersion>
+    <PlatformTarget>x64</PlatformTarget><Prefer32Bit>false</Prefer32Bit>
+    <OutputPath>bin\x64\$(Configuration)\</OutputPath>
+    <Optimize Condition="'$(Configuration)'=='Release'">true</Optimize>
+  </PropertyGroup>
+  <ItemGroup><Reference Include="System" /><Compile Include="*.cs" /></ItemGroup>
+  <Import Project="..\EnduranceWorker.targets" />
+  <ItemGroup>
+    <Reference Include="System.Web.Extensions" />
+    <Compile Include="..\..\..\AoiStation\Core\FrameProcessWire.cs"><Link>FrameProcessWire.cs</Link></Compile>
+    <Content Include="station-fixture.json"><CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory></Content>
+  </ItemGroup>
+  <ItemGroup><ProjectReference Include="..\Fixture\EnduranceFixture.csproj"><Project>{F14CBF2F-D161-4AC1-ABEB-56BF9AA186B7}</Project><Name>EnduranceFixture</Name></ProjectReference></ItemGroup>
+  <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
+</Project>

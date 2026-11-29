@@ -1,0 +1,14 @@
+<Project xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ItemGroup Condition="'$(VisionAutoLibs)' != ''">
+    <Reference Include="VisionAuto.Core"><HintPath>$(VisionAutoLibs)\ref\VisionAuto.Core.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="OpenCvSharp"><HintPath>$(VisionAutoLibs)\OpenCvSharp.dll</HintPath><Private>false</Private></Reference>
+  </ItemGroup>
+  <Target Name="CheckVisionAutoFiles" BeforeTargets="PrepareForBuild" Condition="'$(VisionAutoLibs)' != ''">
+    <Error Condition="!Exists('$(VisionAutoLibs)\ref\VisionAuto.Core.dll')" Text="Missing compile-time reference: ref\VisionAuto.Core.dll in VisionAutoLibs."/>
+    <Error Condition="!Exists('$(VisionAutoLibs)\VisionAuto.Core.dll') Or !Exists('$(VisionAutoLibs)\OpenCvSharp.dll') Or !Exists('$(VisionAutoLibs)\OpenCvSharpExtern.dll')" Text="Missing runtime DLLs in VisionAutoLibs."/>
+  </Target>
+  <Target Name="CopyVisionAutoFiles" AfterTargets="Build" Condition="'$(VisionAutoLibs)' != ''">
+    <ItemGroup><VisionAutoDependency Include="$(VisionAutoLibs)\*.dll"/></ItemGroup>
+    <Copy SourceFiles="@(VisionAutoDependency)" DestinationFolder="$(TargetDir)" />
+  </Target>
+</Project>

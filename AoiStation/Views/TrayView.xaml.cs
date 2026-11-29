@@ -17,6 +17,8 @@ namespace AoiStation
         bool rebuild;
         readonly List<Button> buttons=new List<Button>();
         public event Action<Tray,Slot> Selected;
+        public event Action<Tray> ReviewRequested;
+        void ReviewOwnership(object sender,RoutedEventArgs e){if(shown!=null)ReviewRequested?.Invoke(shown);}
         static readonly Dictionary<string,Brush> Colors=new Dictionary<string,Brush>
         {{"待檢",Brush("#EDF1F3")},{"檢測中",Brush("#D9EDF0")},{"NG",Brush("#F9DBD8")},{"OK",Brush("#DCEDE5")},
          {"空位",Brush("#EDF1F3")},{"預留空位",Brush("#EDF1F3")},{"缺片",Brush("#F7E9C9")},{"檢測無效",Brush("#ECDFF0")},{"未檢測",Brush("#E5E8EA")}};
@@ -25,6 +27,9 @@ namespace AoiStation
         public void Render(string heading,Tray t,Slot selected)
         {
             Heading.Text=heading;
+            int unassigned=t?.Cameras.Sum(c=>c.Unassigned.Count)??0;
+            OwnershipReview.Visibility=unassigned==0?Visibility.Collapsed:Visibility.Visible;
+            OwnershipReview.Content="查看歸屬待複核紅框（"+unassigned+" 筆觀測）";
             if(t==null)
             {
                 if(shown!=null){shown=null;buttons.Clear();Cells.Children.Clear();Progress.Text=Summary.Text="";}
@@ -62,15 +67,19 @@ namespace AoiStation
                 t.Slots.Count(s=>s.State=="檢測無效"),t.CaptureOnly?"僅取像":"生產檢測",t.SaveState,
                 string.Join("　",t.Cameras.Select(c=>"C"+c.Id+" "+c.Recipe.Version)))+"　·　"+(t.CaptureOnly?"僅取像保存原圖":t.Config.OnlyAbnormal?"僅存異常盤":"每盤存圖");
             Progress.Text+="\n"+ProductCounts.For(t).Description();
+            int mixed=t.Slots.Count(s=>s.HasIncompleteDefects());
+            if(mixed>0)Summary.Text+="　無效中已發現缺陷 "+mixed+" 片";
             if(t.FrameOnly)
             {
                 var frames=t.Cameras.SelectMany(c=>c.Inspections).ToList();
-                Summary.Text=string.Format("逐幅檢測　OK {0}　NG {1}　·　{2}　·　{3}",frames.Count(f=>f.Verdict=="OK"),
-                    frames.Count(f=>f.Verdict=="NG"),t.SaveState,string.Join("　",t.Cameras.Select(c=>"C"+c.Id+" "+c.Recipe.Version)));
+                int review=frames.Count(f=>f.NeedsGradeReview);
+                Summary.Text=string.Format("逐幅檢測　OK {0}　NG {1}{2}　·　{3}　·　{4}",frames.Count(f=>f.Verdict=="OK"),
+                    frames.Count(f=>f.Verdict=="NG"),review>0?"（待複判 "+review+"）":"",t.SaveState,string.Join("　",t.Cameras.Select(c=>"C"+c.Id+" "+c.Recipe.Version)));
             }
             foreach(var b in buttons)
             {
                 var s=(Slot)b.Tag;string state=Display(t,s);b.Content=ProductCounts.SuspectMissing(t,s)?"疑似缺片":state;b.Background=Colors[state];
+                if(s.HasIncompleteDefects())b.Content="無效＊";
                 b.BorderBrush=s==selected?Brushes.DarkCyan:Brushes.Transparent;
                 b.ToolTip=string.Format("第 {1} 列／第 {0} 行　CAM {2}　{3}",s.Row,s.Column,s.Camera,s.Reason);
                 System.Windows.Automation.AutomationProperties.SetName(b,b.ToolTip+" "+s.State);

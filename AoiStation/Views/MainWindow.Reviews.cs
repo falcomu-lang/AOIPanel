@@ -19,16 +19,24 @@ namespace AoiStation
             try
             {
                 string detail=SlotText(tray,slot);
-                var pixels=await Task.Run(()=>Runtime.ReviewPixels(tray.Id,slot.Camera,slot.Bounds));
+                var boxes=slot.Defects.SelectMany(d=>d.AmbiguousObservations==null?new[]{d.Bounds}:d.AmbiguousObservations.Select(o=>o.Bounds)).ToArray();
+                var area=boxes.Aggregate(slot.Bounds,(a,b)=>a.Union(b));
+                var pixels=await Task.Run(()=>Runtime.ReviewPixels(tray.Id,slot.Camera,area));
                 if(!IsLoaded)return;
                 var picture=new ImageViewer();
                 var header=new TextBlock{Text=detail,TextWrapping=TextWrapping.Wrap,Margin=new Thickness(8)};
                 var panel=new DockPanel();DockPanel.SetDock(header,Dock.Top);panel.Children.Add(header);panel.Children.Add(picture);
                 var dialog=new Window{Owner=this,Title="片位原圖 · CAM "+slot.Camera,Content=panel,
                     Width=760,Height=520,WindowStartupLocation=WindowStartupLocation.CenterOwner};
-                picture.Set(pixels,null);dialog.ShowDialog();
+                picture.Set(pixels,boxes.Select(b=>new Mark{Box=b.Shift(-area.X,-area.Y),Color=Brushes.Red}).ToList());dialog.ShowDialog();
             }
             catch(Exception ex){Fail(ex);}
+        }
+        void ReviewUnassigned(Tray tray)
+        {
+            var dialog=new OwnershipReviewWindow(Runtime,tray){Owner=this};
+            dialog.ShowDialog();
+            if(history?.Id==tray.Id && dialog.SavedChanges){ReadHumanReview();DrawHistory();}
         }
         void LocateSlotClick(object sender,RoutedEventArgs e)
         {
@@ -76,7 +84,7 @@ namespace AoiStation
             var list=humanLog?.Latest().Where(m=>m.Camera==camera).ToList();
             ReviewList.ItemsSource=list;
             if(selected!=null && list!=null)ReviewList.SelectedItem=list.FirstOrDefault(m=>m.Key==selected.Key);
-            if(list!=null)marks.AddRange(list.Select(m=>new Mark{Box=m.Bounds,Color=Brushes.DeepSkyBlue,Dashed=true}));
+            if(list!=null)marks.AddRange(list.Where(m=>!m.IsOwnership).Select(m=>new Mark{Box=m.Bounds,Color=Brushes.DeepSkyBlue,Dashed=true}));
             DrawMiss.IsEnabled=DrawGood.IsEnabled=historyBitmap!=null && humanLog!=null;
             SaveStandard.IsEnabled=history!=null && history.Cameras.All(c=>c.Image!=null);
         }
@@ -87,7 +95,7 @@ namespace AoiStation
             SetManualStatuses(m.Key.StartsWith("manual/",StringComparison.Ordinal));
             DefectList.SelectedItem=null;ReviewNote.Text=m.Note;HistoryImage.Locate(m.Bounds);
             ReviewStatus.SelectedItem=ReviewStatus.Items.Cast<ComboBoxItem>().FirstOrDefault(x=>(string)x.Content==m.Status);
-            ReviewMessage.Text=m.Reviewer+"　"+m.At;
+            ReviewMessage.Text=m.Conclusion+"　"+m.Reviewer+"　"+m.At+(m.IsOwnership?"　可從盤卡的歸屬待複核紅框修改":"");
         }
         void SetManualStatuses(bool enabled)
         {
@@ -151,6 +159,7 @@ namespace AoiStation
         void VersionsChanged(object sender,SelectionChangedEventArgs e)
         {
             if(ComparisonRows==null)return;
+            ClearAnswerView();
             comparisonGeneration++;pictureGeneration++;compared=null;standardCameraImage=null;comparedA=comparedB=sampleTray=null;
             ComparisonRows.ItemsSource=null;ClearComparedImages();
             ComparisonInfo.Text="選兩筆同樣本的執行紀錄即可比對。若需新增版本，先以此樣本回放，再於配方頁改選配方並觸發。";

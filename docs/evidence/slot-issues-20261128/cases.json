@@ -1,0 +1,1692 @@
+[
+  {
+    "Case": "between-cells",
+    "Tray": "20261128-132536-083-c051ff55d42642a5ad20028799a1423e",
+    "Started": "2026-11-28T21:25:36.0894628+08:00",
+    "Slots": [
+      {
+        "Camera": 1,
+        "Column": 1,
+        "State": "OK",
+        "Issues": null,
+        "Reason": null,
+        "Defects": []
+      },
+      {
+        "Camera": 1,
+        "Column": 2,
+        "State": "NG",
+        "Issues": null,
+        "Reason": null,
+        "Defects": [
+          {
+            "Kind": "刮傷",
+            "Bounds": {
+              "X": 50,
+              "Y": 120,
+              "W": 1,
+              "H": 1,
+              "End": 121,
+              "Right": 51
+            },
+            "Frames": [
+              1
+            ],
+            "Crop": "R1C2-1.tif",
+            "AmbiguousObservations": null,
+            "Sources": [
+              {
+                "JobKey": "20261128-132536-083-c051ff55d42642a5ad20028799a1423e/1/1/0",
+                "Frame": 1,
+                "IsSeamReview": false,
+                "SendStart": 0,
+                "Height": 500,
+                "LocalBounds": {
+                  "X": 50,
+                  "Y": 120,
+                  "W": 1,
+                  "H": 1,
+                  "End": 121,
+                  "Right": 51
+                }
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "Camera": 1,
+        "Column": 3,
+        "State": "OK",
+        "Issues": null,
+        "Reason": null,
+        "Defects": []
+      },
+      {
+        "Camera": 2,
+        "Column": 4,
+        "State": "OK",
+        "Issues": null,
+        "Reason": null,
+        "Defects": []
+      },
+      {
+        "Camera": 2,
+        "Column": 5,
+        "State": "NG",
+        "Issues": null,
+        "Reason": null,
+        "Defects": [
+          {
+            "Kind": "刮傷",
+            "Bounds": {
+              "X": 50,
+              "Y": 120,
+              "W": 1,
+              "H": 1,
+              "End": 121,
+              "Right": 51
+            },
+            "Frames": [
+              1
+            ],
+            "Crop": "R1C5-1.tif",
+            "AmbiguousObservations": null,
+            "Sources": [
+              {
+                "JobKey": "20261128-132536-083-c051ff55d42642a5ad20028799a1423e/2/1/0",
+                "Frame": 1,
+                "IsSeamReview": false,
+                "SendStart": 0,
+                "Height": 500,
+                "LocalBounds": {
+                  "X": 50,
+                  "Y": 120,
+                  "W": 1,
+                  "H": 1,
+                  "End": 121,
+                  "Right": 51
+                }
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "Camera": 2,
+        "Column": 6,
+        "State": "OK",
+        "Issues": null,
+        "Reason": null,
+        "Defects": []
+      }
+    ],
+    "Cameras": [
+      {
+        "Id": 1,
+        "CompleteFrames": 1,
+        "Image": "CAM1.tif",
+        "PixelSha256": "50A72678DD2F6AA19C14C8DA9FF0974ADF7ADE6BF58BC5779475B377A4D1E3AB",
+        "Unassigned": [
+          {
+            "Camera": 1,
+            "Kind": "刮傷",
+            "Stage": "Full",
+            "Reason": "歸屬待複核　產品區域未定位到唯一片位",
+            "OffsetX": 0,
+            "OffsetY": 0,
+            "Bounds": {
+              "X": 39,
+              "Y": 150,
+              "W": 1,
+              "H": 1,
+              "End": 151,
+              "Right": 40
+            },
+            "Source": {
+              "JobKey": "20261128-132536-083-c051ff55d42642a5ad20028799a1423e/1/1/0",
+              "Frame": 1,
+              "IsSeamReview": false,
+              "SendStart": 0,
+              "Height": 500,
+              "LocalBounds": {
+                "X": 39,
+                "Y": 150,
+                "W": 1,
+                "H": 1,
+                "End": 151,
+                "Right": 40
+              }
+            }
+          }
+        ],
+        "Spans": [
+          {
+            "Frame": 1,
+            "Start": 0,
+            "Count": 500,
+            "Issue": null
+          }
+        ],
+        "InspectionSchedule": [
+          {
+            "Camera": 1,
+            "Frame": 1,
+            "RawStart": 0,
+            "RawEnd": 500,
+            "SeamTargets": null,
+            "OffsetX": 0,
+            "OffsetY": 0,
+            "EnqueuedUtc": "2026-11-28T13:25:36.412Z",
+            "StartedUtc": "2026-11-28T13:25:36.427Z",
+            "FinishedUtc": "2026-11-28T13:25:36.441Z",
+            "Error": null,
+            "InspectorId": "e12e3853f4e2495e935f6ac4e91960f2",
+            "InspectorCall": 1
+          }
+        ]
+      },
+      {
+        "Id": 2,
+        "CompleteFrames": 1,
+        "Image": "CAM2.tif",
+        "PixelSha256": "4FB912FD0651302458D9674F821B335669BACE3809BCB78D538B9EA5F3703A39",
+        "Unassigned": [
+          {
+            "Camera": 2,
+            "Kind": "刮傷",
+            "Stage": "Full",
+            "Reason": "歸屬待複核　缺陷框與產品片位不唯一",
+            "OffsetX": 0,
+            "OffsetY": 0,
+            "Bounds": {
+              "X": 36,
+              "Y": 150,
+              "W": 1,
+              "H": 1,
+              "End": 151,
+              "Right": 37
+            },
+            "Source": {
+              "JobKey": "20261128-132536-083-c051ff55d42642a5ad20028799a1423e/2/1/0",
+              "Frame": 1,
+              "IsSeamReview": false,
+              "SendStart": 0,
+              "Height": 500,
+              "LocalBounds": {
+                "X": 36,
+                "Y": 150,
+                "W": 1,
+                "H": 1,
+                "End": 151,
+                "Right": 37
+              }
+            }
+          }
+        ],
+        "Spans": [
+          {
+            "Frame": 1,
+            "Start": 0,
+            "Count": 500,
+            "Issue": null
+          }
+        ],
+        "InspectionSchedule": [
+          {
+            "Camera": 2,
+            "Frame": 1,
+            "RawStart": 0,
+            "RawEnd": 500,
+            "SeamTargets": null,
+            "OffsetX": 0,
+            "OffsetY": 0,
+            "EnqueuedUtc": "2026-11-28T13:25:36.458Z",
+            "StartedUtc": "2026-11-28T13:25:36.458Z",
+            "FinishedUtc": "2026-11-28T13:25:36.463Z",
+            "Error": null,
+            "InspectorId": "e12e3853f4e2495e935f6ac4e91960f2",
+            "InspectorCall": 2
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "Case": "lost-registration",
+    "Tray": "20261128-132537-124-9b9fa94e7d6d4dabbb9e5d5bb375f879",
+    "Started": "2026-11-28T21:25:37.1250818+08:00",
+    "Slots": [
+      {
+        "Camera": 1,
+        "Column": 1,
+        "State": "檢測無效",
+        "Issues": [
+          {
+            "FirstFrame": 1,
+            "LastFrame": 1,
+            "Start": 0,
+            "End": 500,
+            "Source": "送檢",
+            "Reason": "歸屬待複核　測試整幅定位失敗"
+          }
+        ],
+        "Reason": "送檢 第 1 幅　歸屬待複核　測試整幅定位失敗 [0, 500)",
+        "Defects": []
+      },
+      {
+        "Camera": 1,
+        "Column": 2,
+        "State": "檢測無效",
+        "Issues": [
+          {
+            "FirstFrame": 1,
+            "LastFrame": 1,
+            "Start": 0,
+            "End": 500,
+            "Source": "送檢",
+            "Reason": "歸屬待複核　測試整幅定位失敗"
+          }
+        ],
+        "Reason": "送檢 第 1 幅　歸屬待複核　測試整幅定位失敗 [0, 500)",
+        "Defects": []
+      },
+      {
+        "Camera": 1,
+        "Column": 3,
+        "State": "檢測無效",
+        "Issues": [
+          {
+            "FirstFrame": 1,
+            "LastFrame": 1,
+            "Start": 0,
+            "End": 500,
+            "Source": "送檢",
+            "Reason": "歸屬待複核　測試整幅定位失敗"
+          }
+        ],
+        "Reason": "送檢 第 1 幅　歸屬待複核　測試整幅定位失敗 [0, 500)",
+        "Defects": []
+      },
+      {
+        "Camera": 2,
+        "Column": 4,
+        "State": "OK",
+        "Issues": null,
+        "Reason": null,
+        "Defects": []
+      },
+      {
+        "Camera": 2,
+        "Column": 5,
+        "State": "NG",
+        "Issues": null,
+        "Reason": null,
+        "Defects": [
+          {
+            "Kind": "刮傷",
+            "Bounds": {
+              "X": 50,
+              "Y": 120,
+              "W": 1,
+              "H": 1,
+              "End": 121,
+              "Right": 51
+            },
+            "Frames": [
+              1
+            ],
+            "Crop": "R1C5-1.tif",
+            "AmbiguousObservations": null,
+            "Sources": [
+              {
+                "JobKey": "20261128-132537-124-9b9fa94e7d6d4dabbb9e5d5bb375f879/2/1/0",
+                "Frame": 1,
+                "IsSeamReview": false,
+                "SendStart": 0,
+                "Height": 500,
+                "LocalBounds": {
+                  "X": 50,
+                  "Y": 120,
+                  "W": 1,
+                  "H": 1,
+                  "End": 121,
+                  "Right": 51
+                }
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "Camera": 2,
+        "Column": 6,
+        "State": "OK",
+        "Issues": null,
+        "Reason": null,
+        "Defects": []
+      }
+    ],
+    "Cameras": [
+      {
+        "Id": 1,
+        "CompleteFrames": 1,
+        "Image": "CAM1.tif",
+        "PixelSha256": "F19CCF907042641565E06B902BAC611DADA003852200B3192B5B6554864D94B2",
+        "Unassigned": [
+          {
+            "Camera": 1,
+            "Kind": "刮傷",
+            "Stage": "Full",
+            "Reason": "歸屬待複核　測試整幅定位失敗",
+            "OffsetX": 0,
+            "OffsetY": 0,
+            "Bounds": {
+              "X": 50,
+              "Y": 120,
+              "W": 1,
+              "H": 1,
+              "End": 121,
+              "Right": 51
+            },
+            "Source": {
+              "JobKey": "20261128-132537-124-9b9fa94e7d6d4dabbb9e5d5bb375f879/1/1/0",
+              "Frame": 1,
+              "IsSeamReview": false,
+              "SendStart": 0,
+              "Height": 500,
+              "LocalBounds": {
+                "X": 50,
+                "Y": 120,
+                "W": 1,
+                "H": 1,
+                "End": 121,
+                "Right": 51
+              }
+            }
+          },
+          {
+            "Camera": 1,
+            "Kind": "刮傷",
+            "Stage": "Full",
+            "Reason": "歸屬待複核　測試整幅定位失敗",
+            "OffsetX": 0,
+            "OffsetY": 0,
+            "Bounds": {
+              "X": 39,
+              "Y": 150,
+              "W": 1,
+              "H": 1,
+              "End": 151,
+              "Right": 40
+            },
+            "Source": {
+              "JobKey": "20261128-132537-124-9b9fa94e7d6d4dabbb9e5d5bb375f879/1/1/0",
+              "Frame": 1,
+              "IsSeamReview": false,
+              "SendStart": 0,
+              "Height": 500,
+              "LocalBounds": {
+                "X": 39,
+                "Y": 150,
+                "W": 1,
+                "H": 1,
+                "End": 151,
+                "Right": 40
+              }
+            }
+          }
+        ],
+        "Spans": [
+          {
+            "Frame": 1,
+            "Start": 0,
+            "Count": 500,
+            "Issue": null
+          }
+        ],
+        "InspectionSchedule": [
+          {
+            "Camera": 1,
+            "Frame": 1,
+            "RawStart": 0,
+            "RawEnd": 500,
+            "SeamTargets": null,
+            "OffsetX": 0,
+            "OffsetY": 0,
+            "EnqueuedUtc": "2026-11-28T13:25:37.376Z",
+            "StartedUtc": "2026-11-28T13:25:37.376Z",
+            "FinishedUtc": "2026-11-28T13:25:37.383Z",
+            "Error": "歸屬待複核　測試整幅定位失敗",
+            "InspectorId": "748afb2d29014e2eab306776241fe9e4",
+            "InspectorCall": 1
+          }
+        ]
+      },
+      {
+        "Id": 2,
+        "CompleteFrames": 1,
+        "Image": "CAM2.tif",
+        "PixelSha256": "4FB912FD0651302458D9674F821B335669BACE3809BCB78D538B9EA5F3703A39",
+        "Unassigned": [
+          {
+            "Camera": 2,
+            "Kind": "刮傷",
+            "Stage": "Full",
+            "Reason": "歸屬待複核　缺陷框與產品片位不唯一",
+            "OffsetX": 0,
+            "OffsetY": 0,
+            "Bounds": {
+              "X": 36,
+              "Y": 150,
+              "W": 1,
+              "H": 1,
+              "End": 151,
+              "Right": 37
+            },
+            "Source": {
+              "JobKey": "20261128-132537-124-9b9fa94e7d6d4dabbb9e5d5bb375f879/2/1/0",
+              "Frame": 1,
+              "IsSeamReview": false,
+              "SendStart": 0,
+              "Height": 500,
+              "LocalBounds": {
+                "X": 36,
+                "Y": 150,
+                "W": 1,
+                "H": 1,
+                "End": 151,
+                "Right": 37
+              }
+            }
+          }
+        ],
+        "Spans": [
+          {
+            "Frame": 1,
+            "Start": 0,
+            "Count": 500,
+            "Issue": null
+          }
+        ],
+        "InspectionSchedule": [
+          {
+            "Camera": 2,
+            "Frame": 1,
+            "RawStart": 0,
+            "RawEnd": 500,
+            "SeamTargets": null,
+            "OffsetX": 0,
+            "OffsetY": 0,
+            "EnqueuedUtc": "2026-11-28T13:25:37.396Z",
+            "StartedUtc": "2026-11-28T13:25:37.396Z",
+            "FinishedUtc": "2026-11-28T13:25:37.402Z",
+            "Error": null,
+            "InspectorId": "748afb2d29014e2eab306776241fe9e4",
+            "InspectorCall": 2
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "Case": "scratch-first",
+    "Tray": "20261128-132537-966-1d494957817e42dfba41dcd1f997ab4c",
+    "Started": "2026-11-28T21:25:37.9673013+08:00",
+    "Slots": [
+      {
+        "Camera": 1,
+        "Column": 1,
+        "State": "檢測無效",
+        "Issues": [
+          {
+            "FirstFrame": 1,
+            "LastFrame": 1,
+            "Start": 0,
+            "End": 500,
+            "Source": "送檢",
+            "Reason": "檢測回傳逾時"
+          },
+          {
+            "FirstFrame": 2,
+            "LastFrame": 2,
+            "Start": 500,
+            "End": 1000,
+            "Source": "取像缺行",
+            "Reason": "漏拍 500 行"
+          }
+        ],
+        "Reason": "已發現缺陷；送檢 第 1 幅　檢測回傳逾時 [0, 500)；取像缺行 第 2 幅　漏拍 500 行 [500, 1000)",
+        "Defects": [
+          {
+            "Kind": "刮傷",
+            "Bounds": {
+              "X": 10,
+              "Y": 1480,
+              "W": 1,
+              "H": 1,
+              "End": 1481,
+              "Right": 11
+            },
+            "Frames": [
+              3,
+              4
+            ],
+            "Crop": "R1C1-1.tif",
+            "AmbiguousObservations": null,
+            "Sources": [
+              {
+                "JobKey": "20261128-132537-966-1d494957817e42dfba41dcd1f997ab4c/1/3/1000",
+                "Frame": 3,
+                "IsSeamReview": false,
+                "SendStart": 1000,
+                "Height": 500,
+                "LocalBounds": {
+                  "X": 10,
+                  "Y": 480,
+                  "W": 1,
+                  "H": 1,
+                  "End": 481,
+                  "Right": 11
+                }
+              },
+              {
+                "JobKey": "20261128-132537-966-1d494957817e42dfba41dcd1f997ab4c/1/4/1500",
+                "Frame": 4,
+                "IsSeamReview": false,
+                "SendStart": 1450,
+                "Height": 550,
+                "LocalBounds": {
+                  "X": 10,
+                  "Y": 30,
+                  "W": 1,
+                  "H": 1,
+                  "End": 31,
+                  "Right": 11
+                }
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "Camera": 1,
+        "Column": 2,
+        "State": "檢測無效",
+        "Issues": [
+          {
+            "FirstFrame": 1,
+            "LastFrame": 1,
+            "Start": 0,
+            "End": 500,
+            "Source": "送檢",
+            "Reason": "檢測回傳逾時"
+          },
+          {
+            "FirstFrame": 2,
+            "LastFrame": 2,
+            "Start": 500,
+            "End": 1000,
+            "Source": "取像缺行",
+            "Reason": "漏拍 500 行"
+          }
+        ],
+        "Reason": "送檢 第 1 幅　檢測回傳逾時 [0, 500)；取像缺行 第 2 幅　漏拍 500 行 [500, 1000)",
+        "Defects": []
+      },
+      {
+        "Camera": 1,
+        "Column": 3,
+        "State": "檢測無效",
+        "Issues": [
+          {
+            "FirstFrame": 1,
+            "LastFrame": 1,
+            "Start": 0,
+            "End": 500,
+            "Source": "送檢",
+            "Reason": "檢測回傳逾時"
+          },
+          {
+            "FirstFrame": 2,
+            "LastFrame": 2,
+            "Start": 500,
+            "End": 1000,
+            "Source": "取像缺行",
+            "Reason": "漏拍 500 行"
+          }
+        ],
+        "Reason": "送檢 第 1 幅　檢測回傳逾時 [0, 500)；取像缺行 第 2 幅　漏拍 500 行 [500, 1000)",
+        "Defects": []
+      },
+      {
+        "Camera": 2,
+        "Column": 4,
+        "State": "OK",
+        "Issues": null,
+        "Reason": null,
+        "Defects": []
+      },
+      {
+        "Camera": 2,
+        "Column": 5,
+        "State": "OK",
+        "Issues": null,
+        "Reason": null,
+        "Defects": []
+      },
+      {
+        "Camera": 2,
+        "Column": 6,
+        "State": "OK",
+        "Issues": null,
+        "Reason": null,
+        "Defects": []
+      }
+    ],
+    "Cameras": [
+      {
+        "Id": 1,
+        "CompleteFrames": 3,
+        "Image": "CAM1.tif",
+        "PixelSha256": "DC1E23B4F00BCF28DD32E7F3BD1E23D3B1FD9C443FA640B1DCA4F55417F3CDA7",
+        "Unassigned": [],
+        "Spans": [
+          {
+            "Frame": 1,
+            "Start": 0,
+            "Count": 500,
+            "Issue": null
+          },
+          {
+            "Frame": 2,
+            "Start": 500,
+            "Count": 500,
+            "Issue": "漏拍 500 行"
+          },
+          {
+            "Frame": 3,
+            "Start": 1000,
+            "Count": 500,
+            "Issue": null
+          },
+          {
+            "Frame": 4,
+            "Start": 1500,
+            "Count": 500,
+            "Issue": null
+          }
+        ],
+        "InspectionSchedule": [
+          {
+            "Camera": 1,
+            "Frame": 1,
+            "RawStart": 0,
+            "RawEnd": 500,
+            "SeamTargets": null,
+            "OffsetX": null,
+            "OffsetY": null,
+            "EnqueuedUtc": "2026-11-28T13:25:38.022Z",
+            "StartedUtc": "2026-11-28T13:25:38.022Z",
+            "FinishedUtc": "2026-11-28T13:25:42.027Z",
+            "Error": "檢測回傳逾時",
+            "InspectorId": "f5000f7c53214c669ab724b96497b69a",
+            "InspectorCall": 1
+          },
+          {
+            "Camera": 1,
+            "Frame": 3,
+            "RawStart": 1000,
+            "RawEnd": 1500,
+            "SeamTargets": null,
+            "OffsetX": 0,
+            "OffsetY": 0,
+            "EnqueuedUtc": "2026-11-28T13:25:38.043Z",
+            "StartedUtc": "2026-11-28T13:25:38.043Z",
+            "FinishedUtc": "2026-11-28T13:25:38.053Z",
+            "Error": null,
+            "InspectorId": "f43d6732ffc6453faeeac772e2602706",
+            "InspectorCall": 1
+          },
+          {
+            "Camera": 1,
+            "Frame": 4,
+            "RawStart": 1500,
+            "RawEnd": 2000,
+            "SeamTargets": null,
+            "OffsetX": 0,
+            "OffsetY": 0,
+            "EnqueuedUtc": "2026-11-28T13:25:38.043Z",
+            "StartedUtc": "2026-11-28T13:25:38.043Z",
+            "FinishedUtc": "2026-11-28T13:25:38.155Z",
+            "Error": null,
+            "InspectorId": "dcb624c494164dc19b53254617699221",
+            "InspectorCall": 1
+          }
+        ]
+      },
+      {
+        "Id": 2,
+        "CompleteFrames": 4,
+        "Image": "CAM2.tif",
+        "PixelSha256": "EF05077E6175E7690A6ADC8B36948FEE711AA28019ACB165C68F0C14754088DA",
+        "Unassigned": [],
+        "Spans": [
+          {
+            "Frame": 1,
+            "Start": 0,
+            "Count": 500,
+            "Issue": null
+          },
+          {
+            "Frame": 2,
+            "Start": 500,
+            "Count": 500,
+            "Issue": null
+          },
+          {
+            "Frame": 3,
+            "Start": 1000,
+            "Count": 500,
+            "Issue": null
+          },
+          {
+            "Frame": 4,
+            "Start": 1500,
+            "Count": 500,
+            "Issue": null
+          }
+        ],
+        "InspectionSchedule": [
+          {
+            "Camera": 2,
+            "Frame": 1,
+            "RawStart": 0,
+            "RawEnd": 500,
+            "SeamTargets": null,
+            "OffsetX": 0,
+            "OffsetY": 0,
+            "EnqueuedUtc": "2026-11-28T13:25:38.065Z",
+            "StartedUtc": "2026-11-28T13:25:38.065Z",
+            "FinishedUtc": "2026-11-28T13:25:38.108Z",
+            "Error": null,
+            "InspectorId": "7ab67394d3fc4f5b9337122f3a471781",
+            "InspectorCall": 1
+          },
+          {
+            "Camera": 2,
+            "Frame": 2,
+            "RawStart": 500,
+            "RawEnd": 1000,
+            "SeamTargets": null,
+            "OffsetX": 0,
+            "OffsetY": 0,
+            "EnqueuedUtc": "2026-11-28T13:25:38.065Z",
+            "StartedUtc": "2026-11-28T13:25:38.065Z",
+            "FinishedUtc": "2026-11-28T13:25:38.107Z",
+            "Error": null,
+            "InspectorId": "f43d6732ffc6453faeeac772e2602706",
+            "InspectorCall": 2
+          },
+          {
+            "Camera": 2,
+            "Frame": 3,
+            "RawStart": 1000,
+            "RawEnd": 1500,
+            "SeamTargets": null,
+            "OffsetX": 0,
+            "OffsetY": 0,
+            "EnqueuedUtc": "2026-11-28T13:25:38.065Z",
+            "StartedUtc": "2026-11-28T13:25:38.065Z",
+            "FinishedUtc": "2026-11-28T13:25:38.108Z",
+            "Error": null,
+            "InspectorId": "f297b2fe9c6a4e3da73122bc5086998e",
+            "InspectorCall": 1
+          },
+          {
+            "Camera": 2,
+            "Frame": 4,
+            "RawStart": 1500,
+            "RawEnd": 2000,
+            "SeamTargets": null,
+            "OffsetX": 0,
+            "OffsetY": 0,
+            "EnqueuedUtc": "2026-11-28T13:25:38.065Z",
+            "StartedUtc": "2026-11-28T13:25:38.108Z",
+            "FinishedUtc": "2026-11-28T13:25:38.113Z",
+            "Error": null,
+            "InspectorId": "f297b2fe9c6a4e3da73122bc5086998e",
+            "InspectorCall": 2
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "Case": "scratch-first-next",
+    "Tray": "20261128-132538-066-2be053c03c384fbd86eda2159072c974",
+    "Started": "2026-11-28T21:25:38.067446+08:00",
+    "Slots": [
+      {
+        "Camera": 1,
+        "Column": 1,
+        "State": "OK",
+        "Issues": null,
+        "Reason": null,
+        "Defects": []
+      },
+      {
+        "Camera": 1,
+        "Column": 2,
+        "State": "OK",
+        "Issues": null,
+        "Reason": null,
+        "Defects": []
+      },
+      {
+        "Camera": 1,
+        "Column": 3,
+        "State": "OK",
+        "Issues": null,
+        "Reason": null,
+        "Defects": []
+      },
+      {
+        "Camera": 2,
+        "Column": 4,
+        "State": "OK",
+        "Issues": null,
+        "Reason": null,
+        "Defects": []
+      },
+      {
+        "Camera": 2,
+        "Column": 5,
+        "State": "OK",
+        "Issues": null,
+        "Reason": null,
+        "Defects": []
+      },
+      {
+        "Camera": 2,
+        "Column": 6,
+        "State": "OK",
+        "Issues": null,
+        "Reason": null,
+        "Defects": []
+      }
+    ],
+    "Cameras": [
+      {
+        "Id": 1,
+        "CompleteFrames": 4,
+        "Image": "CAM1.tif",
+        "PixelSha256": "EF05077E6175E7690A6ADC8B36948FEE711AA28019ACB165C68F0C14754088DA",
+        "Unassigned": [],
+        "Spans": [
+          {
+            "Frame": 1,
+            "Start": 0,
+            "Count": 500,
+            "Issue": null
+          },
+          {
+            "Frame": 2,
+            "Start": 500,
+            "Count": 500,
+            "Issue": null
+          },
+          {
+            "Frame": 3,
+            "Start": 1000,
+            "Count": 500,
+            "Issue": null
+          },
+          {
+            "Frame": 4,
+            "Start": 1500,
+            "Count": 500,
+            "Issue": null
+          }
+        ],
+        "InspectionSchedule": [
+          {
+            "Camera": 1,
+            "Frame": 1,
+            "RawStart": 0,
+            "RawEnd": 500,
+            "SeamTargets": null,
+            "OffsetX": 0,
+            "OffsetY": 0,
+            "EnqueuedUtc": "2026-11-28T13:25:38.131Z",
+            "StartedUtc": "2026-11-28T13:25:38.132Z",
+            "FinishedUtc": "2026-11-28T13:25:38.137Z",
+            "Error": null,
+            "InspectorId": "f297b2fe9c6a4e3da73122bc5086998e",
+            "InspectorCall": 3
+          },
+          {
+            "Camera": 1,
+            "Frame": 2,
+            "RawStart": 500,
+            "RawEnd": 1000,
+            "SeamTargets": null,
+            "OffsetX": 0,
+            "OffsetY": 0,
+            "EnqueuedUtc": "2026-11-28T13:25:38.131Z",
+            "StartedUtc": "2026-11-28T13:25:38.137Z",
+            "FinishedUtc": "2026-11-28T13:25:38.143Z",
+            "Error": null,
+            "InspectorId": "f297b2fe9c6a4e3da73122bc5086998e",
+            "InspectorCall": 4
+          },
+          {
+            "Camera": 1,
+            "Frame": 3,
+            "RawStart": 1000,
+            "RawEnd": 1500,
+            "SeamTargets": null,
+            "OffsetX": 0,
+            "OffsetY": 0,
+            "EnqueuedUtc": "2026-11-28T13:25:38.131Z",
+            "StartedUtc": "2026-11-28T13:25:38.143Z",
+            "FinishedUtc": "2026-11-28T13:25:38.146Z",
+            "Error": null,
+            "InspectorId": "f297b2fe9c6a4e3da73122bc5086998e",
+            "InspectorCall": 5
+          },
+          {
+            "Camera": 1,
+            "Frame": 4,
+            "RawStart": 1500,
+            "RawEnd": 2000,
+            "SeamTargets": null,
+            "OffsetX": 0,
+            "OffsetY": 0,
+            "EnqueuedUtc": "2026-11-28T13:25:38.132Z",
+            "StartedUtc": "2026-11-28T13:25:38.146Z",
+            "FinishedUtc": "2026-11-28T13:25:38.149Z",
+            "Error": null,
+            "InspectorId": "f297b2fe9c6a4e3da73122bc5086998e",
+            "InspectorCall": 6
+          }
+        ]
+      },
+      {
+        "Id": 2,
+        "CompleteFrames": 4,
+        "Image": "CAM2.tif",
+        "PixelSha256": "EF05077E6175E7690A6ADC8B36948FEE711AA28019ACB165C68F0C14754088DA",
+        "Unassigned": [],
+        "Spans": [
+          {
+            "Frame": 1,
+            "Start": 0,
+            "Count": 500,
+            "Issue": null
+          },
+          {
+            "Frame": 2,
+            "Start": 500,
+            "Count": 500,
+            "Issue": null
+          },
+          {
+            "Frame": 3,
+            "Start": 1000,
+            "Count": 500,
+            "Issue": null
+          },
+          {
+            "Frame": 4,
+            "Start": 1500,
+            "Count": 500,
+            "Issue": null
+          }
+        ],
+        "InspectionSchedule": [
+          {
+            "Camera": 2,
+            "Frame": 1,
+            "RawStart": 0,
+            "RawEnd": 500,
+            "SeamTargets": null,
+            "OffsetX": 0,
+            "OffsetY": 0,
+            "EnqueuedUtc": "2026-11-28T13:25:38.154Z",
+            "StartedUtc": "2026-11-28T13:25:38.154Z",
+            "FinishedUtc": "2026-11-28T13:25:38.16Z",
+            "Error": null,
+            "InspectorId": "dcb624c494164dc19b53254617699221",
+            "InspectorCall": 2
+          },
+          {
+            "Camera": 2,
+            "Frame": 2,
+            "RawStart": 500,
+            "RawEnd": 1000,
+            "SeamTargets": null,
+            "OffsetX": 0,
+            "OffsetY": 0,
+            "EnqueuedUtc": "2026-11-28T13:25:38.154Z",
+            "StartedUtc": "2026-11-28T13:25:38.154Z",
+            "FinishedUtc": "2026-11-28T13:25:38.16Z",
+            "Error": null,
+            "InspectorId": "f297b2fe9c6a4e3da73122bc5086998e",
+            "InspectorCall": 7
+          },
+          {
+            "Camera": 2,
+            "Frame": 3,
+            "RawStart": 1000,
+            "RawEnd": 1500,
+            "SeamTargets": null,
+            "OffsetX": 0,
+            "OffsetY": 0,
+            "EnqueuedUtc": "2026-11-28T13:25:38.154Z",
+            "StartedUtc": "2026-11-28T13:25:38.154Z",
+            "FinishedUtc": "2026-11-28T13:25:38.16Z",
+            "Error": null,
+            "InspectorId": "7ab67394d3fc4f5b9337122f3a471781",
+            "InspectorCall": 2
+          },
+          {
+            "Camera": 2,
+            "Frame": 4,
+            "RawStart": 1500,
+            "RawEnd": 2000,
+            "SeamTargets": null,
+            "OffsetX": 0,
+            "OffsetY": 0,
+            "EnqueuedUtc": "2026-11-28T13:25:38.154Z",
+            "StartedUtc": "2026-11-28T13:25:38.16Z",
+            "FinishedUtc": "2026-11-28T13:25:38.163Z",
+            "Error": null,
+            "InspectorId": "f297b2fe9c6a4e3da73122bc5086998e",
+            "InspectorCall": 8
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "Case": "timeout-first",
+    "Tray": "20261128-132542-958-9c364a83fa86470f8d211a63f2b46d53",
+    "Started": "2026-11-28T21:25:42.9609104+08:00",
+    "Slots": [
+      {
+        "Camera": 1,
+        "Column": 1,
+        "State": "檢測無效",
+        "Issues": [
+          {
+            "FirstFrame": 1,
+            "LastFrame": 1,
+            "Start": 0,
+            "End": 500,
+            "Source": "送檢",
+            "Reason": "檢測回傳逾時"
+          },
+          {
+            "FirstFrame": 2,
+            "LastFrame": 2,
+            "Start": 500,
+            "End": 1000,
+            "Source": "取像缺行",
+            "Reason": "漏拍 500 行"
+          }
+        ],
+        "Reason": "已發現缺陷；送檢 第 1 幅　檢測回傳逾時 [0, 500)；取像缺行 第 2 幅　漏拍 500 行 [500, 1000)",
+        "Defects": [
+          {
+            "Kind": "刮傷",
+            "Bounds": {
+              "X": 10,
+              "Y": 1480,
+              "W": 1,
+              "H": 1,
+              "End": 1481,
+              "Right": 11
+            },
+            "Frames": [
+              3,
+              4
+            ],
+            "Crop": "R1C1-1.tif",
+            "AmbiguousObservations": null,
+            "Sources": [
+              {
+                "JobKey": "20261128-132542-958-9c364a83fa86470f8d211a63f2b46d53/1/3/1000",
+                "Frame": 3,
+                "IsSeamReview": false,
+                "SendStart": 1000,
+                "Height": 500,
+                "LocalBounds": {
+                  "X": 10,
+                  "Y": 480,
+                  "W": 1,
+                  "H": 1,
+                  "End": 481,
+                  "Right": 11
+                }
+              },
+              {
+                "JobKey": "20261128-132542-958-9c364a83fa86470f8d211a63f2b46d53/1/4/1500",
+                "Frame": 4,
+                "IsSeamReview": false,
+                "SendStart": 1450,
+                "Height": 550,
+                "LocalBounds": {
+                  "X": 10,
+                  "Y": 30,
+                  "W": 1,
+                  "H": 1,
+                  "End": 31,
+                  "Right": 11
+                }
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "Camera": 1,
+        "Column": 2,
+        "State": "檢測無效",
+        "Issues": [
+          {
+            "FirstFrame": 1,
+            "LastFrame": 1,
+            "Start": 0,
+            "End": 500,
+            "Source": "送檢",
+            "Reason": "檢測回傳逾時"
+          },
+          {
+            "FirstFrame": 2,
+            "LastFrame": 2,
+            "Start": 500,
+            "End": 1000,
+            "Source": "取像缺行",
+            "Reason": "漏拍 500 行"
+          }
+        ],
+        "Reason": "送檢 第 1 幅　檢測回傳逾時 [0, 500)；取像缺行 第 2 幅　漏拍 500 行 [500, 1000)",
+        "Defects": []
+      },
+      {
+        "Camera": 1,
+        "Column": 3,
+        "State": "檢測無效",
+        "Issues": [
+          {
+            "FirstFrame": 1,
+            "LastFrame": 1,
+            "Start": 0,
+            "End": 500,
+            "Source": "送檢",
+            "Reason": "檢測回傳逾時"
+          },
+          {
+            "FirstFrame": 2,
+            "LastFrame": 2,
+            "Start": 500,
+            "End": 1000,
+            "Source": "取像缺行",
+            "Reason": "漏拍 500 行"
+          }
+        ],
+        "Reason": "送檢 第 1 幅　檢測回傳逾時 [0, 500)；取像缺行 第 2 幅　漏拍 500 行 [500, 1000)",
+        "Defects": []
+      },
+      {
+        "Camera": 2,
+        "Column": 4,
+        "State": "OK",
+        "Issues": null,
+        "Reason": null,
+        "Defects": []
+      },
+      {
+        "Camera": 2,
+        "Column": 5,
+        "State": "OK",
+        "Issues": null,
+        "Reason": null,
+        "Defects": []
+      },
+      {
+        "Camera": 2,
+        "Column": 6,
+        "State": "OK",
+        "Issues": null,
+        "Reason": null,
+        "Defects": []
+      }
+    ],
+    "Cameras": [
+      {
+        "Id": 1,
+        "CompleteFrames": 3,
+        "Image": "CAM1.tif",
+        "PixelSha256": "DC1E23B4F00BCF28DD32E7F3BD1E23D3B1FD9C443FA640B1DCA4F55417F3CDA7",
+        "Unassigned": [],
+        "Spans": [
+          {
+            "Frame": 1,
+            "Start": 0,
+            "Count": 500,
+            "Issue": null
+          },
+          {
+            "Frame": 2,
+            "Start": 500,
+            "Count": 500,
+            "Issue": "漏拍 500 行"
+          },
+          {
+            "Frame": 3,
+            "Start": 1000,
+            "Count": 500,
+            "Issue": null
+          },
+          {
+            "Frame": 4,
+            "Start": 1500,
+            "Count": 500,
+            "Issue": null
+          }
+        ],
+        "InspectionSchedule": [
+          {
+            "Camera": 1,
+            "Frame": 1,
+            "RawStart": 0,
+            "RawEnd": 500,
+            "SeamTargets": null,
+            "OffsetX": null,
+            "OffsetY": null,
+            "EnqueuedUtc": "2026-11-28T13:25:43.059Z",
+            "StartedUtc": "2026-11-28T13:25:43.059Z",
+            "FinishedUtc": "2026-11-28T13:25:47.063Z",
+            "Error": "檢測回傳逾時",
+            "InspectorId": "d1c3ae7216024d57a5359191209306ea",
+            "InspectorCall": 1
+          },
+          {
+            "Camera": 1,
+            "Frame": 3,
+            "RawStart": 1000,
+            "RawEnd": 1500,
+            "SeamTargets": null,
+            "OffsetX": 0,
+            "OffsetY": 0,
+            "EnqueuedUtc": "2026-11-28T13:25:47.116Z",
+            "StartedUtc": "2026-11-28T13:25:47.116Z",
+            "FinishedUtc": "2026-11-28T13:25:47.12Z",
+            "Error": null,
+            "InspectorId": "756c37df91ea43b687554c7888c4e685",
+            "InspectorCall": 1
+          },
+          {
+            "Camera": 1,
+            "Frame": 4,
+            "RawStart": 1500,
+            "RawEnd": 2000,
+            "SeamTargets": null,
+            "OffsetX": 0,
+            "OffsetY": 0,
+            "EnqueuedUtc": "2026-11-28T13:25:47.116Z",
+            "StartedUtc": "2026-11-28T13:25:47.116Z",
+            "FinishedUtc": "2026-11-28T13:25:47.244Z",
+            "Error": null,
+            "InspectorId": "80c6b0e699ab4deb8778c63047938d8c",
+            "InspectorCall": 1
+          }
+        ]
+      },
+      {
+        "Id": 2,
+        "CompleteFrames": 4,
+        "Image": "CAM2.tif",
+        "PixelSha256": "EF05077E6175E7690A6ADC8B36948FEE711AA28019ACB165C68F0C14754088DA",
+        "Unassigned": [],
+        "Spans": [
+          {
+            "Frame": 1,
+            "Start": 0,
+            "Count": 500,
+            "Issue": null
+          },
+          {
+            "Frame": 2,
+            "Start": 500,
+            "Count": 500,
+            "Issue": null
+          },
+          {
+            "Frame": 3,
+            "Start": 1000,
+            "Count": 500,
+            "Issue": null
+          },
+          {
+            "Frame": 4,
+            "Start": 1500,
+            "Count": 500,
+            "Issue": null
+          }
+        ],
+        "InspectionSchedule": [
+          {
+            "Camera": 2,
+            "Frame": 1,
+            "RawStart": 0,
+            "RawEnd": 500,
+            "SeamTargets": null,
+            "OffsetX": 0,
+            "OffsetY": 0,
+            "EnqueuedUtc": "2026-11-28T13:25:47.162Z",
+            "StartedUtc": "2026-11-28T13:25:47.201Z",
+            "FinishedUtc": "2026-11-28T13:25:47.205Z",
+            "Error": null,
+            "InspectorId": "ff8494138e9a4dd2bb919e05e04964e3",
+            "InspectorCall": 2
+          },
+          {
+            "Camera": 2,
+            "Frame": 2,
+            "RawStart": 500,
+            "RawEnd": 1000,
+            "SeamTargets": null,
+            "OffsetX": 0,
+            "OffsetY": 0,
+            "EnqueuedUtc": "2026-11-28T13:25:47.162Z",
+            "StartedUtc": "2026-11-28T13:25:47.162Z",
+            "FinishedUtc": "2026-11-28T13:25:47.201Z",
+            "Error": null,
+            "InspectorId": "756c37df91ea43b687554c7888c4e685",
+            "InspectorCall": 2
+          },
+          {
+            "Camera": 2,
+            "Frame": 3,
+            "RawStart": 1000,
+            "RawEnd": 1500,
+            "SeamTargets": null,
+            "OffsetX": 0,
+            "OffsetY": 0,
+            "EnqueuedUtc": "2026-11-28T13:25:47.162Z",
+            "StartedUtc": "2026-11-28T13:25:47.162Z",
+            "FinishedUtc": "2026-11-28T13:25:47.201Z",
+            "Error": null,
+            "InspectorId": "ff8494138e9a4dd2bb919e05e04964e3",
+            "InspectorCall": 1
+          },
+          {
+            "Camera": 2,
+            "Frame": 4,
+            "RawStart": 1500,
+            "RawEnd": 2000,
+            "SeamTargets": null,
+            "OffsetX": 0,
+            "OffsetY": 0,
+            "EnqueuedUtc": "2026-11-28T13:25:47.162Z",
+            "StartedUtc": "2026-11-28T13:25:47.201Z",
+            "FinishedUtc": "2026-11-28T13:25:47.205Z",
+            "Error": null,
+            "InspectorId": "756c37df91ea43b687554c7888c4e685",
+            "InspectorCall": 3
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "Case": "timeout-first-next",
+    "Tray": "20261128-132547-162-bb051806c95247ee9131ebaa4898d39d",
+    "Started": "2026-11-28T21:25:47.1631134+08:00",
+    "Slots": [
+      {
+        "Camera": 1,
+        "Column": 1,
+        "State": "OK",
+        "Issues": null,
+        "Reason": null,
+        "Defects": []
+      },
+      {
+        "Camera": 1,
+        "Column": 2,
+        "State": "OK",
+        "Issues": null,
+        "Reason": null,
+        "Defects": []
+      },
+      {
+        "Camera": 1,
+        "Column": 3,
+        "State": "OK",
+        "Issues": null,
+        "Reason": null,
+        "Defects": []
+      },
+      {
+        "Camera": 2,
+        "Column": 4,
+        "State": "OK",
+        "Issues": null,
+        "Reason": null,
+        "Defects": []
+      },
+      {
+        "Camera": 2,
+        "Column": 5,
+        "State": "OK",
+        "Issues": null,
+        "Reason": null,
+        "Defects": []
+      },
+      {
+        "Camera": 2,
+        "Column": 6,
+        "State": "OK",
+        "Issues": null,
+        "Reason": null,
+        "Defects": []
+      }
+    ],
+    "Cameras": [
+      {
+        "Id": 1,
+        "CompleteFrames": 4,
+        "Image": "CAM1.tif",
+        "PixelSha256": "EF05077E6175E7690A6ADC8B36948FEE711AA28019ACB165C68F0C14754088DA",
+        "Unassigned": [],
+        "Spans": [
+          {
+            "Frame": 1,
+            "Start": 0,
+            "Count": 500,
+            "Issue": null
+          },
+          {
+            "Frame": 2,
+            "Start": 500,
+            "Count": 500,
+            "Issue": null
+          },
+          {
+            "Frame": 3,
+            "Start": 1000,
+            "Count": 500,
+            "Issue": null
+          },
+          {
+            "Frame": 4,
+            "Start": 1500,
+            "Count": 500,
+            "Issue": null
+          }
+        ],
+        "InspectionSchedule": [
+          {
+            "Camera": 1,
+            "Frame": 1,
+            "RawStart": 0,
+            "RawEnd": 500,
+            "SeamTargets": null,
+            "OffsetX": 0,
+            "OffsetY": 0,
+            "EnqueuedUtc": "2026-11-28T13:25:47.222Z",
+            "StartedUtc": "2026-11-28T13:25:47.222Z",
+            "FinishedUtc": "2026-11-28T13:25:47.227Z",
+            "Error": null,
+            "InspectorId": "ff8494138e9a4dd2bb919e05e04964e3",
+            "InspectorCall": 3
+          },
+          {
+            "Camera": 1,
+            "Frame": 2,
+            "RawStart": 500,
+            "RawEnd": 1000,
+            "SeamTargets": null,
+            "OffsetX": 0,
+            "OffsetY": 0,
+            "EnqueuedUtc": "2026-11-28T13:25:47.222Z",
+            "StartedUtc": "2026-11-28T13:25:47.222Z",
+            "FinishedUtc": "2026-11-28T13:25:47.226Z",
+            "Error": null,
+            "InspectorId": "756c37df91ea43b687554c7888c4e685",
+            "InspectorCall": 4
+          },
+          {
+            "Camera": 1,
+            "Frame": 3,
+            "RawStart": 1000,
+            "RawEnd": 1500,
+            "SeamTargets": null,
+            "OffsetX": 0,
+            "OffsetY": 0,
+            "EnqueuedUtc": "2026-11-28T13:25:47.222Z",
+            "StartedUtc": "2026-11-28T13:25:47.226Z",
+            "FinishedUtc": "2026-11-28T13:25:47.23Z",
+            "Error": null,
+            "InspectorId": "ff8494138e9a4dd2bb919e05e04964e3",
+            "InspectorCall": 4
+          },
+          {
+            "Camera": 1,
+            "Frame": 4,
+            "RawStart": 1500,
+            "RawEnd": 2000,
+            "SeamTargets": null,
+            "OffsetX": 0,
+            "OffsetY": 0,
+            "EnqueuedUtc": "2026-11-28T13:25:47.222Z",
+            "StartedUtc": "2026-11-28T13:25:47.227Z",
+            "FinishedUtc": "2026-11-28T13:25:47.23Z",
+            "Error": null,
+            "InspectorId": "756c37df91ea43b687554c7888c4e685",
+            "InspectorCall": 5
+          }
+        ]
+      },
+      {
+        "Id": 2,
+        "CompleteFrames": 4,
+        "Image": "CAM2.tif",
+        "PixelSha256": "EF05077E6175E7690A6ADC8B36948FEE711AA28019ACB165C68F0C14754088DA",
+        "Unassigned": [],
+        "Spans": [
+          {
+            "Frame": 1,
+            "Start": 0,
+            "Count": 500,
+            "Issue": null
+          },
+          {
+            "Frame": 2,
+            "Start": 500,
+            "Count": 500,
+            "Issue": null
+          },
+          {
+            "Frame": 3,
+            "Start": 1000,
+            "Count": 500,
+            "Issue": null
+          },
+          {
+            "Frame": 4,
+            "Start": 1500,
+            "Count": 500,
+            "Issue": null
+          }
+        ],
+        "InspectionSchedule": [
+          {
+            "Camera": 2,
+            "Frame": 1,
+            "RawStart": 0,
+            "RawEnd": 500,
+            "SeamTargets": null,
+            "OffsetX": 0,
+            "OffsetY": 0,
+            "EnqueuedUtc": "2026-11-28T13:25:47.244Z",
+            "StartedUtc": "2026-11-28T13:25:47.244Z",
+            "FinishedUtc": "2026-11-28T13:25:47.248Z",
+            "Error": null,
+            "InspectorId": "80c6b0e699ab4deb8778c63047938d8c",
+            "InspectorCall": 2
+          },
+          {
+            "Camera": 2,
+            "Frame": 2,
+            "RawStart": 500,
+            "RawEnd": 1000,
+            "SeamTargets": null,
+            "OffsetX": 0,
+            "OffsetY": 0,
+            "EnqueuedUtc": "2026-11-28T13:25:47.244Z",
+            "StartedUtc": "2026-11-28T13:25:47.244Z",
+            "FinishedUtc": "2026-11-28T13:25:47.248Z",
+            "Error": null,
+            "InspectorId": "756c37df91ea43b687554c7888c4e685",
+            "InspectorCall": 6
+          },
+          {
+            "Camera": 2,
+            "Frame": 3,
+            "RawStart": 1000,
+            "RawEnd": 1500,
+            "SeamTargets": null,
+            "OffsetX": 0,
+            "OffsetY": 0,
+            "EnqueuedUtc": "2026-11-28T13:25:47.244Z",
+            "StartedUtc": "2026-11-28T13:25:47.244Z",
+            "FinishedUtc": "2026-11-28T13:25:47.248Z",
+            "Error": null,
+            "InspectorId": "ff8494138e9a4dd2bb919e05e04964e3",
+            "InspectorCall": 5
+          },
+          {
+            "Camera": 2,
+            "Frame": 4,
+            "RawStart": 1500,
+            "RawEnd": 2000,
+            "SeamTargets": null,
+            "OffsetX": 0,
+            "OffsetY": 0,
+            "EnqueuedUtc": "2026-11-28T13:25:47.244Z",
+            "StartedUtc": "2026-11-28T13:25:47.248Z",
+            "FinishedUtc": "2026-11-28T13:25:47.253Z",
+            "Error": null,
+            "InspectorId": "756c37df91ea43b687554c7888c4e685",
+            "InspectorCall": 7
+          }
+        ]
+      }
+    ]
+  }
+]

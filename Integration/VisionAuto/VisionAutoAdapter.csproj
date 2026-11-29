@@ -1,0 +1,21 @@
+<Project ToolsVersion="Current" DefaultTargets="Build" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <Import Project="$(MSBuildExtensionsPath)\$(MSBuildToolsVersion)\Microsoft.Common.props"/>
+  <PropertyGroup>
+    <AssemblyName>DetectorAdapter</AssemblyName><OutputType>Library</OutputType>
+    <TargetFrameworkVersion>v4.7.2</TargetFrameworkVersion><LangVersion>7.3</LangVersion>
+    <PlatformTarget>x64</PlatformTarget><Prefer32Bit>false</Prefer32Bit>
+    <OutputPath Condition="'$(OutputPath)'==''">bin\x64\$(Configuration)\</OutputPath>
+  </PropertyGroup>
+  <Target Name="CheckTemplate" BeforeTargets="PrepareForBuild">
+    <Error Condition="'$(VisionAutoLibs)'=='' Or !Exists('$(VisionAutoTemplate)\VisionAutoInspector.cs') Or !Exists('$(StationExe)')" Text="Provide VisionAutoLibs, VisionAutoTemplate and the built StationExe."/>
+  </Target>
+  <ItemGroup>
+    <Reference Include="System"/><Reference Include="System.Core"/><Reference Include="System.Drawing"/><Reference Include="System.Web.Extensions"/>
+    <Reference Include="PresentationCore"/><Reference Include="WindowsBase"/>
+    <Reference Include="AoiStation"><HintPath>$(StationExe)</HintPath><Private>false</Private></Reference>
+    <Compile Include="VisionAutoAdapter.cs"/>
+    <Compile Include="$(VisionAutoTemplate)\VisionAutoInspector.cs"><Link>VisionAutoInspector.cs</Link></Compile>
+  </ItemGroup>
+  <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets"/>
+  <Import Project="VisionAutoLibs.targets"/>
+</Project>

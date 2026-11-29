@@ -1,0 +1,155 @@
+{
+  "format": "Gray8",
+  "camera": 2,
+  "whole_size_px": [
+    12,
+    2000
+  ],
+  "target": {
+    "row": 1,
+    "column": 1
+  },
+  "ng_at_scratch_count": 2,
+  "origin": "top left; zero-based; [x,y,width,height] in pixels",
+  "required_areas": [
+    "表面",
+    "邊緣"
+  ],
+  "cases": [
+    {
+      "file": "inputs/S0.tif",
+      "pixel_sha256": "030BCDC6FDF1D73002D04E51B27034AABF7206CDFFEB529D36B253FADDD13118",
+      "defects": [],
+      "first_slot_grade": "OK",
+      "second_slot_count": 0,
+      "second_slot_grade": "OK",
+      "submissions": [
+        {
+          "file": "submissions/S0_F3.tif",
+          "send_start": 1000,
+          "height": 500,
+          "expected_boxes": []
+        },
+        {
+          "file": "submissions/S0_F2-F3.tif",
+          "send_start": 500,
+          "height": 1000,
+          "expected_boxes": []
+        }
+      ]
+    },
+    {
+      "file": "inputs/S1.tif",
+      "pixel_sha256": "68C4538CECDAF144C18FA314DB56B14C5CF43D47416431C05261ED6D547620FD",
+      "defects": [
+        {
+          "id": "A",
+          "tiff_box": [
+            5,
+            1018,
+            1,
+            9
+          ]
+        }
+      ],
+      "first_slot_grade": "OK",
+      "second_slot_count": 0,
+      "second_slot_grade": "OK",
+      "submissions": [
+        {
+          "file": "submissions/S1_F3.tif",
+          "send_start": 1000,
+          "height": 500,
+          "expected_boxes": [
+            [
+              5,
+              18,
+              1,
+              9
+            ]
+          ]
+        },
+        {
+          "file": "submissions/S1_F2-F3.tif",
+          "send_start": 500,
+          "height": 1000,
+          "expected_boxes": [
+            [
+              5,
+              518,
+              1,
+              9
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "file": "inputs/S2.tif",
+      "pixel_sha256": "13690D382B6BFD425C725FA8F7C51C50607E61015B0BFA70AEF2A67F6445CDFC",
+      "defects": [
+        {
+          "id": "A",
+          "tiff_box": [
+            5,
+            1018,
+            1,
+            9
+          ]
+        },
+        {
+          "id": "B",
+          "tiff_box": [
+            7,
+            1018,
+            1,
+            9
+          ]
+        }
+      ],
+      "first_slot_grade": "NG",
+      "second_slot_count": 0,
+      "second_slot_grade": "OK",
+      "submissions": [
+        {
+          "file": "submissions/S2_F3.tif",
+          "send_start": 1000,
+          "height": 500,
+          "expected_boxes": [
+            [
+              5,
+              18,
+              1,
+              9
+            ],
+            [
+              7,
+              18,
+              1,
+              9
+            ]
+          ]
+        },
+        {
+          "file": "submissions/S2_F2-F3.tif",
+          "send_start": 500,
+          "height": 1000,
+          "expected_boxes": [
+            [
+              5,
+              518,
+              1,
+              9
+            ],
+            [
+              7,
+              518,
+              1,
+              9
+            ]
+          ]
+        }
+      ]
+    }
+  ]
+}

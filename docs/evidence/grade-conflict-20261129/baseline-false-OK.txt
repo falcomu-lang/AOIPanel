@@ -1,0 +1,4 @@
+false-OK tray=20261129-004937-560-c981bccb79d740b9b6241f0b0d740331
+逐幅檢測　OK 0　NG 20　·　已保存　·　C1 sample-1.0　C2 sample-1.1
+幅 1　行 0–499　NG　Grade OK　缺陷 0　2.5 ms　Pass False　Error —
+已保存原圖

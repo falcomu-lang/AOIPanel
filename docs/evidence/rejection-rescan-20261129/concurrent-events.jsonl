@@ -1,0 +1,12 @@
+{"at":"2026-11-29T08:01:29.9005606+08:00","tray":"20261129-000129-879-96f00c484efb44b2aca49f3aa793b869","external":"RESTART","message":"收到共用觸發 RESTART，遭阻擋：busy","eventId":"b7ea3f435b85458da9b76609d42d8841"}
+{"at":"2026-11-29T08:01:30.3772331+08:00","tray":"20261129-000130-377-e9c95df20e934fa7973fcb58da8a97a4","external":"AFTER-FLUSH","message":"收到共用觸發 AFTER-FLUSH，遭阻擋：busy","eventId":"a351eb67aec546a59d62e167d5445ead"}
+{"at":"2026-11-29T08:01:30.9922806+08:00","tray":"20261129-000130-992-df306f11e32f439397475830ebf7f85d","external":"MID-WRITE","message":"收到共用觸發 MID-WRITE，遭阻擋：busy","eventId":"a5fad485f72240f89f5ed59d49907974"}
+{"at":"2026-11-29T08:01:29.9116907+08:00","tray":"20261129-000129-890-10cce96edc16405192c651e0d83774ec","external":"RESTART","message":"收到共用觸發 RESTART，遭阻擋：busy","eventId":"1f56f415a9714f279b899ebab91c97c1"}
+{"at":"2026-11-29T08:01:29.9116907+08:00","tray":"20261129-000129-890-220a6b5682d145628dd286780190648f","external":"RESTART","message":"收到共用觸發 RESTART，遭阻擋：busy","eventId":"8ad3dd7479e7421386913ecd26cd2f3a"}
+{"at":"2026-11-29T08:01:29.9116907+08:00","tray":"20261129-000129-891-45f22e7cb7ce41aca9d0fce9cfb6065a","external":"RESTART","message":"收到共用觸發 RESTART，遭阻擋：busy","eventId":"93d5f251a8a64ccfbbf92401cd6c1c0f"}
+{"at":"2026-11-29T08:01:31.0885595+08:00","tray":"20261129-000131-088-ae26bc3dc8f54a6785e4845eede134bf","external":"MID-WRITE","message":"收到共用觸發 MID-WRITE，遭阻擋：busy","eventId":"9cd65b954bf9455380a97032e188f328"}
+{"at":"2026-11-29T08:01:30.7101568+08:00","tray":"20261129-000130-710-b024ab4fbced4a14aef0a4d5f22df546","external":"AFTER-FLUSH","message":"收到共用觸發 AFTER-FLUSH，遭阻擋：busy","eventId":"9fc1037ee105401facfddff2c1d4c7ff"}
+{"at":"2026-11-29T08:01:30.2475037+08:00","tray":"20261129-000130-247-8a38128138284abb991330c718c4265e","external":"AFTER-FLUSH","message":"收到共用觸發 AFTER-FLUSH，遭阻擋：busy","eventId":"ab0e47516e064758b5f0b99fa7de74c8"}
+{"at":"2026-11-29T08:01:30.5620702+08:00","tray":"20261129-000130-562-97299006fc9c4286a5fc080e8131cf07","external":"MID-WRITE","message":"收到共用觸發 MID-WRITE，遭阻擋：busy","eventId":"adb6e7c30e674744b2214f43b3eed516"}
+{"at":"2026-11-29T08:01:30.5620702+08:00","tray":"20261129-000130-562-de063d3ba5df4ebda62a8f5fbd4fe364","external":"MID-WRITE","message":"收到共用觸發 MID-WRITE，遭阻擋：busy","eventId":"e4f3909d69524c50b3e3266767e39483"}
+{"at":"2026-11-29T08:01:30.3772331+08:00","tray":"20261129-000130-377-f55e4913e3034af1b17e0283cce92d79","external":"AFTER-FLUSH","message":"收到共用觸發 AFTER-FLUSH，遭阻擋：busy","eventId":"efc87fbddfc3479a8396f84bea8dea41"}

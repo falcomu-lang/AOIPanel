@@ -55,8 +55,7 @@ namespace AoiStation
             return t.Cameras.Select(c=>
             {
                 if(c.Image==null) throw new InvalidOperationException(t.ImagePolicy);
-                var input=From(Raster.Load(archive.FileFor(t.Id,c.Image),c.Format),null);
-                if(input.Image.Width!=c.Width || input.Image.Height!=t.Config.TotalLines) throw new InvalidDataException("封存影像尺寸不符");
+                var input=From(archive.Original(t,c),null);
                 input.ImagePath=archive.FileFor(t.Id,c.Image);input.Settings.CameraId=c.Id; input.Spans=c.Spans; input.Settings.Archived=c.Recipe.Restore();
                 RecipePackages.Bind(input.Settings.Archived,archive.Root);
                 return input;
@@ -174,7 +173,7 @@ namespace AoiStation
         }
         public string Trigger(Layout cfg,InputCamera[] inputs,TriggerBoundary[] edges,bool capture,string external="")
             =>TriggerWithTrace(cfg,inputs,edges,capture,external,null);
-        internal string TriggerWithTrace(Layout cfg,InputCamera[] inputs,TriggerBoundary[] edges,bool capture,string external,BurstRecorder recorder)
+        internal string TriggerWithTrace(Layout cfg,InputCamera[] inputs,TriggerBoundary[] edges,bool capture,string external,BurstRecorder recorder,RecipePackages.ArmedRecipes armed=null)
         {
             lock(gate)
             {
@@ -194,7 +193,7 @@ namespace AoiStation
                 }
                 catch(Exception ex){station.Rejected(external,ex.Message);throw;}
                 string id;
-                try { id=station.TriggerWithTrace(cfg,inputs,capture,external,null,false,recorder); }
+                try { id=station.TriggerWithTrace(cfg,inputs,capture,external,null,false,recorder,armed); }
                 catch { for(int c=0;c<lanes.Length;c++) Drain(c,advanced[c]); throw; }
                 foreach(int c in physical)
                 {
@@ -218,7 +217,8 @@ namespace AoiStation
                 if(pixels.Bytes.LongLength>bufferLimit-buffered)
                 {
                     string id=string.Join(",",lanes[c].Where(e=>!e.Finished && e.First<first+pixels.Height && e.End>first).Select(e=>e.Id));
-                    station.Note(id,"CAM "+camera+" 回呼容量不足，漏收實體行 "+first+"–"+(first+pixels.Height-1));return;
+                    station.Note(id,"CAM "+camera+" 回呼容量不足 [CallbackBufferBytes] 位元組 "+buffered+"/"+bufferLimit+
+                        "，本次需要 "+pixels.Bytes.LongLength+"，漏收實體行 "+first+"–"+(first+pixels.Height-1));return;
                 }
                 buffers[c].Add(new Chunk {Start=first,Pixels=pixels});buffered+=pixels.Bytes.LongLength;
             }

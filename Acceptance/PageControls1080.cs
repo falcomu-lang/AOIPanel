@@ -125,7 +125,7 @@ namespace Acceptance
                 Pump(()=>list.Items.Count>0,"載入樣本歷史");
                 list.SelectedIndex=list.Items.Cast<string>().ToList().FindIndex(x=>x.Contains("標準樣本 A"));Check(list.SelectedIndex>=0,"樣本歷史");
                 var history=Ui<ScrollViewer>(w,"HistoryPage");
-                ((StackPanel)history.Content).Children.OfType<Expander>().Single().IsExpanded=true;
+                foreach(var section in ((StackPanel)history.Content).Children.OfType<Expander>())section.IsExpanded=true;
                 Check(Ui<TextBox>(w,"HistoryBurst").IsVisible && Ui<GroupBox>(w,"RecoveryPanel").IsVisible,"缺少歷史條件欄位");
                 AuditPage(w,"history",history);
                 Press(w,"ReplayHistoryButton");Pump(()=>Ui<ScrollViewer>(w,"ReplayPage").IsVisible,"以原設定回放");

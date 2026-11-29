@@ -65,7 +65,7 @@ namespace Acceptance
                 profile.Wheel.SetCompare=true;profile.Save(Path.Combine(dir,"devices.json"));
                 string master=Path.Combine(dir,"master.json");Json.Save(master,layout);
                 var station=new Station(new Archive(Path.Combine(dir,"history")));
-                var rig=new BurstFixture(width);
+                var rig=new OwnedBurstFixture(width);
                 var w=new MainWindow(station,dir){ShowActivated=false,ShowInTaskbar=false,CreateRig=()=>rig};
                 w.Show();
                 try
@@ -78,7 +78,15 @@ namespace Acceptance
                     var saved=Json.Load<DeviceProfile>(Path.Combine(dir,"devices.json"));
                     Check(saved.TrayStart.Mode==mode,"開盤來源未保存");
                     Page(w,1);w.ChooseFiles=(f,m)=>new[]{master};Press(w,"OpenMasterButton");
-                    Page(w,0);Ui<ComboBox>(w,"CaptureSource").SelectedIndex=1;Press(w,"StartDevice");
+                    Page(w,0);Ui<ComboBox>(w,"CaptureSource").SelectedIndex=1;
+                    bool scan=!fullWidth && mode==TrayStartMode.SensorDI;
+                    if(scan)Ui<CheckBox>(w,"PerTrayCode").IsChecked=true;
+                    Press(w,"StartDevice");
+                    Action<string> register=code=>{
+                        Pump(()=>Ui<Button>(w,"RegisterCodeButton").IsEnabled,"等待登錄盤號");
+                        Ui<TextBox>(w,"ExternalId").Text=code;Press(w,"RegisterCodeButton");
+                    };
+                    if(scan)register("LOT-A");
                     Pump(()=>Ui<TextBlock>(w,"NextReady").Text.Contains(saved.TrayStart.Description()),"未顯示來源");
                     rig.CompareLines(1,500);rig.Edge(1);
                     if(mode==TrayStartMode.SensorDI)
@@ -109,12 +117,31 @@ namespace Acceptance
                         Ui<TextBlock>(w,"LiveDeviceState").Text.Contains("39/40 幅"),"逐機停拍進度");
                     if(mode!=TrayStartMode.Manual)
                     {
-                        trigger();
-                        var entry=File.ReadAllLines(Path.Combine(station.Store.Root,"events.jsonl"))
+                        if(scan)
+                        {
+                            register("LOT-B");
+                            using(LockEvents(Path.Combine(station.Store.Root,"events.jsonl")))
+                            {
+                                trigger();
+                                Check(station.RecentEvents.Any(e=>e.Contains("LOT-B") && e.Contains("拒收紀錄已暫存")),"事件等待補寫提示");
+                                Pump(()=>Ui<TextBlock>(w,"NextReady").Text.Contains("LOT-B 遭拒收"),"重新掃碼提示");
+                                Render(w,"busy-rescan");
+                            }
+                            Pump(()=>!Directory.EnumerateFiles(Path.Combine(station.Store.Root,".pending-events"),"*.json").Any(),"B 拒收自動補寫");
+                        }
+                        else trigger();
+                        string[] recorded;
+                        using(var stream=LockEvents(Path.Combine(station.Store.Root,"events.jsonl")))
+                        using(var reader=new StreamReader(stream))recorded=reader.ReadToEnd().Split(new[]{'\r','\n'},StringSplitOptions.RemoveEmptyEntries);
+                        var entry=recorded
                             .Select(Json.Read<Dictionary<string,string>>)
                             .Single(e=>e["message"].Contains("上一盤仍取像中"));
                         Check(entry["message"].Contains(saved.TrayStart.Description()) &&
                             !string.IsNullOrWhiteSpace(entry["tray"]) && entry["tray"]!=id,"第 39 幅拒收缺少來源、原因或獨立流水號");
+                        if(scan)
+                        {
+                            Check(entry["external"]=="LOT-B" && station.Current.External=="LOT-A","忙碌拒收錯用盤號");
+                        }
                     }
                     Check(rig.Requests==1 && station.Current.Id==id,"取像中的重複開盤");
                     rig.CompareLines(2,1000);
@@ -146,12 +173,26 @@ namespace Acceptance
                     VerifyButtons(w,tray,false,clicks);Page(w,2);VerifyButtons(w,tray,true,clicks);
                     Check(Ui<TextBox>(w,"HistorySnapshot").Text.Contains(saved.TrayStart.Description()),"封存來源未顯示");
                     File.WriteAllLines(Path.Combine(dir,"clicks.csv"),clicks);
-                    Page(w,0);Pump(()=>Ui<TextBlock>(w,"NextReady").Text.Contains("下一盤已就緒"),"等待下一盤");
+                    Page(w,0);
+                    if(scan)
+                    {
+                        trigger();
+                        Pump(()=>station.RecentEvents.Any(e=>e.Contains("缺少本盤條碼")),"未重新掃碼須拒收");
+                        Check(station.Current.Id==id && rig.WheelTriggers==1,"沿用遭拒條碼");
+                        register("LOT-C");
+                    }
+                    Pump(()=>Ui<TextBlock>(w,"NextReady").Text.Contains("下一盤已就緒"),"等待下一盤");
+                    if(scan)Render(w,"rescan-ready");
                     trigger();Pump(()=>rig.WheelTriggers==2,"第二盤啟動連拍");
                     Check(station.Current.Id!=id && rig.Requests==2,"第二次觸發");
                     rig.CompareLines(2,20000);rig.CompareLines(1,20000);
                     Pump(()=>station.Current.Closed && station.Unsaved.Length==0,"第二盤封存");
                     Check(station.Store.Search("").Count()==2,"第二盤數量");
+                    if(scan)
+                    {
+                        Check(station.Store.Read(station.Current.Id).External=="LOT-C","第三盤條碼錯誤");
+                        Console.WriteLine("PASS RESCAN: A accepted; B busy refusal kept B; unscanned edge rejected; C accepted, 2 trays.");
+                    }
                     Console.WriteLine("PASS BURST "+mode+": 2 distinct starts, first tray "+id+
                         ", 6x10, both cameras stopped at 40x500, extra compare pulses, 2 pixel-exact TIFFs, 60 monitor + 60 history clicks.");
                 }

@@ -1,0 +1,2 @@
+Evidence C:\Users\falcomu\Documents\Codex\程式撰寫 專案資料夾\現場使用的檢測軟體\TestRuns\visionauto-contract-20261129-091744904
+PASS VisionAuto contract: two recipe preflight failures blocked, new valid tray 20261129-091755-399-f5ccd1a79a6d4e44a9b05f4ebedff52b; OK/NG, TIFF (4,453,3,4), same Inspector, five heights, gray/BGR, nulls, errors and mismatched origins.

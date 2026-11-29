@@ -1,0 +1,8 @@
+Evidence C:\Users\falcomu\Documents\Codex\程式撰寫 專案資料夾\現場使用的檢測軟體\TestRuns\identity-regression-20261128-084440830\soak
+Monitor 0: max completed refresh gap 244 ms, 304 updates with partial frame counts
+Phase 0: accepted 10/10; max CAM1/2/3 call 367/369/432 ms; max UI pulse gap 187 ms; sampled resident 1, private 3994.3 MiB
+Monitor 1: max completed refresh gap 543 ms, 227 updates with partial frame counts
+Phase 1: accepted 5/10; max CAM1/2/3 call 670/671/673 ms; max UI pulse gap 528 ms; sampled resident 2, private 10156.5 MiB
+Monitor 2: max completed refresh gap 413 ms, 271 updates with partial frame counts
+Phase 2: accepted 9/10; max CAM1/2/3 call 388/388/379 ms; max UI pulse gap 294 ms; sampled resident 2, private 5317.7 MiB
+PASS SOAK: 30 fixed-time offers, 24 accepted trays, 72 byte-verified 16384x20000 TIFFs; all rejected offers logged, queue drained.

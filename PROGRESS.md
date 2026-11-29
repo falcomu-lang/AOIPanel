@@ -1,5 +1,100 @@
 # 開發進度
 
+## AI 接手摘要（2026-11-29）
+
+**最新接手點：VisionAuto 同事已提供公開 API 說明，尚未交付範本或 DLL。** 已實作可選擇建置的 Inspector 逐幅橋接，核對保護版核心的參考／執行檔分流、配方預檢、五種送圖高度、局部框／輪廓對回 TIFF，以及三種部署狀態的免密碼 WPF 啟動。正式 CheckPassword、核心實際回傳與逐枚放行待取得原檔後確認。[完整程式檔案、建置與測試指令](docs/VisionAuto逐幅橋接.md)
+
+**從 GitHub 接手。** 取得 [falcomu-lang/AOIPanel](https://github.com/falcomu-lang/AOIPanel) 的 `main` 分支；已有工作目錄先用 `git status --short --branch` 核對本機修改。來源、測試替身、可直接開啟的歷史包及驗收紀錄都隨原始碼保存。Windows 的 Visual Studio MSBuild 與 .NET Framework 4.7.2 targeting pack 即可建置離線版。`releases/` 裡是較早的回退版本，驗證這次交接請從原始碼建置。[維護規則](AGENTS.md) · [建置與啟動](README.md)
+
+**最近一盤可重現的結果。** 專案根目錄執行 `.\Tools\VisionAutoContract\verify.ps1 -Windows`，會建置測試替身、驗證配方與送圖，並從 WPF 監控頁觸發一盤。已保存的外部盤號為 `WPF-CONTRACT`，首幅 OK、第二幅 NG，第二幅的刮傷框對回 TIFF (4,453)。新舊盤的片位均維持「未檢測」。只要查閱舊結果，可解壓歷史包後執行 `.\AoiStation\bin\x64\Release\AoiStation.exe --history "<解壓目錄>"`。[兩盤歷史包](docs/evidence/visionauto-contract-20261129/history.zip) · [監控觸發與開機實測](docs/evidence/visionauto-contract-20261129/startup.txt) · [本輪 T01～T05 與 WPF 回歸](docs/evidence/visionauto-contract-20261129/windows.txt)
+
+| 範圍 | 已驗證的行為與程式入口 |
+|---|---|
+| 開盤、取像與封存 | 五個 WPF 頁面可操作。一次共用觸發建立一盤，最多三機、共用米輪；各機獨立配置格位與預計片數、各存一張 TIFF。換配方失敗時保留現用配方並擋住下一盤。規格、觸發、回放與中斷盤驗收從 [維護入口的對照表](AGENTS.md) 查起。 |
+| 逐片檢測與判定 | 每機最多三幅並行，舊盤仍在檢測時可開新盤。定位、跨幅補判與缺陷歸屬以盤號、相機及原圖行範圍追蹤；逐幅 NG 不會直接套給整幅所有片位。補判失敗會保留已知缺陷並標待複核，漏拍與缺片分別處理。見 [排程](AoiStation/Core/InspectionSchedule.cs)、[跨幅補判](AoiStation/Core/SeamReview.cs) 與 [逐片結算](AoiStation/Core/Tracking.cs)。 |
+| 最近完成的 DLL 隔離 | [逐片介接器](AoiStation/Core/IsolatedProductDetector.cs) 與 [工作程序](AoiStation/Core/ProductWorker.cs) 分開執行配方預檢與逐片檢測。測試 DLL 的崩潰、卡死、跨盤遲到均已驗證；已確認的原幅刮傷仍可依盤號查回，舊逐幅介接器也已複驗。[測試入口與協定](Tools/DllIsolation/README.md) |
+
+**三機故障隔離驗收通過。** 三機全尺寸每 12 秒一盤、每機 40 幅 × 500 行；CAM 2 補判崩潰與卡死各測三盤，共 18 張 16,384 × 20,000 TIFF，逐張解碼的像素雜湊相符。故障後第二盤開盤分別為 78／81 ms，三機收完首幅分別為 241／226 ms。這是測試 DLL 與回放的軟體時間。首輪完整回歸曾遇逐片答案畫面等待逾時，單項及定稿完整重跑通過，診斷資訊保留在 `Acceptance/SlotAudit.cs`。[隔離版回歸輸出](docs/evidence/product-isolation-20261129/windows.txt) · [驗收報告及量測證據](docs/驗收報告.md)
+
+**重現最近結果。** 在 Windows 專案根目錄以 PowerShell 執行。後兩個指令分別建立獨立測試目錄；完整回歸與歷史視窗驗證需要可操作的桌面。
+
+```powershell
+.\verify.ps1
+.\Tools\DllIsolation\verify-products.ps1 -HistoryWindow
+.\Tools\DllIsolation\verify-products.ps1 -FullSize
+```
+
+只想快速認識故障結果，可解壓[兩盤歷史包](docs/evidence/product-isolation-20261129/CAM2-hang-history.zip)，以 `AoiStation.exe --history "<解壓目錄>"` 啟動。歷史搜尋 `hang-0`，點 CAM 2 第 2 列第 1 行，可見幅 3 的刮傷在 TIFF (5,1018)，幅 2＋3 補判逾時，片位為「檢測無效」。再查 `hang-1` 可見下一盤自己的刮傷在 (6,1018)。逐片漏檢、多檢及歸屬比對另有[五盤可操作範例](docs/evidence/slot-audit-20261129/開啟範例.md)。
+
+**第一個未完成項目為正式 DLL 接入與對圖。**
+
+1. **待 DLL**　取得實際的 IntegrationTemplate、x64 DLL 資料夾、一組含旁檔的配方，以及有逐片人工標註的實拍圖。沿用範本的 `CheckPassword()`、`RaiseOpenCvIoLimit()` 與 `Inspector`；缺少正式元件時仍可免密碼僅取像。先對一枚已知刮傷核對原幅及補判的候選、區域完成回報、輪廓、TIFF 與產品本體座標，再重跑並行、耐久及資源量測。比對時注意：核心若在兩次送檢都漏報同一條刮傷，即使各區均回報完成，仍需人工答案才能發現。[橋接現況](docs/VisionAuto逐幅橋接.md) · [回傳欄位與五種輸入高度](docs/檢測DLL供應商介接需求.md)
+2. **待實機**　用現場 Sensor DI、米輪 Compare 與雙機量測 DI 脈寬、首行是否來自同一脈波及半幅切盤行界，再於指定 IPC 驗證三機節拍、儲存容量與實體斷電復原。[驗收報告](docs/驗收報告.md) · [斷電復原程序](docs/現場斷電復原驗收.md)
+
+## 歷次完成紀錄
+
+- 2026-11-29 VisionAuto 公開介面的逐幅離線橋接通過。測試替身已驗證缺模板阻擋、Inspector 重用、五種高度、輪廓與未知座標。三種部署均免密碼開啟 WPF，監控實際觸發的 `WPF-CONTRACT` 盤可查回 OK／NG 與 TIFF 刮傷。Windows 完整回歸 T01～T05 退出碼 0。下一項為取得正式範本與 DLL，接原版密碼與初始化，再以實拍圖驗證回傳。[驗收與兩盤歷史包](docs/驗收報告.md)
+
+- 2026-11-29 逐片 DLL 工作程序隔離完成。CAM 2 補判崩潰、卡死與跨盤遲到皆可從重開的 WPF 歷史查回，保留原刮傷與失敗幅號。三機全尺寸每 12 秒一盤，故障後第二盤在 78／81 ms 完成開盤。小圖與全尺寸共核對 36 張 TIFF。Windows 完整回歸 T01～T05 與舊逐幅介接相容性通過（TestRuns/20261129-082330181、product-isolation-small-final、product-isolation-full-windows、frame-product-compat）。[驗收](docs/驗收報告.md) · [故障盤與下一盤](docs/evidence/product-isolation-20261129/CAM2-hang-history.zip)。下一項為取得正式 DLL 與實拍標註圖，核對逐片回傳與資源占用，再上機量測首行同步。
+
+- 2026-11-29 回放逐枚核對答案及歷史逐區回報完成。五盤測試 DLL、另造的錯片歸屬副本、異圖阻擋、解壓重開、舊盤提示、Windows 完整回歸 T01～T05 與實際 1920×1080／125% 頁面驗收皆通過。手冊 v1.7 更新第 40～41 頁、履歷與 37 個目錄連結。[驗收](docs/驗收報告.md) · [五盤可操作範例](docs/evidence/slot-audit-20261129/五盤逐片核對範例.zip)。下一項為以正式 DLL 及人工標註的實拍圖核對候選完整性與所需像素容差。
+
+- 2026-11-29 刮傷答案及同事核對包完成。測試 DLL 讀入 S0/S1/S2 三張實際 TIFF，第一枚分別為 0／OK、1／OK、2／NG，重開歷史已核對原幅與補判來源。T01～T05 邏輯回歸、既有八盤防誤放行 WPF 專項及 ZIP 像素校驗通過。[答案與驗收包](docs/evidence/scratch-reference-20261129/DLL刮傷核對包.zip) · [實測紀錄](docs/驗收報告.md)。下一項為雙方確認 A、B 像素答案，再用正式核心、配方與實拍樣本核對候選回傳。
+
+- 2026-11-29 已修正啟用逐片規則時，缺檢測區回報與跨幅輪廓無法確認仍判 OK 的問題。八盤測試 DLL、逐像素 TIFF、監控／重開歷史、原失敗盤的配方雜湊及 Windows Release x64 完整回歸（T01～T05，退出碼 0）均已核對。手冊 v1.6 新增第 39 頁，Word 與 PDF 共 35 個目錄連結已核對。[驗收與證據](docs/驗收報告.md) · [八盤歷史包](docs/evidence/release-guard-20261129/history.zip)。下一項為用正式 DLL 核對已知影像的候選數量與逐區完成回報，尤其是核心宣告完成卻兩次都漏檢同一條的情況。
+
+- 2026-11-29 主配方可選擇按缺陷尺寸、整枚數量、局部數量逐片結算。Windows Release x64 完整回歸 T01～T05、11 個逐片情境、160 組群聚比對及 WPF 重開歷史皆通過。操作手冊 v1.5 更新第 37～38 頁、履歷與兩份目錄，Word／PDF 的 34 個目錄項目已核對。[驗收與範例](docs/驗收報告.md) · [回歸輸出](docs/evidence/product-rules-20261129/windows.txt)。下一項為用正式 DLL 確認微小候選缺陷和完整長度、面積回傳，再以現場量具校驗各機 X/Y 比例。
+
+- 2026-11-29 矛盾回傳逐幅 NG（待複判）規則已套用。Windows Release x64 完整回歸 T01～T05 通過。測試 DLL 雙機兩盤 40 幅均正確標記，四張 TIFF 逐像素匹配，舊盤保留原判。手冊 v1.4 更新第 9、25、26 頁，Word／PDF 目錄、版號與履歷已核對。下一項為取得正式 DLL 後，以已知樣本核對各級回傳契約。[驗收與證據](docs/驗收報告.md)
+
+- 2026-11-29 第 4 項的矛盾辨識與封存通過。測試 DLL 雙機兩盤 40 筆逐幅回傳，新欄位 `PassGradeConflict` 可依盤號、相機與幅號追查，已核對監控、歷史與實存 TIFF。Windows Release x64 完整回歸含 T01～T05 通過，結束碼 0。下一步待確認兩種矛盾是否一律列逐幅 NG 並保存原圖；正式核心的合法回傳組合待 DLL。[案例與證據](docs/驗收報告.md)
+
+- 2026-11-29 大型配方啟拍延遲改善完成。交付版雙機 32 MiB 配方，模擬 DI 至 Snap 中位數從 221.4 ms 降至 44.8 ms，14 盤的 28 張 TIFF 逐像素相符。跨盤換版、異動拒收、逾時後樣板保護與 Release x64 Windows 完整回歸（T01～T05）皆通過。[逐盤量測與驗收](docs/驗收報告.md) · [完整回歸](docs/evidence/armed-recipe-20261129/windows.txt)。下一項為在目標 IPC 以實體 DI、Compare 與兩機曝光訊號核定首行時序及容許延遲；正式 DLL 的矛盾 Pass／Grade 契約待確認。
+
+- 2026-11-29 逐盤掃碼忙碌拒收與事件檔自動補寫通過。雙機 40 幅 WPF 實測 A、C 封存，B 拒收與下一次缺碼分別可查；鎖檔、程序退出、半行及重複補寫共四筆，各出現一次。Release x64 完整 Windows 回歸 T01～T05 通過（結束碼 0）。[驗收與證據](docs/驗收報告.md) · [手冊 v1.3](docs/AOI線掃描檢測站操作手冊.pdf) 第 17、24、33 頁已更新，Word 與 PDF 的 32 個目錄項目均核對。下一項建議量測並縮短大型配方從 DI 到啟拍的延遲；實體首行同步待實機。
+
+- 2026-11-29 完成[上機前風險抽查](docs/驗收報告.md)。雙機模擬重現忙碌拒收後沿用待掃條碼、事件檔暫時不可寫後缺少該筆拒收，另記錄配方附件對啟拍延遲的影響和矛盾 Pass／Grade 的現行輸出。下一項建議先處理逐盤掃碼的拒收與復歸；正式核心判定契約及實體首行時序仍待確認。
+
+- 2026-11-29 [圖解操作手冊](docs/AOI線掃描檢測站操作手冊.pdf) v1.2 書本版通過文件驗收。新增封面、三版更新履歷、兩頁可點選目錄。核對全冊 36 頁、32 個目錄項目與正文頁碼，原有的 47 張內文圖片均保留。[可編輯版](docs/AOI線掃描檢測站操作手冊.docx) · [驗收紀錄](docs/驗收報告.md)。下一項為取得正式 DLL 與設備後補錄實測操作。
+
+- 2026-11-28 更新[現場圖解操作手冊](docs/AOI線掃描檢測站操作手冊.pdf)與 [Word 版](docs/AOI線掃描檢測站操作手冊.docx)。前 14 頁用 38 個實際畫面局部、83 處編號標註帶操作，後 18 頁供查閱。Windows 離線雙機教學盤實際收到每機 10/10 幅，同一盤 6 列 × 10 行，已從歷史定位 CAM 2 並單步回放。Word 匯出、32 頁版面與書籤核對通過。[輸入、結果與證據](docs/驗收報告.md)。下一項為取得正式 DLL 與設備後補錄實物與實機訊號驗證。
+
+- 2026-11-28 完成 18 頁[現場操作手冊](docs/AOI線掃描檢測站操作手冊.pdf)與[可編輯版](docs/AOI線掃描檢測站操作手冊.docx)，含五個頁面、雙機入門、相鄰刮傷範例、相機與共用米輪調機、復原與交班。已用 Word 開啟、匯出 PDF，核對 18 個章節書籤、頁次與 9 張圖。目前程式最近一次完整 Windows 回歸（T01～T05）通過；本次變更為文件。下一項為取得正式 DLL 及現場設備後補錄實圖檢出、時序與復原結果。
+
+- 2026-11-28 同片相鄰雙刮傷的測試 DLL 與獨立歷史查閱專項通過。補判以原幅的相反順序回傳，歷史逐筆選取與切回第一筆時，各層均圈住 67 個正確像素，最終兩筆。已修正快速選取後立刻放大的定位。標準 Release x64 完整 Windows 回歸含 T01～T05 通過，結束碼 0。下一項為用正式 DLL 與實物刮傷複驗相鄰輪廓精度。[逐筆截圖與實測](docs/驗收報告.md)
+
+- 2026-11-28 歷史刮傷明細已接上原圖、原幅、補判與雙色疊圖。重開獨立 Windows Release 程序依原盤號點 CAM 2 右格，四種模式與 12.8 倍放大專項通過，刮傷中心 TIFF (450,1130)、本體 (40,20)。原 TIFF 與機判紀錄逐位元組相同。同版 Windows Release x64 完整回歸含 T01～T05 通過，結束碼 0。下一項為使用正式核心及實圖複驗定位、輪廓精度。[驗收與重現步驟](docs/驗收報告.md)
+
+- 2026-11-28 雙色刮傷對照圖已由測試 DLL 實跑產生。CAM 2 第 2 列、第 1 行的一筆刮傷，在 550 行原幅及 1000 行補判都對回 TIFF (450,1130)、本體 (40,20)。獨立逐邊核對 67 個原圖像素，兩次各 80 條邊完全吻合。Windows Release x64 完整回歸含 T01～T05 通過。待正式 DLL 以實物刮傷複驗輪廓精度。[可分享的放大對照圖](docs/evidence/scratch-overlay-20261128/刮傷輪廓對照.png) · [重現步驟](docs/驗收報告.md)
+
+- 2026-11-28 主配方原幅高度改為 500／1000 行。WPF 專項兩盤、16384 像素全寬的五種 DLL 高度、舊歷史僅取像回放，以及 Release x64 完整回歸（含 T01～T05）通過，結束碼 0。原幅與補判輪廓逐點對回 TIFF。下一項為供應商交付正式輪廓 API 與配方，以實圖核對輪廓精度及支援的像素格式。[逐筆輪廓](docs/evidence/contour-heights-20261128/contours.json) · [回歸輸出](docs/evidence/contour-heights-20261128/windows.txt)
+
+- 2026-11-28 產品本體座標已接入逐筆缺陷來源。Windows 四盤專項與 Release x64 完整回歸（含 T01～T05）通過，結束碼 0。逐像素核對 TIFF、紅框四邊及原幅／補判，兩輪重開後每個盤號皆查得到。平移與旋轉時本體中心皆為 (40,20)，基準不可見時保留原圖框並顯示未知。下一項為取得正式 DLL 的逐枚定位基準及配方，以現場實圖確認軸向、比例與定位誤差。[四盤實測座標](docs/evidence/product-pose-20261128/coordinates.json) · [完整回歸](docs/evidence/product-pose-20261128/windows.txt)
+
+- 2026-11-28 歸屬待複核紅框已接上既有人工複判紀錄。相鄰 2 px 的兩筆觀測在獨立 Release 程序寫入、關閉、重開後查詢通過，原始 tray.json 與兩張 TIFF 逐位元組相同。Windows Release x64 完整回歸含 T01～T05 通過，結束碼 0。下一個離線候選項目為以測試 DLL 驗證同枚產品平移、旋轉後的產品本體座標。[實測人工結論](docs/evidence/ownership-review-20261128/review.json) · [完整回歸](docs/evidence/ownership-review-20261128/windows.txt)
+
+- 2026-11-28 雙機格間紅框與逐片多重異常專項、Windows Release x64 完整回歸（含 T01～T05）皆通過，結束碼 0。定位正常時每機 3 格依序 OK、NG、OK，各留 1 筆格間待複核。反轉刮傷與逾時的完成順序後，兩輪皆保留第 1 幅逾時、第 2 幅缺行及第 3、4 幅的一筆刮傷，下一盤於前盤結算前收完雙機影像。下一個離線候選項目為逐筆保存未歸屬紅框的人工複核結論；正式定位結果待 DLL。[六盤逐項紀錄](docs/evidence/slot-issues-20261128/cases.json) · [Windows 回歸](docs/evidence/slot-issues-20261128/windows.txt)
+
+- 2026-11-28 已完成逐機 X、Y 定位容差、跨格紅框複核及「已發現缺陷／未完成段別」顯示。九盤 WPF 專項與 Release x64 完整回歸（含 T01～T05）通過，結束碼 0。每輪監控與歷史各點選 486 格，18 張封存 TIFF 逐像素相符，兩頁均核對 16 筆未歸屬紅框。下一項為取得正式公開介面及配方，與現場實圖核對格線兩側的定位精度並決定各機量產容差，標示待 DLL／待實機。[九盤逐筆證據](docs/evidence/registration-20261128/observations.json) · [完整回歸](docs/evidence/registration-20261128/windows.txt)
+
+- 2026-11-28 已更新供應商版 DLL 介接需求，列出逐枚產品、逐區域與逐缺陷回傳欄位，以及送檢圖、相機 TIFF、產品本體三套座標。讀取文件內的四列驗收數據，按正反變換與矩形四角重算，共 16 項幾何對照通過。下一項為供應商確認公開 API 欄位、產品定位基準、允許角度與容差，提供正式配方及對照實圖；狀態為待 DLL。[供應商介接需求](docs/檢測DLL供應商介接需求.md)
+
+- 2026-11-28 測試 DLL 的 500 行原幅與 1,000 行補判刮傷去重通過。三盤結算為 1、2、2 筆，含外框重疊 1 像素且反序回傳；WPF 依盤號重開三盤，五筆刮傷均查到各自的兩次實際送檢來源。Release x64 完整回歸含 T01～T05，結束碼 0。下一項為用正式 DLL、配方與鄰近刮傷實圖複驗框偏移及計數待確認的情形。[驗收報告](docs/驗收報告.md) · [逐筆來源](docs/evidence/seam-scratches-20261128/scratch-sources.csv) · [Windows 回歸](docs/evidence/seam-scratches-20261128/windows.txt)
+
+- 2026-11-28 頭尾跨幅補判已接入 Release x64 主程式。測試 DLL 的 1,000 行逐像素對照、同幅前片尾／後片頭、找不到時 ERROR 待複核，以及上一盤等待時下一盤封存均通過。修正舊單幅觀測的缺陷幅號相容問題後，同版 Windows 完整回歸結束碼 0，含 T01～T05、WPF 配方儲存重開、監控與歷史逐格查閱。下一項為取得正式 DLL 的逐區段別回傳及調機模板，驗證全寬兩幅合圖、各機辨識範圍與現場節拍。[逐片紀錄](docs/evidence/seam-review-20261128/slots.csv) · [Windows 回歸](docs/evidence/seam-review-20261128/windows.txt)
+
+- 2026-11-28 三機全尺寸 DLL 故障隔離兩輪通過。每種故障固定每 12 秒觸發三盤，合計 12 盤、1440 幅、36 張 TIFF 的解碼像素核對通過。複驗送圖 P95 為 5.50／5.03 ms，全組私有記憶體取樣峰值為 7.24／7.72 GiB。原尺寸故障案例與 Windows Release x64 完整回歸（含 T01～T05）通過。下一項為取得正式範本、DLL 與現場分幅，在目標 IPC 重測實際運算、記憶體及連續進盤。[複驗量測](docs/evidence/dll-isolation-full-20261128/summary.csv) · [驗收與逐盤資料](docs/驗收報告.md)
+
+- 2026-11-28 三機故障隔離與 Windows Release x64 T01～T05 完整回歸通過。獨立 AoiStation.exe 完成卡死與 FailFast 各兩盤，480 次進入 DLL、12 張 TIFF 逐像素一致。兩次均從歷史查回 A 盤 CAM 2 第 39 幅。卡死案例的 B 盤在 A 逾時前 16.6 秒已保存。單實例與 3／6／9 個實例耐久工具亦重跑通過。下一項為取得正式 IntegrationTemplate、DLL 及已知全寬分幅，接入正式工作程序並在目標 IPC 複驗。[專項結果](docs/evidence/dll-isolation-20261128/results.txt) · [Windows 回歸](docs/evidence/dll-isolation-20261128/windows.txt)
+
+- 2026-11-28 三機 DLL 並行與 AOI 客戶端故障處理通過。每機 1／2／3 個實例，各組共 100000 次，兩輪共 600000 次正常呼叫均零異常。每輪另注入的 18 次異常逐筆對回相機、實例、呼叫序號與時間。九實例中單一永久等待也能定位。Windows Release x64 完整回歸（T01～T05）、故障實例退役及 WPF 歷史查閱通過。下一項為取得正式範本、DLL、配方與已知全寬 OK／NG 分幅，在現場 IPC 重測並行上限、記憶體與原生故障隔離。[比較數據](docs/evidence/dll-parallel-20261128/comparison.csv) · [逐筆異常](docs/evidence/dll-parallel-20261128/control-9/anomalies.jsonl) · [Windows 回歸](docs/evidence/dll-parallel-20261128/windows.txt)
+
+- 2026-11-28 DLL 重複呼叫耐久工具離線驗收通過。Windows PowerShell 5.1 以同一個測試 Inspector 完成 100000 次 InspectRaw，指定的 5 次異常逐筆吻合，異常率 0.005%，最長連續 2 次。另通過零異常、逾時兼錯誤去重、工作程序退出、永久等待及正式模式防混用。AOI Windows T01～T05 回歸通過。下一項為取得正式範本、DLL、配方及已知 OK／NG 原始分幅，接上範本的密碼與影像初始化後重跑。[使用方式](Tools/DllEndurance/README.md) · [逐筆異常](docs/evidence/dll-endurance-20261128/anomalies.jsonl)
+
+- 2026-11-28 取像緩衝交還與拒收原因已完成離線驗收。CAM 1 卡住 1200 ms 時，CAM 2／3 三次均在 10 ms 內返回。標準 Release x64 的 Windows T01～T05、設備入口固定 12 秒觸發、三機全尺寸慢磁碟壓測皆通過。30 次觸發受理 24 盤，72 張 TIFF 的輸入、解碼與封存指紋相同，6 次拒收各有流水號及駐留盤數 2/2 的紀錄。下一項為在目標 IPC 以實際 Sapera 緩衝重用、Trash 計數與磁碟速度複驗硬體節拍。[完整驗收](docs/驗收報告.md) · [逐次觸發](docs/evidence/capture-handoff-20261128/soak-offers.csv)
+
+- 2026-11-28 歷史原圖指紋及主配方搬移已完成。Windows Release x64 專項、完整回歸（T01～T05）、三機全尺寸與慢磁碟驗收均通過。移走 A 後三機使用 B 的參數與樣板；同尺寸錯圖被攔截，舊盤無指紋明示來源未驗證。慢磁碟壓測受理 24/30 盤，72 張 TIFF 的輸入、解碼像素與盤內指紋一致。下一個可離線處理的項目為模擬一機寫盤阻塞，量測其他相機交還緩衝區的時間。[操作與驗收](docs/驗收報告.md) · [Windows](docs/evidence/archive-identity-20261128/windows.txt) · [慢磁碟對帳](docs/evidence/archive-identity-20261128/soak-fingerprints.csv)
+
 - 2026-11-28 已從完整備份還原 `offline-r2-20261128`（`0d219b1`）並獨立建置。Windows T01～T05、四種程序中斷復原、三機全尺寸跨盤、歷史回放及四項大圖測試通過。慢磁碟首輪因最後一次觸發時仍滿載而失敗；同版同條件複測通過，24 盤、72 張 TIFF 像素一致，6 次拒收全可查，恢復階段 10/10。下一項為用正式 DLL 在目標 IPC 量測每機三實例的吞吐量，另依現場程序驗證雙機首行、DI 脈寬與實體斷電復原。[還原與分項證據](releases/offline-r2-20261128/README.md) · [驗收報告](docs/驗收報告.md)
 
 - 2026-11-28 每機 1～3 幅、三機最多 9 幅及跨盤輪流送檢已通過 Windows Release x64 完整回歸（含 T01～T05）。全尺寸兩盤測試及複跑均為結束碼 0：A 的第 38、39 幅仍在運算時，三機均已開始 B 的第 1 幅；每次核對 240 幅及六張 TIFF 像素。設備入口用模擬 DI 驗證兩次拍攝、兩個盤號及 160 筆回傳。下一項為用正式 DLL 及目標 IPC 驗證九個獨立實例、量產節拍與容量。[驗收與重跑](docs/驗收報告.md) · [Windows 回歸](docs/evidence/per-camera-overlap-20261128/windows-regression.txt) · [全尺寸複跑](docs/evidence/per-camera-overlap-20261128/full-size-repeat.txt)

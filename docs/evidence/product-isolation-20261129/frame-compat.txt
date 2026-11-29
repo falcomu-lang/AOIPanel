@@ -1,0 +1,3 @@
+Evidence C:\Users\falcomu\Documents\Codex\程式撰寫 專案資料夾\現場使用的檢測軟體\TestRuns\frame-product-compat
+PASS ISOLATION hang AOI PID 35080, child 4356, A=20261129-082709-053-defbd92d5f4b44fb87a2d7d91d7d80d7, B=20261129-082718-217-69cb5817e853405fac2d8040030f83b4, fault=檢測回傳逾時, worker=127ebca885034afd870da1035fb9a085 call=114; 240 distinct submissions, 6 pixel-exact TIFFs, history by tray, normal exit, zero children.
+PASS ISOLATION crash AOI PID 2108, child 9616, A=20261129-082753-691-f60d78b52c6b4919b8e0800c90d9769b, B=20261129-082802-631-d96f7b5b83214e558508f7e42de52ca2, fault=檢測工作程序中斷 PID 9616，退出碼 0x80131623, worker=7ca3bdf00ebd45e19ae652865041648f call=114; 240 distinct submissions, 6 pixel-exact TIFFs, history by tray, normal exit, zero children.

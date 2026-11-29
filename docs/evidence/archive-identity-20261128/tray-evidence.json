@@ -1,0 +1,79 @@
+{
+  "tray": "20261128-084419-496-26f9e6d6f20a4c5f9e2cd501ef228c9c",
+  "columns": 9,
+  "rows": 10,
+  "cameras": [
+    {
+      "camera": 1,
+      "TIFF": "CAM1.tif",
+      "pixelSha256": "2E8040E77DD8FBCBB4E25D9CF90C1C0926DA15BC808931ABA4BB6EDAB9937A70",
+      "recipeSha256": "8C3ACC2DAC41EB0FF879668C8DC03FD35A518C49D0C667FAB1591B241F8827F5",
+      "parameters": [
+        {
+          "path": "C:\\Users\\falcomu\\Documents\\Codex\\程式撰寫 專案資料夾\\現場使用的檢測軟體\\TestRuns\\identity-20261128-084417207\\portable-B\\參數\\CAM1\\頭.json",
+          "contents": {
+            "stage": "頭.json",
+            "version": "B",
+            "camera": 1
+          }
+        },
+        {
+          "path": "C:\\Users\\falcomu\\Documents\\Codex\\程式撰寫 專案資料夾\\現場使用的檢測軟體\\TestRuns\\identity-20261128-084417207\\portable-B\\參數\\CAM1\\尾.json",
+          "contents": {
+            "stage": "尾.json",
+            "version": "B",
+            "camera": 1
+          }
+        }
+      ]
+    },
+    {
+      "camera": 2,
+      "TIFF": "CAM2.tif",
+      "pixelSha256": "C99C440526C7F1BF60A9D74E54C68CC1B0CA7DE947E7454E2E78BDE9D01A4B93",
+      "recipeSha256": "6D5E0B4BE5272E0E7A51BD2191A2E5379972E115D32B210CD71AB49B0D07A952",
+      "parameters": [
+        {
+          "path": "C:\\Users\\falcomu\\Documents\\Codex\\程式撰寫 專案資料夾\\現場使用的檢測軟體\\TestRuns\\identity-20261128-084417207\\portable-B\\參數\\CAM2\\頭.json",
+          "contents": {
+            "stage": "頭.json",
+            "version": "B",
+            "camera": 2
+          }
+        },
+        {
+          "path": "C:\\Users\\falcomu\\Documents\\Codex\\程式撰寫 專案資料夾\\現場使用的檢測軟體\\TestRuns\\identity-20261128-084417207\\portable-B\\參數\\CAM2\\中.json",
+          "contents": {
+            "stage": "中.json",
+            "version": "B",
+            "camera": 2
+          }
+        },
+        {
+          "path": "C:\\Users\\falcomu\\Documents\\Codex\\程式撰寫 專案資料夾\\現場使用的檢測軟體\\TestRuns\\identity-20261128-084417207\\portable-B\\參數\\CAM2\\尾.json",
+          "contents": {
+            "stage": "尾.json",
+            "version": "B",
+            "camera": 2
+          }
+        }
+      ]
+    },
+    {
+      "camera": 3,
+      "TIFF": "CAM3.tif",
+      "pixelSha256": "C34026E77D3C6180BFE91C6526DECA0DB8C54FE2A1CC7CB0F1BB153BA536D48A",
+      "recipeSha256": "B38AE1FADC582ADD2C3ED89AB8082CC103684DB25C53F689A1DB5501BE7C8B32",
+      "parameters": [
+        {
+          "path": "C:\\Users\\falcomu\\Documents\\Codex\\程式撰寫 專案資料夾\\現場使用的檢測軟體\\TestRuns\\identity-20261128-084417207\\portable-B\\參數\\CAM3\\全幅.json",
+          "contents": {
+            "stage": "全幅.json",
+            "version": "B",
+            "camera": 3
+          }
+        }
+      ]
+    }
+  ]
+}

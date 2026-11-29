@@ -109,9 +109,10 @@ namespace AoiStation
         // Serialize camera callbacks and stop, but let status readers run while a strip is delivered.
         readonly object delivery=new object();
         readonly object stopping=new object();
-        bool devicesStopped;
+        volatile bool devicesStopped;
         readonly object gate=new object();
         readonly ICaptureRig rig;
+        CaptureInbox inbox;
         readonly DeviceProfile profile;
         readonly int[] received=new int[3];
         readonly bool[] edges=new bool[3];
@@ -136,7 +137,7 @@ namespace AoiStation
         public DeviceTransport(ICaptureRig rig,DeviceProfile profile,int idleTimeoutMs=0)
         {
             this.rig=rig;this.profile=Json.Copy(profile);timeoutOverride=idleTimeoutMs;
-            rig.FrameTrigger+=Edge;rig.Strip+=Receive;rig.Fault+=Fail;
+            rig.FrameTrigger+=Edge;rig.Strip+=OnStrip;rig.Fault+=Fail;
             if(rig is IBurstRig burst)burst.SensorEdge+=SensorStart;
         }
         public void Arm(Layout layout,InputCamera[] cameras)
@@ -163,6 +164,19 @@ namespace AoiStation
         public void Start(string clockMode)
         {
             if(encoderClock)rig.OpenWheel(profile.Wheel);
+            if(rig is IOwnedCaptureStrips)
+            {
+                var bytes=new long[3];var entries=new int[3];
+                foreach(int camera in active)
+                {
+                    int i=camera-1;
+                    int rows=IsBurst?frameHeight:height;
+                    int step=Raster.Mono8StripRows(widths[i]);
+                    bytes[i]=Math.Max(32L<<20,(long)widths[i]*rows);
+                    entries[i]=Math.Max(128,3+(rows-1)/step);
+                }
+                inbox=new CaptureInbox(bytes,entries,Fail);
+            }
             lock(gate)
             {
                 starting=true;clockZero=Milliseconds();sessionStart=DateTimeOffset.Now.ToString("yyyy-MM-dd HH:mm:ss.fff zzz");
@@ -194,6 +208,22 @@ namespace AoiStation
             }
             long tick=System.Diagnostics.Stopwatch.GetTimestamp();
             var edgeTime=DateTimeOffset.Now;
+            if(inbox!=null)
+            {
+                if(CanPost(camera))inbox.Post(camera,0,"共用盤觸發",()=>SharedEdge(camera,tick,edgeTime));
+            }
+            else SharedEdge(camera,tick,edgeTime);
+        }
+        bool CanPost(int camera)
+        {
+            lock(gate)
+            {
+                if(starting && !running)Fail("相機尚未全部備妥即收到取像通知");
+                return !devicesStopped && running && fault==null && active.Contains(camera);
+            }
+        }
+        void SharedEdge(int camera,long tick,DateTimeOffset edgeTime)
+        {
             lock(delivery)
             {
                 try
@@ -222,13 +252,20 @@ namespace AoiStation
                         lock(gate)Signal(Milliseconds(),CycleLabel+"共用觸發遭拒　"+ex.Message);
                     }
                     open=true;
+                    if(Fault!=null)return;
                     if(!discard)PresetWheel(Recorder);
                     foreach(var part in early)Deliver(part.Item1,part.Item2,part.Item3);
                     early.Clear();
                 }catch(Exception ex){Fail(ex.Message);}
             }
         }
-        void Receive(int camera,int offset,Raster pixels)
+        void OnStrip(int camera,int offset,Raster pixels)
+        {
+            long tick=System.Diagnostics.Stopwatch.GetTimestamp();
+            if(inbox==null){Receive(camera,offset,pixels,tick);return;}
+            if(CanPost(camera))inbox.Post(camera,pixels?.Bytes.LongLength??0,"起行 "+offset,()=>Receive(camera,offset,pixels,tick));
+        }
+        void Receive(int camera,int offset,Raster pixels,long tick)
         {
             lock(delivery)
             {
@@ -245,9 +282,8 @@ namespace AoiStation
                         received[i]+=pixels.Height;
                         if(!IsBurst && (offset==0 || received[i]==height))
                         {
-                            long timestamp=System.Diagnostics.Stopwatch.GetTimestamp();
-                            if(offset==0)sharedFirst[i]=timestamp;
-                            if(received[i]==height)sharedLast[i]=timestamp;
+                            if(offset==0)sharedFirst[i]=tick;
+                            if(received[i]==height)sharedLast[i]=tick;
                             Recorder?.SharedObservation(camera,null,sharedFirst[i],sharedLast[i]);
                         }
                         lastActivity[i]=Milliseconds();ObserveRows(camera,offset,pixels.Height,lastActivity[i]);
@@ -275,6 +311,7 @@ namespace AoiStation
         }
         internal void CheckTimeout()
         {
+            if(inbox!=null && inbox.Busy)return;
             // A synchronous journal write is still servicing the callback. Poll again
             // on the next tick instead of treating that time as a missing camera signal.
             if(!System.Threading.Monitor.TryEnter(delivery))return;
@@ -304,6 +341,7 @@ namespace AoiStation
         }
         void StopDevices()
         {
+            inbox?.Dispose();
             lock(delivery)
             {
                 bool cancelled;
@@ -313,7 +351,7 @@ namespace AoiStation
                     if(running){foreach(int id in active)CommitLine(id-1);Signal(Milliseconds(),"停止取像");}
                     pendingBurst=false;running=false;early.Clear();
                 }
-                if(cancelled)BusyTrigger?.Invoke(StartDescription+"：取像器停止，尚未開盤");
+                if(cancelled)BusyTrigger?.Invoke(BurstCode,StartDescription+"：取像器停止，尚未開盤");
             }
             try
             {
@@ -331,6 +369,6 @@ namespace AoiStation
                 }
             }
         }
-        public void Dispose(){if(rig is IBurstRig burst)burst.SensorEdge-=SensorStart;rig.FrameTrigger-=Edge;rig.Strip-=Receive;rig.Fault-=Fail;rig.Dispose();}
+        public void Dispose(){inbox?.Dispose();if(rig is IBurstRig burst)burst.SensorEdge-=SensorStart;rig.FrameTrigger-=Edge;rig.Strip-=OnStrip;rig.Fault-=Fail;rig.Dispose();}
     }
 }

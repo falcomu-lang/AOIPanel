@@ -1,0 +1,8 @@
+Evidence C:\Users\falcomu\Documents\Codex\程式撰寫 專案資料夾\現場使用的檢測軟體\TestRuns\handoff-release-20261128-094258229\soak
+Monitor 0: max completed refresh gap 713 ms, 340 updates with partial frame counts
+Phase 0: accepted 10/10; max CAM1/2/3 call 792/675/737 ms; max UI pulse gap 601 ms; sampled resident 2, private 8756.3 MiB
+Monitor 1: max completed refresh gap 236 ms, 227 updates with partial frame counts
+Phase 1: accepted 5/10; max CAM1/2/3 call 360/365/360 ms; max UI pulse gap 207 ms; sampled resident 2, private 4997.6 MiB
+Monitor 2: max completed refresh gap 203 ms, 272 updates with partial frame counts
+Phase 2: accepted 9/10; max CAM1/2/3 call 341/329/310 ms; max UI pulse gap 218 ms; sampled resident 2, private 5498.0 MiB
+PASS SOAK: 30 fixed-time offers, 24 accepted trays, 72 byte-verified 16384x20000 TIFFs; all rejected offers logged, queue drained.

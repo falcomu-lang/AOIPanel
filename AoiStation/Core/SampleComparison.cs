@@ -44,8 +44,8 @@ namespace AoiStation
         }
         internal Raster SampleImage(StandardSample sample,Tray source,CameraRecord c)
         {
-            var image=Original(source,c);
-            if(PixelHash(image)!=sample.Pixels[c.Id.ToString()])throw new InvalidDataException("CAM "+c.Id+" 原圖像素與標準樣本不符");
+            var image=Original(source,c,out var hash);
+            if((hash??PixelHash(image))!=sample.Pixels[c.Id.ToString()])throw new InvalidDataException("CAM "+c.Id+" 原圖像素與標準樣本不符");
             return image;
         }
         void ValidateVersion(StandardSample sample,Tray src,Tray run)
@@ -75,7 +75,7 @@ namespace AoiStation
             pending.Remove(row.Raw);
             return f;
         }
-        static string Status(Tray t, FrameInspection f,bool gap)=>gap?"缺行":f!=null?f.Verdict:t.CaptureOnly?"未檢測":t.FrameOnly?"缺少回傳":"無逐幅判定";
+        static string Status(Tray t, FrameInspection f,bool gap)=>gap?"缺行":f!=null?f.DisplayVerdict:t.CaptureOnly?"未檢測":t.FrameOnly?"缺少回傳":"無逐幅判定";
         static IEnumerable<string> Boxes(FrameInspection f)=>f.Outcome.Defects.Select(d=>Json.Write(new{d.Kind,d.Bounds})).OrderBy(x=>x,StringComparer.Ordinal);
         internal List<ComparisonFrame> CompareRuns(string sampleId,string aId,string bId)
         {

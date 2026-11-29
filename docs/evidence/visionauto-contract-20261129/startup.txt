@@ -1,0 +1,5 @@
+Evidence C:\Users\falcomu\Documents\Codex\程式撰寫 專案資料夾\現場使用的檢測軟體\TestRuns\visionauto-contract-20261129-091744904
+PASS WPF VisionAuto offline opened without password; queried both frames 20261129-091755-399-f5ccd1a79a6d4e44a9b05f4ebedff52b
+PASS WPF VisionAuto staged opened without password; queried both frames 20261129-091755-399-f5ccd1a79a6d4e44a9b05f4ebedff52b
+PASS WPF VisionAuto monitor trigger 20261129-091800-749-425cef9fddce47128ee295080d0fbed0, first frame OK, second NG at TIFF y=453
+PASS WPF VisionAuto app opened without password; queried both frames 20261129-091755-399-f5ccd1a79a6d4e44a9b05f4ebedff52b

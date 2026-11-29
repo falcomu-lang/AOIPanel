@@ -21,17 +21,21 @@ namespace AoiStation
         readonly SaperaSource source;
         readonly Func<TriggerSettings> next;
         readonly object gate=new object();
-        TriggerSettings armed;
-        string rejection,pendingCode;
-        internal bool NeedsCode { get {lock(gate)return armed!=null && armed.ScanEachTray && pendingCode==null;} }
+        volatile TriggerSettings armed;
+        RecipePackages.ArmedRecipes armedRecipes;
+        readonly object codeGate=new object();
+        string rejection,pendingCode,rescan;
+        internal string RescanNotice {get {lock(codeGate)return rescan;}}
+        internal bool NeedsCode { get {lock(codeGate)return armed?.ScanEachTray==true && pendingCode==null;} }
         internal void RegisterCode(string value)
         {
-            lock(gate)
+            lock(codeGate)
             {
                 if(armed==null || !armed.ScanEachTray)throw new InvalidOperationException("請先啟動逐盤掃碼");
                 if(string.IsNullOrWhiteSpace(value))throw new InvalidOperationException("請輸入盤號");
                 if(pendingCode!=null)throw new InvalidOperationException("已有待觸發盤號 "+pendingCode);
                 pendingCode=value.Trim();
+                rescan=null;
             }
         }
         public SaperaSession(Station station,ISaperaTransport transport,int cameras,Func<TriggerSettings> next)
@@ -39,15 +43,26 @@ namespace AoiStation
             this.station=station;this.transport=transport;this.next=next;
             source=new SaperaSource(station,cameras);
             transport.Triggered+=Trigger;transport.Lines+=source.Lines;transport.Watermark+=source.Advance;
-            if(transport is DeviceTransport device)device.BusyTrigger+=RejectBusy;
+            if(transport is DeviceTransport device){device.TakeBurstCode=TakeCode;device.BusyTrigger+=RejectBusy;}
         }
-        void RejectBusy(string reason){station.Rejected(null,reason);}
+        string TakeCode(bool busy)
+        {
+            lock(codeGate)
+            {
+                if(armed?.ScanEachTray!=true)return armed?.ExternalId;
+                var tag=pendingCode;
+                pendingCode=null;
+                if(busy && tag!=null)rescan="盤號 "+tag+" 遭拒收，請重新掃描現場盤號";
+                return tag;
+            }
+        }
+        void RejectBusy(string tag,string reason){station.Rejected(tag,reason+(armed?.ScanEachTray==true?"；請重新掃描現場盤號":""));}
         void Trigger(TriggerBoundary[] evidence)
         {
             lock(gate)
             {
-                string tag=armed?.ScanEachTray==true?pendingCode:armed?.ExternalId;
-                pendingCode=null;
+                var device=transport as DeviceTransport;
+                string tag=device?.IsBurst==true?device.BurstCode:TakeCode(false);
                 string error=armed==null?rejection??"尚未備妥取像器":
                     armed.ScanEachTray && tag==null?"缺少本盤條碼":null;
                 if(error!=null)
@@ -55,8 +70,7 @@ namespace AoiStation
                     source.Reject(evidence,error,tag);
                     throw new InvalidOperationException(error);
                 }
-                var device=transport as DeviceTransport;
-                string trayId=source.TriggerWithTrace(armed.Layout,armed.Cameras,evidence,armed.CaptureOnly,tag,device?.Recorder);
+                string trayId=source.TriggerWithTrace(armed.Layout,armed.Cameras,evidence,armed.CaptureOnly,tag,device?.Recorder,armedRecipes);
                 device?.IdentifyTray(trayId);
             }
         }
@@ -67,15 +81,31 @@ namespace AoiStation
                 armed=null;
                 try
                 {
-                    armed=Prepare(next());
-                }catch(Exception ex){rejection=ex.Message;throw;}
+                    ReplaceNext(next());
+                }catch(Exception ex){ClearArmed();rejection=ex.Message;throw;}
             }
         }
         internal void ReplaceNext(TriggerSettings config)
         {
-            lock(gate)armed=Prepare(config);
+            lock(gate)
+            {
+                var candidate=new RecipePackages.ArmedRecipes();
+                TriggerSettings settings;
+                try {settings=Prepare(config,candidate);}
+                catch {candidate.Dispose();throw;}
+                var previous=armedRecipes;
+                armedRecipes=candidate;
+                armed=settings;
+                previous?.Dispose();
+            }
         }
-        TriggerSettings Prepare(TriggerSettings cfg)
+        void ClearArmed()
+        {
+            armed=null;
+            armedRecipes?.Dispose();
+            armedRecipes=null;
+        }
+        TriggerSettings Prepare(TriggerSettings cfg,RecipePackages.ArmedRecipes candidate)
         {
             var layout=cfg.Layout.ForInputs(cfg.Cameras);
             var cameras=cfg.Cameras.Select((c,i)=>
@@ -83,8 +113,9 @@ namespace AoiStation
                 try
                 {
                     var recipe=c.Resolve(layout,i);
-                    RecipePackages.Pin(recipe,station.Store.Root);
-                    if(!cfg.CaptureOnly)station.ValidateDetectorRecipe(layout.CameraId(i),recipe);
+                    RecipePackages.Pin(recipe,station.Store.Root,candidate);
+                    if(!cfg.CaptureOnly)station.ValidateDetectorRecipe(layout.CameraId(i),recipe,layout.ProductRules?.Enabled==true);
+                    candidate.AddCamera(layout.CameraId(i),recipe);
                     return new InputCamera{CameraId=layout.CameraId(i),Width=c.Width,Format=c.Format,Archived=recipe};
                 }catch(Exception ex){throw new InvalidDataException("CAM "+layout.CameraId(i)+" "+ex.Message,ex);}
             }).ToArray();
@@ -100,9 +131,13 @@ namespace AoiStation
             finally
             {
                 transport.Triggered-=Trigger;transport.Lines-=source.Lines;transport.Watermark-=source.Advance;
-                if(transport is DeviceTransport device)device.BusyTrigger-=RejectBusy;
+                if(transport is DeviceTransport device){device.BusyTrigger-=RejectBusy;device.TakeBurstCode=null;}
                 try {foreach(var id in source.OpenTrays)station.Seal(id,(transport as DeviceTransport)?.Fault??"取像器停止，尚無完整行證據");}
-                finally {transport.Dispose();}
+                finally
+                {
+                    try {transport.Dispose();}
+                    finally {lock(gate)ClearArmed();}
+                }
             }
         }
     }

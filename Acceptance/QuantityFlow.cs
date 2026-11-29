@@ -32,7 +32,11 @@ namespace Acceptance
             var detector=new Detector {Answer=job=>{
                 var reply=Empty(job);
                 foreach(int position in present)
-                    reply.Regions.Add(new Region {Stage="Full",Bounds=new Box {X=10+(position-1)%2*60,Y=100+(position-1)/2*2500,W=12,H=15}});
+                {
+                    int y=100+(position-1)/2*2500-job.SendStart;
+                    if(y>=0 && y+15<=job.Pixels.Height)
+                        reply.Regions.Add(new Region {Stage="Full",Bounds=new Box {X=10+(position-1)%2*60,Y=y,W=12,H=15}});
+                }
                 return reply;
             }};
             var station=new Station(new Archive(Fixture("QuantityUI")),detector);
@@ -45,9 +49,9 @@ namespace Acceptance
                 Page(w,1);w.ChooseFiles=(f,m)=>new[]{Path.Combine(dir,"單機4格預計3片.json")};Press(w,"OpenMasterButton");
                 Page(w,0);w.ChooseFiles=(f,m)=>new[]{Path.Combine(dir,"CAM1.tif")};Press(w,"ImagesButton");
                 Pump(()=>Ui<Button>(w,"TriggerButton").IsEnabled,"四格就緒");
-                Page(w,1);Ui<TextBox>(w,"FrameHeight").Text="4999";Page(w,0);
+                Page(w,1);Ui<ComboBox>(w,"FrameHeight").SelectedItem=500;Page(w,0);
                 Check(!Ui<Button>(w,"TriggerButton").IsEnabled && Ui<TextBlock>(w,"NextReady").Text.Contains("5000"),"尺寸錯誤未擋住");
-                Page(w,1);Ui<TextBox>(w,"FrameHeight").Text="5000";Page(w,0);
+                Page(w,1);Ui<ComboBox>(w,"FrameHeight").SelectedItem=1000;Page(w,0);
                 w.ChooseFiles=(f,m)=>new[]{Path.Combine(root,"missing-image.tif")};Press(w,"ImagesButton");
                 Pump(()=>Ui<TextBlock>(w,"NextReady").Text.Contains("原圖載入失敗"),"更換原圖失敗");
                 Check(!Ui<Button>(w,"TriggerButton").IsEnabled,"換圖失敗沿用舊圖");

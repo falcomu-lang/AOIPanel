@@ -16,7 +16,11 @@ namespace AoiStation
         public string Note {get;set;}
         public string At {get;set;}
         public string Reviewer {get;set;}
-        public override string ToString() => Status+"　"+Source+"　("+Bounds.X+", "+Bounds.Y+") "+Bounds.W+" × "+Bounds.H+"　"+Note;
+        public int? AssignedRow {get;set;}
+        public int? AssignedColumn {get;set;}
+        internal bool IsOwnership => Key?.Contains("/unassigned/")==true;
+        internal string Conclusion => Status+(AssignedRow.HasValue?"　CAM "+Camera+"　整盤第 "+AssignedColumn+" 列、第 "+AssignedRow+" 行":"");
+        public override string ToString() => Conclusion+"　"+Source+"　("+Bounds.X+", "+Bounds.Y+") "+Bounds.W+" × "+Bounds.H+"　"+Note;
     }
 
     public sealed class ReviewLog
@@ -40,7 +44,7 @@ namespace AoiStation
     {
         internal static string PixelHash(Raster image)
         {
-            using(var sha=SHA256.Create())return BitConverter.ToString(sha.ComputeHash(image.Bytes)).Replace("-","");
+            using(var sha=new SHA256Cng())return BitConverter.ToString(sha.ComputeHash(image.Bytes)).Replace("-","");
         }
         string ManifestHash(string id)
         {
@@ -70,12 +74,31 @@ namespace AoiStation
         internal static string FrameBoxKey(int cam,FrameInspection f,int index)=>cam+"/frame/"+f.RawStart+"/"+index;
         internal static string SlotBoxKey(Slot s,int index)=>s.Camera+"/slot/"+s.Row+"/"+s.Column+"/"+index;
         internal static string PresenceKey(Slot s)=>s.Camera+"/presence/"+s.Row+"/"+s.Column;
+        // Per-camera observations are append-only and retain their order in the immutable tray manifest.
+        internal static string OwnershipKey(int camera,int index)=>camera+"/unassigned/"+index;
+        internal HumanMark SaveOwnership(string id,int index,UnassignedObservation observed,Slot assigned,string reviewer,string note)
+        {
+            var tray=Read(id);
+            var camera=tray.Cameras.Single(c=>c.Id==observed.Camera);
+            var original=index>=0 && index<camera.Unassigned.Count?camera.Unassigned[index]:null;
+            if(original==null || Json.Write(original)!=Json.Write(observed) || camera.Image==null)
+                throw new InvalidDataException("待複核紅框與該盤封存的觀測不符");
+            if(assigned!=null && (assigned.Camera!=camera.Id || !tray.Slots.Any(s=>s.Camera==camera.Id &&
+                s.Row==assigned.Row && s.Column==assigned.Column)))
+                throw new InvalidDataException("請選擇此相機在該盤的片位");
+            if(string.IsNullOrWhiteSpace(reviewer))throw new InvalidDataException("請輸入複核人員");
+            var mark=new HumanMark{Key=OwnershipKey(camera.Id,index),Camera=camera.Id,Bounds=original.Bounds,
+                Source="觀測 "+(index+1)+"　"+original,Status=assigned==null?"無法確認":"人工指定片位",
+                AssignedRow=assigned?.Row,AssignedColumn=assigned?.Column,Reviewer=reviewer.Trim(),Note=note?.Trim()??""};
+            return AppendMark(id,mark);
+        }
 
         internal void SaveMark(string id,HumanMark mark)
         {
             var tray=Read(id);var cam=tray.Cameras.Single(c=>c.Id==mark.Camera);
             if(mark.Bounds==null || !mark.Bounds.Inside(cam.Width,tray.Config.TotalLines) || string.IsNullOrEmpty(mark.Key))
                 throw new InvalidDataException("複判狀態或原圖座標無效");
+            if(mark.IsOwnership)throw new InvalidDataException("請在歸屬待複核紅框視窗儲存人工結論");
             bool presence=mark.Key.Contains("/presence/");
             if(presence)
             {
@@ -89,22 +112,37 @@ namespace AoiStation
                 throw new InvalidDataException("複判狀態無效");
             if(cam.Spans.Any(s=>s.Issue!=null && s.Start<mark.Bounds.End && s.Start+s.Count>mark.Bounds.Y))
                 throw new InvalidDataException("選取範圍包含缺行，請改選有影像證據的區域");
+            var entry=Json.Copy(mark);entry.Reviewer=Environment.UserName;
+            AppendMark(id,entry);
+        }
+        HumanMark AppendMark(string id,HumanMark mark)
+        {
             using(var guard=new FileStream(FileFor(id,"review.lock"),FileMode.OpenOrCreate,FileAccess.Write,FileShare.None))
             {
                 var log=Reviews(id);
                 var last=log.Latest().FirstOrDefault(m=>m.Key==mark.Key);
                 if(last!=null && (last.Camera!=mark.Camera || Json.Write(last.Bounds)!=Json.Write(mark.Bounds)))
                     throw new InvalidDataException("複判目標已變更");
-                var entry=Json.Copy(mark);
-                entry.Reviewer=Environment.UserName;entry.At=DateTimeOffset.Now.ToString("o");
-                log.Changes.Add(entry);Publish(FileFor(id,"review.json"),log);
+                mark.At=DateTimeOffset.Now.ToString("o");
+                log.Changes.Add(mark);Publish(FileFor(id,"review.json"),log);
+                return mark;
             }
         }
         internal Raster Original(Tray t,CameraRecord cam)
         {
+            return Original(t,cam,out _);
+        }
+        Raster Original(Tray t,CameraRecord cam,out string hash)
+        {
             if(string.IsNullOrEmpty(cam.Image))throw new InvalidDataException("CAM "+cam.Id+" 沒有封存原圖");
+            string label="盤 "+t.Id+"　CAM "+cam.Id+"　";
+            if(t.RequiresImageFingerprint && string.IsNullOrEmpty(cam.PixelSha256))
+                throw new InvalidDataException(label+"封存原圖缺少像素指紋");
             var pixels=Raster.Load(FileFor(t.Id,cam.Image),cam.Format);
-            if(pixels.Width!=cam.Width || pixels.Height!=t.Config.TotalLines)throw new InvalidDataException("封存原圖尺寸不符");
+            if(pixels.Width!=cam.Width || pixels.Height!=t.Config.TotalLines)throw new InvalidDataException(label+"封存原圖尺寸不符");
+            hash=cam.PixelSha256==null?null:PixelHash(pixels);
+            if(!string.Equals(hash,cam.PixelSha256,StringComparison.OrdinalIgnoreCase))
+                throw new InvalidDataException(label+"原圖與封存指紋不符，請核對 "+cam.Image);
             return pixels;
         }
         internal StandardSample MakeSample(string id,string name)
@@ -114,9 +152,8 @@ namespace AoiStation
             var sample=new StandardSample{Name=name.Trim(),TrayId=id,ManifestHash=ManifestHash(id)};
             foreach(var c in tray.Cameras)
             {
-                string hash=PixelHash(Original(tray,c));
-                if(c.PixelSha256!=null && hash!=c.PixelSha256)throw new InvalidDataException("CAM "+c.Id+" 原圖與封存指紋不符");
-                sample.Pixels[c.Id.ToString()]=hash;
+                var pixels=Original(tray,c,out var hash);
+                sample.Pixels[c.Id.ToString()]=hash??PixelHash(pixels);
             }
             string path=FileFor(id,"standard.json");
             using(var guard=new FileStream(FileFor(id,"review.lock"),FileMode.OpenOrCreate,FileAccess.Write,FileShare.None))

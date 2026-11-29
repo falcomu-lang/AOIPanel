@@ -38,6 +38,7 @@ namespace Acceptance
             {
                 var frames=camera.Inspections.OrderBy(f=>f.Frame).ToArray();
                 Check(frames.Select(f=>f.Verdict).SequenceEqual(new[]{"OK","OK","NG","NG","NG"}),"逐幅 Pass／Error");
+                Check(frames.All(f=>f.PassGradeConflict==null),"正常組合被記為回傳矛盾");
                 Check(frames[1].Outcome.Grade=="WARN" && frames[2].Outcome.Grade=="REVIEW" && frames[4].Outcome.Error=="fixture error","原始回傳遺失");
                 var marked=frames[2];
                 Check(marked.SendStart+marked.Outcome.Defects.Single().Bounds.Y==1953 && marked.Outcome.ElapsedMs==12.5,"缺陷大圖座標／耗時");

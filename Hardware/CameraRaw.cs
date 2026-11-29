@@ -79,12 +79,7 @@ namespace CameraCaptureApp.Services
             if(!_buffers.GetAddress(index,out address))throw new IOException("無法取得取像緩衝區");
             try
             {
-                int step=Math.Max(1,Math.Min(256,4*1024*1024/width));
-                for(int y=0;y<height;y+=step)
-                {
-                    var image=Raster.CopyMono8(address,width,height,pitch,y,Math.Min(step,height-y));
-                    RawStrip?.Invoke(first+y,image);
-                }
+                Raster.DeliverMono8(address,width,height,pitch,first,RawStrip);
             }
             finally {_buffers.ReleaseAddress(index);}
         }
