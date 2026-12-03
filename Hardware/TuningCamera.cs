@@ -13,7 +13,8 @@ namespace AoiHardware
         readonly TuningResources reservations = new TuningResources();
         readonly CameraService service = new CameraService();
         volatile string error;
-        public string Start(CameraDevice camera, bool single)
+        public bool HasSignal => service.Status.HasSignal;
+        public void Connect(CameraDevice camera)
         {
             camera.Validate();
             var settings = camera.Parameters();
@@ -24,9 +25,17 @@ namespace AoiHardware
             // The maintenance session supplies its own line clock, independently of tray and wheel triggers.
             settings.TriggerMode = TriggerMode.Continuous;
             settings.ExternalFrameTriggerOneFrame = false;
-            service.CaptureFault += OnFault;
             service.ApplySettings(settings);
-            if (!service.Connect() || !service.Status.HasSignal) throw new IOException(service.Status.LastMessage);
+            if (!service.Connect()) throw new IOException(service.Status.LastMessage);
+        }
+        bool singleShot;
+        public string Start(bool single)
+        {
+            if (!HasSignal) throw new IOException("尚未偵測到相機訊號");
+            error = null;
+            service.CaptureFault -= OnFault;
+            service.CaptureFault += OnFault;
+            singleShot = single;
             service.BeginTuning();
             if (!(single ? service.CaptureFrame() : service.StartPreview())) throw new IOException(service.Status.LastMessage);
             return service.ReadFeatures();
@@ -35,7 +44,14 @@ namespace AoiHardware
         public Raster TakeLatest()
         {
             if (error != null) throw new IOException(error);
-            return service.TakeTuningFrame();
+            var frame = service.TakeTuningFrame();
+            if (frame != null && singleShot)
+            {
+                service.EndTuning();
+                service.Status.IsCaptureInProgress = false;
+                service.CaptureFault -= OnFault;
+            }
+            return frame;
         }
         public void Dispose()
         {

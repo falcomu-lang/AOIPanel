@@ -16,7 +16,10 @@ namespace Acceptance
         sealed class FaultingCamera : ITuningCamera
         {
             public bool Disposed;
-            public string Start(CameraDevice camera, bool single) { return "已連線"; }
+            public bool HasSignal {get;set;}
+            public int Connections, Starts;
+            public void Connect(CameraDevice camera) { Connections++; }
+            public string Start(bool single) { Starts++; return "已連線"; }
             public Raster TakeLatest() { throw new IOException("模擬相機失去訊號"); }
             public void Dispose() { Disposed=true; }
         }
@@ -25,7 +28,10 @@ namespace Acceptance
         {
             Raster frame;
             public byte[] ExpectedHash;
-            public string Start(CameraDevice camera,bool single)
+            CameraDevice camera;
+            public void Connect(CameraDevice settings){camera=settings;}
+            public bool HasSignal => camera!=null;
+            public string Start(bool single)
             {
                 frame=new Raster(16384,20000,System.Windows.Media.PixelFormats.Gray8);
                 for(int y=0;y<frame.Height;y++)
@@ -57,6 +63,8 @@ namespace Acceptance
                     ((TabItem)cam.Parent).IsSelected=true;w.UpdateLayout();
                     cam.Server.Text="cam"+i;cam.Ccf.Text=Path.Combine(dir,"fixture.ccf");File.WriteAllText(cam.Ccf.Text,"fixture");
                     cam.CreatePhysicalCamera=()=>fixture;
+                    cam.TuneConnect.RaiseEvent(new RoutedEventArgs(Button.ClickEvent,cam.TuneConnect));
+                    Pump(()=>cam.TuneSnap.IsEnabled,"全尺寸連線");
                     cam.TuneSnap.RaiseEvent(new RoutedEventArgs(Button.ClickEvent,cam.TuneSnap));
                     Pump(()=>cam.TuneStatus.Text.Contains("單張取像完成"),"全尺寸單拍",LargeTimeout);
                     Check(cam.TuneFrameInfo.Text.Contains("16384 × 20000"),"原圖尺寸");
@@ -85,6 +93,11 @@ namespace Acceptance
 
         static void CameraTuningWindow()
         {
+            using(var idle=new SimulatedTuningCamera())
+            {
+                idle.Connect(new CameraDevice());
+                Check(idle.HasSignal && idle.TakeLatest()==null,"已連線但未要求取像時應無影像");
+            }
             byte[] padded={1,2,3,4,5,6,255,255,10,20,30,40,50,60,255,255};
             var address=Marshal.AllocHGlobal(padded.Length);
             try
@@ -137,6 +150,8 @@ namespace Acceptance
                 {
                     Select(Array.IndexOf(cameras,cam));
                     cam.TuneSource.SelectedIndex=1;
+                    Click(cam,"TuneConnect");
+                    Pump(()=>cam.TuneStart.IsEnabled,"連線後可預覽");
                     Click(cam,"TuneStart");
                     Pump(()=>cam.TuneImage.Source!=null,"首幅預覽");
                     string old=cam.TuneFrameInfo.Text;
@@ -161,7 +176,8 @@ namespace Acceptance
                 // At x=100..105, y=24 the first simulated frame is outside the moving stripe.
                 // Exposure 900 / 1200 times (1 + gain 8 / 8) gives a scale of 1.5.
                 cam2.Exposure.Text="900";Click(cam2,"TuneSnap");
-                Pump(()=>!cam2.HoldsCamera && cam2.TuneStatus.Text.Contains("單張取像完成"),"取得一張新影像並鎖定");
+                Pump(()=>cam2.HoldsCamera && cam2.TuneStatus.Text.Contains("單張取像完成"),"取得一張新影像並保持連線");
+                Render(window,"Tune-shot",192);
                 cam2.TuneFrom.Text="100,24";cam2.TuneTo.Text="105,24";
                 int[] expected=Enumerable.Range(100,6).Select(x=>(int)Math.Round((20+x/4+24/5)*1.5)).ToArray();
                 DialogRun<GrayScaleWaveformForm>(()=>Click(cam2,"TuneWave"),dialog=>{
@@ -204,17 +220,34 @@ namespace Acceptance
                 Click(cameras[0],"TuneStop");
                 Check(cameras[2].HoldsCamera,"停止 CAM1 影響 CAM3");
                 var bad=new FaultingCamera();
-                Select(1);cam2.TuneSource.SelectedIndex=0;
+                Select(1);Click(cam2,"TuneStop");cam2.TuneSource.SelectedIndex=0;
                 cam2.Server.Text="Fixture";cam2.Ccf.Text=Path.Combine(dir,"test.ccf");File.WriteAllText(cam2.Ccf.Text,"fixture");
                 cam2.CreatePhysicalCamera=()=>bad;
+                Check(!cam2.TuneStart.IsEnabled && !cam2.TuneSnap.IsEnabled,"未連線禁止取像");
+                Click(cam2,"TuneConnect");
+                Pump(()=>cam2.TuneStatus.Text.Contains("等待相機訊號"),"建立連線後等待訊號");
+                Check(cam2.HoldsCamera && !bad.Disposed && !cam2.TuneStart.IsEnabled && !cam2.TuneSnap.IsEnabled && bad.Starts==0,"等待時誤拍或釋放");
+                cam2.TuneConnect.BringIntoView();window.UpdateLayout();Render(window,"Tune-wait",192);
+                bad.HasSignal=true;
+                Pump(()=>cam2.TuneStart.IsEnabled && cam2.TuneSnap.IsEnabled,"保留連線後收到訊號");
+                Check(bad.Connections==1 && bad.Starts==0,"就緒前自動開始或重連");
+                Render(window,"Tune-ready",192);
                 Click(cam2,"TuneStart");
                 Pump(()=>bad.Disposed && !cam2.HoldsCamera,"訊號中斷清理");
+                Check(bad.Connections==1 && bad.Starts==1,"開始預覽時重連");
                 Check(cam2.TuneStatus.Text.Contains("失去訊號") && cameras[2].HoldsCamera,"斷線隔離");
-                cam2.TuneSource.SelectedIndex=1;Click(cam2,"TuneSnap");
+                var waiting=new FaultingCamera();cam2.CreatePhysicalCamera=()=>waiting;
+                Click(cam2,"TuneConnect");Pump(()=>cam2.TuneStatus.Text.Contains("等待相機訊號"),"第二次等待");
+                Click(cam2,"TuneStop");
+                Check(waiting.Disposed && waiting.Starts==0 && !cam2.HoldsCamera,"等待中取消應釋放連線");
+                cam2.TuneSource.SelectedIndex=1;Click(cam2,"TuneConnect");Pump(()=>cam2.TuneSnap.IsEnabled,"模擬相機重連");Click(cam2,"TuneSnap");
                 Pump(()=>cam2.TuneStatus.Text.Contains("單張取像完成"),"斷線後單拍復原");
+                Pump(()=>cam2.TuneSnap.IsEnabled,"再次單拍就緒");string priorShot=cam2.TuneFrameInfo.Text;
+                Click(cam2,"TuneSnap");Pump(()=>cam2.TuneFrameInfo.Text!=priorShot && cam2.TuneStatus.Text.Contains("單張取像完成"),"同一連線第二次單拍");
                 Check(runtime.Current==null && !runtime.Store.Search("").Any(),"調機不建立生產盤");
                 window.Close();
                 Check(!cameras.Any(c=>c.HoldsCamera),"關閉釋放預覽");
+                Console.WriteLine("PASS CONNECT-FIRST: waiting kept the original connection, preview and single shot disabled; signal arrival enabled both without starting; manual preview used the same connection; waiting cancelled safely; two single shots on one simulated connection.");
                 Console.WriteLine("PASS CAMERA-TUNING: CAM1/2/3 simultaneous independent previews; CAM2 exposure/gain restart, fresh Snap, six grayscale samples and all 51200 pixels of PNG/TIFF confirmed; interlock, signal loss, restart, close, no production trays.");
             }
             finally { if(window.IsLoaded) window.Close(); }

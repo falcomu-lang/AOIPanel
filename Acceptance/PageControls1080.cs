@@ -140,7 +140,9 @@ namespace Acceptance
                     Ui<ComboBox>(w,"TrayStartSource").SelectedIndex=i==1?2:1;
                     ((ComboBox)editor.FindName("TuneSource")).SelectedIndex=1;
                     ((TextBox)editor.FindName("Ccf")).Text="D:\\"+string.Concat(Enumerable.Repeat("相機組態資料夾\\",27))+"CAM"+(i+1)+".ccf";
-                    ((Button)editor.FindName("TuneStart")).RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+                    editor.TuneConnect.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+                    Pump(()=>editor.TuneStart.IsEnabled,"相機連線就緒");
+                    editor.TuneStart.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
                     Pump(()=>((Button)editor.FindName("TuneSave")).IsEnabled,"模擬相機快照");
                     AuditPage(w,"camera-"+(i+1),Ui<ScrollViewer>(w,"DevicePage"));
                     var pathBox=(TextBox)editor.FindName("Ccf");var browse=(Button)editor.FindName("BrowseCcf");
@@ -152,7 +154,7 @@ namespace Acceptance
                     editor.SnapshotPath=()=>snapshot;editor.TuneSave.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
                     Pump(()=>File.Exists(snapshot) && editor.TuneSave.IsEnabled,"儲存模擬快照");
                     ((Button)editor.FindName("TuneStop")).RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
-                    Pump(()=>((Button)editor.FindName("TuneStart")).IsEnabled,"結束模擬預覽");
+                    Pump(()=>editor.TuneConnect.IsEnabled,"結束模擬預覽");
                     DialogRun<CameraSettingsForm>(()=>((Button)editor.FindName("Advanced")).RaiseEvent(new RoutedEventArgs(Button.ClickEvent)),dialog=>{
                         var tabs=Field<Forms.TabControl>(dialog,"tabControlSettings");
                         foreach(Forms.TabPage tab in tabs.TabPages)

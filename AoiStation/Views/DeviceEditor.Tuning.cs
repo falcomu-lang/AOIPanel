@@ -19,6 +19,8 @@ namespace AoiStation
         CameraDevice activeSettings;
         Raster displayed;
         bool operating, saving, captureOne, pickingEnd, available;
+        bool acquiring;
+        bool? lastIdleSignal;
         long frameNumber;
         DateTime frameDeadline;
         TimeSpan frameTimeout;
@@ -35,15 +37,24 @@ namespace AoiStation
         internal void UpdateTuning(bool canStart)
         {
             available = canStart;
-            TuneStart.IsEnabled = canStart && !HoldsCamera;
-            TuneApply.IsEnabled = canStart && tuning != null && !operating && !captureOne;
-            TuneSnap.IsEnabled = canStart && !operating && (tuning == null || !captureOne);
+            bool ready = !operating && tuning != null && tuning.HasSignal;
+            TuneConnect.IsEnabled = canStart && !HoldsCamera;
+            TuneStart.IsEnabled = canStart && ready && !acquiring;
+            TuneApply.IsEnabled = canStart && ready && acquiring && !captureOne;
+            TuneSnap.IsEnabled = canStart && ready && !captureOne;
             TuneStop.IsEnabled = !operating && tuning != null;
             TuneSource.IsEnabled = !HoldsCamera;
             TuneSave.IsEnabled = displayed != null && !saving;
             TuneWave.IsEnabled = displayed != null;
 
             if (tuning == null || operating) return;
+            if (!acquiring)
+            {
+                if (lastIdleSignal != ready)
+                    TuneStatus.Text = ready ? "相機已連線，訊號就緒，可開始預覽或拍一張" : "已建立連線，等待相機訊號";
+                lastIdleSignal = ready;
+                return;
+            }
             try
             {
                 var frame = tuning.TakeLatest();
@@ -54,34 +65,69 @@ namespace AoiStation
                 }
                 frameDeadline = DateTime.UtcNow + frameTimeout;
                 if (IsVisible || captureOne) DisplayTuneFrame(frame);
-                if (captureOne) EndTune("單張取像完成");
+                if (captureOne)
+                {
+                    acquiring = captureOne = false;
+                    lastIdleSignal = true;
+                    TuneStatus.Text = "單張取像完成，相機保持連線";
+                }
             }
             catch (Exception ex) { EndTune("調機失敗　" + ex.GetBaseException().Message); }
         }
 
+        async void ConnectTune(object sender, RoutedEventArgs e)
+        {
+            if (!available || HoldsCamera) return;
+            operating = true;
+            ITuningCamera next = null;
+            try
+            {
+                var requested = Read();
+                bool simulated = TuneSource.SelectedIndex == 1;
+                if (!simulated) requested.Validate();
+                ClearDisplay();
+                TuneStatus.Text = "正在連線相機…";
+                TuningChanged?.Invoke();
+                await Task.Run(() =>
+                {
+                    next = simulated ? new SimulatedTuningCamera() : CreatePhysicalCamera();
+                    next.Connect(requested);
+                });
+                activeSettings = requested;
+                tuning = next;
+                next = null;
+                lastIdleSignal = null;
+            }
+            catch (Exception ex) { TuneStatus.Text = "相機連線失敗　" + ex.GetBaseException().Message; }
+            finally
+            {
+                try { next?.Dispose(); }
+                catch (Exception ex) { TuneStatus.Text += "　釋放失敗：" + ex.GetBaseException().Message; }
+                operating = false;
+                TuningChanged?.Invoke();
+            }
+        }
+
         async void StartTune(object sender, RoutedEventArgs e)
         {
-            if (!available || operating) return;
+            if (!available || operating || tuning == null || !tuning.HasSignal || captureOne ||
+                (sender == TuneStart && acquiring) || (sender == TuneApply && !acquiring)) return;
             bool single = sender == TuneSnap;
             bool sim = TuneSource.SelectedIndex == 1;
             CameraDevice requested;
             try
             {
-                if (tuning == null) requested = Read();
-                else
-                {
-                    requested = Json.Copy(activeSettings);
-                    if (!decimal.TryParse(Exposure.Text,out decimal exposure) || exposure <= 0 ||
-                        !decimal.TryParse(Gain.Text,out decimal gain) || gain < 0) throw new FormatException("請確認曝光與增益");
-                    requested.Exposure = exposure;
-                    requested.Gain = gain;
-                }
+                requested = Json.Copy(activeSettings);
+                if (!decimal.TryParse(Exposure.Text,out decimal exposure) || exposure <= 0 ||
+                    !decimal.TryParse(Gain.Text,out decimal gain) || gain < 0) throw new FormatException("請確認曝光與增益");
+                requested.Exposure = exposure;
+                requested.Gain = gain;
                 if (!sim) requested.Validate();
             }
             catch (Exception ex) { TuneStatus.Text = ex.Message; return; }
             operating = true;
             var previous = tuning;
-            tuning = null;
+            bool reconnect = acquiring || requested.Exposure != activeSettings.Exposure || requested.Gain != activeSettings.Gain;
             TuningChanged?.Invoke();
             TuneStatus.Text = single ? "正在拍攝單張…" : "正在啟動預覽…";
             ITuningCamera next = null;
@@ -90,19 +136,31 @@ namespace AoiStation
                 ClearDisplay();
                 string readings = await Task.Run(() =>
                 {
-                    previous?.Dispose();
-                    next = sim ? new SimulatedTuningCamera() : CreatePhysicalCamera();
-                    return next.Start(requested, single);
+                    if (reconnect)
+                    {
+                        previous.Dispose();
+                        next = sim ? new SimulatedTuningCamera() : CreatePhysicalCamera();
+                        next.Connect(requested);
+                    }
+                    else next = previous;
+                    return next.HasSignal ? next.Start(single) : null;
                 });
                 activeSettings = requested;
-                captureOne = single;
+                acquiring = readings != null;
+                captureOne = acquiring && single;
+                lastIdleSignal = null;
                 frameTimeout = TimeSpan.FromSeconds(Math.Min(86400, 15 + 2.0 * requested.Parameters().Length / (double)requested.Rate));
                 frameDeadline = DateTime.UtcNow + frameTimeout;
                 tuning = next;
                 next = null;
-                TuneStatus.Text = (single ? "等待單張" : "即時預覽") + "　" + readings;
+                TuneStatus.Text = acquiring ? (single ? "等待單張" : "即時預覽") + "　" + readings : "已建立連線，等待相機訊號";
             }
-            catch (Exception ex) { TuneStatus.Text = "調機失敗　" + ex.GetBaseException().Message; }
+            catch (Exception ex)
+            {
+                tuning = null;
+                acquiring = captureOne = false;
+                TuneStatus.Text = "調機失敗　" + ex.GetBaseException().Message;
+            }
             finally
             {
                 try { next?.Dispose(); }
@@ -125,6 +183,8 @@ namespace AoiStation
         {
             var old = tuning;
             tuning = null;
+            acquiring = captureOne = false;
+            lastIdleSignal = null;
             old?.Dispose();
         }
 

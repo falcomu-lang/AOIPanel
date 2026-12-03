@@ -104,6 +104,7 @@ namespace Acceptance
                 if(args.Contains("--triple-full")){FullImageReplay("三機16384x20000",3);return 0;}
                 if(args.Contains("--grid-review")){GridReviewCases();return 0;}
                 if(args.Contains("--large-tuning")){LargeTuning();return 0;}
+                if(args.Contains("--camera-tuning")){StartLargeApplication();CameraTuningWindow();return 0;}
                 if(args.Contains("--large-equipment")){LargeEquipment();return 0;}
                 if(args.Contains("--equipment-cadence")){LargeEquipment(true);return 0;}
                 if(args.Contains("--large-noise")){NoiseImages();return 0;}

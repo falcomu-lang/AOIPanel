@@ -1,0 +1,20 @@
+Actual screen {X=0,Y=0,Width=1920,Height=1080} work {X=0,Y=0,Width=1920,Height=1020} DPI 120; client 1536,792.8
+PASS PAGE recipe 56 reachable fields/buttons, including 3 disabled by state.
+PASS PAGE history 36 reachable fields/buttons, including 5 disabled by state.
+PASS PAGE replay 34 reachable fields/buttons, including 1 disabled by state.
+PASS PAGE camera-1 30 reachable fields/buttons, including 6 disabled by state.
+PASS CAM 1 advanced Basic Connection
+PASS CAM 1 advanced Image
+PASS CAM 1 advanced Trigger
+PASS CAM 1 advanced Saving
+PASS PAGE camera-2 27 reachable fields/buttons, including 6 disabled by state.
+PASS CAM 2 advanced Basic Connection
+PASS CAM 2 advanced Image
+PASS CAM 2 advanced Trigger
+PASS CAM 2 advanced Saving
+PASS PAGE camera-3 30 reachable fields/buttons, including 6 disabled by state.
+PASS CAM 3 advanced Basic Connection
+PASS CAM 3 advanced Image
+PASS CAM 3 advanced Trigger
+PASS CAM 3 advanced Saving
+PASS PAGE wheel 52 reachable fields/buttons, including 2 disabled by state.

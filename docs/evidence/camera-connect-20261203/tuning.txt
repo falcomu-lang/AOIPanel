@@ -1,0 +1,2 @@
+PASS CONNECT-FIRST: waiting kept the original connection, preview and single shot disabled; signal arrival enabled both without starting; manual preview used the same connection; waiting cancelled safely; two single shots on one simulated connection.
+PASS CAMERA-TUNING: CAM1/2/3 simultaneous independent previews; CAM2 exposure/gain restart, fresh Snap, six grayscale samples and all 51200 pixels of PNG/TIFF confirmed; interlock, signal loss, restart, close, no production trays.

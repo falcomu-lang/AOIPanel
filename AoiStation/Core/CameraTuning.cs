@@ -10,7 +10,9 @@ namespace AoiStation
     // One instance owns one camera. Delivered frames are immutable and application-owned.
     public interface ITuningCamera : IDisposable
     {
-        string Start(CameraDevice camera, bool single);
+        void Connect(CameraDevice camera);
+        bool HasSignal { get; }
+        string Start(bool single);
         Raster TakeLatest();
     }
 
@@ -47,12 +49,19 @@ namespace AoiStation
         DateTime next;
         bool single;
         int sequence;
-        public string Start(CameraDevice camera, bool single)
+        public bool HasSignal => device != null;
+        public void Connect(CameraDevice camera)
         {
             device = Json.Copy(camera);
+            next = DateTime.MaxValue;
+        }
+        public string Start(bool single)
+        {
+            if (device == null) throw new InvalidOperationException("請先連線相機");
             this.single = single;
+            sequence = 0;
             next = DateTime.MinValue;
-            return "模擬相機　曝光 " + camera.Exposure + " µs　增益 " + camera.Gain;
+            return "模擬相機　曝光 " + device.Exposure + " µs　增益 " + device.Gain;
         }
         public Raster TakeLatest()
         {

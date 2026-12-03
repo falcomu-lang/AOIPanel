@@ -14,7 +14,7 @@
   <WrapPanel><Button x:Name="ApplyCamera" Click="Apply"/><TextBlock x:Name="Readback" TextWrapping="Wrap"/></WrapPanel>
   <GroupBox Header="單機調機" Margin="0,8,0,0"><StackPanel Margin="8">
    <WrapPanel><TextBlock Text="調機來源"/><ComboBox x:Name="TuneSource" SelectedIndex="0"><ComboBoxItem Content="實機相機"/><ComboBoxItem Content="模擬相機"/></ComboBox>
-    <Button x:Name="TuneStart" Content="開始預覽" Click="StartTune"/><Button x:Name="TuneApply" Content="套用曝光與增益" Click="StartTune"/>
+    <Button x:Name="TuneConnect" Content="連線相機" Click="ConnectTune"/><Button x:Name="TuneStart" Content="開始預覽" Click="StartTune"/><Button x:Name="TuneApply" Content="套用曝光與增益" Click="StartTune"/>
     <Button x:Name="TuneSnap" Content="拍一張" Click="StartTune"/><Button x:Name="TuneStop" Content="停止調機" Click="StopTune"/></WrapPanel>
    <TextBlock Text="調機使用此機的固定行頻與原設定 Length。請在上方輸入曝光與增益，再按套用。"/>
    <Border Background="#142F3D" Height="180" Margin="0,5"><Grid SizeChanged="TuneSizeChanged"><Image x:Name="TuneImage" Stretch="Uniform" MouseLeftButtonDown="PickTunePoint" ToolTip="依序點選波形起點與終點"/><Canvas IsHitTestVisible="False" ClipToBounds="True"><Line x:Name="TuneLine" Stroke="OrangeRed" StrokeThickness="1.5" Visibility="Collapsed"/></Canvas></Grid></Border>
