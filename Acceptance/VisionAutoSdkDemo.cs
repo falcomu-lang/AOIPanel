@@ -187,8 +187,49 @@ namespace Acceptance
                 viewer.BringIntoView();
                 window.UpdateLayout();
                 Render(window, "SDK-TIFF", 144);
+                CheckSdkExistingMaster(window);
             }
             finally { window.Close(); (detector as IDisposable)?.Dispose(); }
+        }
+
+        static void CheckSdkExistingMaster(MainWindow window)
+        {
+            string sample = Path.GetFullPath(Path.Combine(AppDomain.CurrentDomain.BaseDirectory,
+                "..", "..", "..", "..", "samples", "雙機16384x20000"));
+            string master = Path.Combine(sample, "主配方.json");
+            string imageDirectory = Fixture("master-replay-images");
+            var paths = new string[2];
+            for (int camera = 1; camera <= paths.Length; camera++)
+            {
+                paths[camera - 1] = Path.Combine(imageDirectory, "CAM" + camera + ".tif");
+                new Raster(256, 20000, PixelFormats.Gray8).Save(paths[camera - 1]);
+            }
+
+            Ui<ComboBox>(window, "Mode").SelectedIndex = 1;
+            Page(window, 1);
+            window.ChooseFiles = (filter, multiple) => new[] { master };
+            Press(window, "OpenMasterButton");
+            Page(window, 0);
+            window.ChooseFiles = (filter, multiple) => paths;
+            Press(window, "ImagesButton");
+            Pump(() => Ui<Button>(window, "TriggerButton").IsEnabled, "既有主配方與兩機原圖就緒");
+            Ui<TextBox>(window, "ExternalId").Text = "WPF-SDK-MASTER";
+            Press(window, "TriggerButton");
+            var archive = window.Runtime.Store;
+            Pump(() => archive.Search("WPF-SDK-MASTER").Any(), "供應方 SDK 執行原主配方", 45000);
+            var saved = archive.Search("WPF-SDK-MASTER").Single();
+            var original = Json.Load<Layout>(master);
+            Check(saved.FrameOnly && saved.Detector.Contains("STUB") && saved.Config.MasterName == original.MasterName &&
+                saved.Slots.Count == 60 && saved.Cameras.Count == 2, "既有雙機主配方的盤面與模式");
+            foreach (var camera in saved.Cameras)
+            {
+                var originalPlan = original.Cameras.Single(item => item.Camera == camera.Id);
+                var parameters = File.ReadAllBytes(Path.Combine(sample, originalPlan.Full));
+                Check(camera.Recipe.Stages.Values.Single().SequenceEqual(parameters) &&
+                    camera.Inspections.Count == 40 && camera.Inspections.All(frame => frame.Outcome.AoiResultJson != null),
+                    "CAM " + camera.Id + " 原參數位元組或 SDK 結果遺失");
+            }
+            Console.WriteLine("PASS SDK MASTER: original dual-camera master and both camera JSON files passed WPF replay; 60 slots, 40 SDK outcomes per camera, original recipe bytes preserved. " + saved.Id);
         }
     }
 }
