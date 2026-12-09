@@ -1,5 +1,15 @@
 # 開發進度
 
+## 2026-12-09　6 列 × 4 行樣板缺陷對照
+
+依使用者樣板製作正常與缺陷各一張 1060 × 1000 Gray8 TIFF，24 格中放入刮傷、暗點、亮斑、缺角。只有四格內的 1,032 個像素有差異。Windows WPF 監控完成三盤，每盤 CAM 1 取 2 幅，依 500／550 行送檢，封存 TIFF 逐像素相同。
+
+正常圖與缺陷圖在相同 VisionAuto STUB v0.8.19.0 設定下均為兩幅 OK、零框。換用預設紅框後，依盤號 `TEMPLATE-DEFECT-OVERLAY` 重開，四個歷史紅框均對回座標表，逐枚仍顯示「未檢測」。[測試包](docs/evidence/template-defects-20261209/測試包.zip) · [操作與重現](docs/evidence/template-defects-20261209/操作說明.md) · [結果](docs/evidence/template-defects-20261209/results.txt)
+
+`.\verify.ps1 -OutputName TemplateRegression` 完成 Windows 回歸，T01～T05 及 WPF 流程均通過。[回歸結果](docs/evidence/template-defects-20261209/regression.txt)
+
+下一項為取得正式核心與對應的調機 Recipe，重跑正常盤與缺陷盤，量測四種缺陷的漏檢和誤報。
+
 ## 2026-12-09　接入廠外 VisionAuto SDK 模擬版
 
 已接入供應方交付的 `VisionAuto.Sdk.dll` v0.8.19.0，使用公開 `InspectRaw` 並在 AOI 隔離工作程序重用 Inspector。畫面及歷史記錄 STUB 模擬版本。交付給本機的練習站可從 `TestRuns/VisionAutoSdkDemo/OpenSdkDemo.cmd` 開啟，從歷史查 `WPF-SDK`。目前正式 SDK 與授權待交付。原版 VisionAuto 介面說明及本次建置方式見[逐幅橋接進度](docs/VisionAuto逐幅橋接.md)。

@@ -1,0 +1,10 @@
+PASS GROUND TRUTH: 4 simulated flaw cells, 20 untouched cells, no other pixel changes; changed pixels 1032
+TRAY TEMPLATE-BASELINE 20261209-074343-302-17d932ca5da0402e9f63a7a5875ea8b9
+TRAY TEMPLATE-DEFECT-CONTROL 20261209-074344-468-cd08fbcd27874ae89d683672f6206540
+PASS STUB CONTROL: same preset, clean and defective both OK/OK, zero boxes; no actual detection
+TRAY TEMPLATE-DEFECT-OVERLAY 20261209-074345-655-d7c0234b1ed9497d826cfddddc99de87
+PASS WPF HISTORY: 刮傷 frame 1, TIFF (258,124,49,27)
+PASS WPF HISTORY: 暗點 frame 1, TIFF (762,320,11,11)
+PASS WPF HISTORY: 亮斑 frame 2, TIFF (427,488,29,23)
+PASS WPF HISTORY: 缺角 frame 2, TIFF (952,627,25,25)
+PASS TEMPLATE: Three separate WPF triggers, each CAM 1 only, 6x4 slots, 500/550 sent rows, 100% TIFF pixel match; actual recognition pending formal DLL/recipe.
