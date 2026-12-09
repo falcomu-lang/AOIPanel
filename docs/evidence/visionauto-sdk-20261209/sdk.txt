@@ -1,0 +1,2 @@
+PASS SDK 0.8.19.0: supplied STUB DLL, isolated Gray8/BGR24 calls, broken JSON rejected; four frames OK/NG/NG/OK; TIFF boxes at Y=505/590; LocateFailed preserved; all grayscale TIFF pixels match. 20261209-061404-099-c0a0a8e25cf443fcb2779af21d715ee0
+PASS SDK WPF: no password requested; monitor triggered 20261209-061408-438-9a9865a26b434eb6b4350a5e067fcb57; reopened EXE and queried all four frames, version and both red TIFF boxes.

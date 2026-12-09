@@ -1,5 +1,13 @@
 # 開發進度
 
+## 2026-12-09　接入廠外 VisionAuto SDK 模擬版
+
+已接入供應方交付的 `VisionAuto.Sdk.dll` v0.8.19.0，使用公開 `InspectRaw` 並在 AOI 隔離工作程序重用 Inspector。畫面及歷史記錄 STUB 模擬版本。交付給本機的練習站可從 `TestRuns/VisionAutoSdkDemo/OpenSdkDemo.cmd` 開啟，從歷史查 `WPF-SDK`。目前正式 SDK 與授權待交付。原版 VisionAuto 介面說明及本次建置方式見[逐幅橋接進度](docs/VisionAuto逐幅橋接.md)。
+
+最近一次 Windows 驗收使用供應方 DLL 與原範例配方。壞 JSON 在開盤前被攔下，Gray8、BGR24 送檢成功，CAM 1 四幅為 OK／NG／NG／OK，第二幅兩個紅框回到 TIFF (32,505)、(174,590)，第三幅保留 LocateFailed，TIFF 像素相符，依盤號重開可查。標準 Release x64 的 T01～T05 與 WPF 回歸通過。手冊 v1.10 加入第 47～48 頁，Word 與 PDF 各 48 頁，44 個目錄目的地核對通過。[驗收報告](docs/驗收報告.md) · [操作手冊](docs/AOI線掃描檢測站操作手冊.pdf)
+
+下一項為取得正式 SDK、啟動授權約定、產品配方與已知答案影像，核對正式逐幅判定、錯誤、定位與效能，再確認逐枚所需介面。設備首張影像仍待實機。
+
 ## 2026-12-03　單機調機先連線再取像
 
 Release x64 已建置。在「內部設定 → 相機設定」按「連線相機」只建立連線。Sapera 初次回報無訊號時保留該機資源，操作員可取消；訊號就緒才開放預覽／單拍。完成單拍可同連線再拍。「停止調機」釋放該機再轉生產。原機器的曝光／增益設定仍於連線時寫入。

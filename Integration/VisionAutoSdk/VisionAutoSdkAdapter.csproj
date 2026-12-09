@@ -1,0 +1,31 @@
+<Project ToolsVersion="Current" DefaultTargets="Build" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <Import Project="$(MSBuildExtensionsPath)\$(MSBuildToolsVersion)\Microsoft.Common.props" />
+  <PropertyGroup>
+    <AssemblyName>DetectorAdapter</AssemblyName>
+    <OutputType>Library</OutputType>
+    <TargetFrameworkVersion>v4.7.2</TargetFrameworkVersion>
+    <LangVersion>7.3</LangVersion>
+    <PlatformTarget>x64</PlatformTarget>
+    <Prefer32Bit>false</Prefer32Bit>
+    <OutputPath Condition="'$(OutputPath)'==''">bin\x64\$(Configuration)\</OutputPath>
+  </PropertyGroup>
+  <ItemGroup>
+    <Reference Include="System" />
+    <Reference Include="System.Core" />
+    <Reference Include="PresentationCore" />
+    <Reference Include="AoiStation"><HintPath>$(StationExe)</HintPath><Private>false</Private></Reference>
+    <Reference Include="VisionAuto.Sdk"><HintPath>$(VisionAutoSdkDir)\VisionAuto.Sdk.dll</HintPath><Private>false</Private></Reference>
+    <Compile Include="VisionAutoSdkAdapter.cs" />
+  </ItemGroup>
+  <Target Name="CheckSdkPaths" BeforeTargets="PrepareForBuild">
+    <Error Condition="'$(VisionAutoSdkDir)'=='' Or !Exists('$(VisionAutoSdkDir)\VisionAuto.Sdk.dll') Or !Exists('$(StationExe)')"
+           Text="Provide VisionAutoSdkDir and the built StationExe." />
+    <Error Condition="Exists('$(VisionAutoSdkDir)\VisionAuto.Core.dll')"
+           Text="This AOI integration is enabled only for the SDK STUB distribution." />
+  </Target>
+  <Target Name="CopySdkFiles" AfterTargets="Build">
+    <ItemGroup><SdkDll Include="$(VisionAutoSdkDir)\*.dll" /></ItemGroup>
+    <Copy SourceFiles="@(SdkDll)" DestinationFolder="$(TargetDir)" />
+  </Target>
+  <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
+</Project>

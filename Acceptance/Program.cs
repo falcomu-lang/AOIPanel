@@ -49,6 +49,7 @@ namespace Acceptance
                 Directory.CreateDirectory(root);Console.WriteLine("Evidence "+root);
                 if(args.Contains("--visionauto-contract")){VisionAutoContract();return 0;}
                 if(args.Contains("--visionauto-startup")){VisionAutoStartup();return 0;}
+                if(args.Contains("--visionauto-sdk")){VisionAutoSdkDemo(args.Contains("--windows"));return 0;}
                 if(args.Contains("--product-isolation")){ProductIsolation(args.Contains("--full"));return 0;}
                 if(args.Contains("--product-history")){ProductIsolationHistory();return 0;}
                 if(args.Contains("--reject-and-exit"))

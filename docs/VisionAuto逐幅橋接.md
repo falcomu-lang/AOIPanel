@@ -1,5 +1,22 @@
 # VisionAuto 逐幅橋接進度
 
+## 2026-12-09　廠外 SDK v0.8.19.0
+
+廠外開發包提供 `VisionAuto.Sdk.dll`，由 AOI 原有的隔離檢測工作程序載入。各工作程序以 CPU 初始化一次，重用自己的 Inspector，以 `InspectRaw(byte[])` 送 Gray8 或 Bgr24 像素。配方先核對 JSON 格式，再檢查 SDK 的 `RecipeProblems`。畫面及逐盤歷史均標示「VisionAuto 模擬模式（STUB，SDK 0.8.19.0）」。
+
+先完整解壓 GitHub 的專案 ZIP，再將供應方的整個 `VisionAuto_廠外開發包_v0.8.19.0` 資料夾複製到 `AOI.sln` 同一層。專案 ZIP 內含介接程式與驗收工具。若 SDK 已在電腦的其他位置，可將第一行改成該位置的 `SDK_模擬版` 資料夾。在專案根目錄執行，並指定一個尚未存在的輸出目錄。腳本編譯獨立介接器、複製同層 SDK 相依 DLL、比對來源和輸出的檔案雜湊，並使用供應方的範例配方建一組練習資料。加 `-Windows` 會從 WPF 操作開盤、重開歷史並截圖。
+
+```powershell
+$sdk = '.\VisionAuto_廠外開發包_v0.8.19.0\SDK_模擬版'
+$demo = '.\TestRuns\VisionAutoSdkDemo'
+.\Tools\VisionAutoSdk\build-demo.ps1 -SdkDirectory $sdk -Output $demo -Windows
+& "$demo\OpenSdkDemo.cmd"
+```
+
+在「歷史查閱」搜尋 `WPF-SDK` 可查看四筆逐幅結果。要再跑一盤，查 `SDK-INPUT`、按「以原設定回放」，回監控選「離線回放」和「生產檢測」，填新的外部盤號後按「模擬共用觸發」。DEMO 目錄的 `app\VisionAuto.Sdk.Stub.json` 控制練習回傳序列，`station\station.json` 將練習站設為一個工作程序以固定順序。影像、配方與結果可從同次產生的目錄一起查閱。畫面步驟見手冊 v1.10 第 47～48 頁。
+
+實測範例第二幅從第 450 行送出 550 行，兩個紅框對回原 TIFF 的 `(32,505)` 和 `(174,590)`，第三幅保存 `LocateFailed` 與原因，第四幅可繼續送檢。逐片格位顯示「未檢測」。新版 SDK 的公開 `InspectRaw` 提供逐幅判定與缺陷框，完整公開回傳保存在 `Outcome.AoiResultJson`；產品輪廓、本體座標及逐枚結算待正式介面與資料。此部署腳本接受 STUB；正式核心與授權仍照原介接的待驗項目辦理。
+
 ## 2026-11-29　同事提供的公開介面
 
 **狀態：逐幅橋接程式與離線契約驗證通過，正式呼叫待 DLL。** 同事目前只交付介面說明。一般 Release 可直接啟動 WPF、取像、回放與查歷史，免輸入密碼。偵測到執行版核心但尚無正式範本驗證時，WPF 維持僅取像，檢測子程序也會拒絕執行。測試替身只部署在各次驗收的專屬目錄。
