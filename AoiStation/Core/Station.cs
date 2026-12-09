@@ -72,6 +72,12 @@ namespace AoiStation
         readonly Queue<string> recentEvents=new Queue<string>();
         public string[] RecentEvents {get {lock(gate)return recentEvents.Reverse().ToArray();}}
         public string DetectorVersion {get {return detector==null?null:detector.Version;} }
+        internal bool DetectorSimulationOnly => DetectorDeployment.IsSimulationOnly(detector);
+        internal string EquipmentInspectionIssue(bool simulated)
+        {
+            if(detector==null)return "正式 DLL 未載入，請選僅取像";
+            return !simulated && DetectorSimulationOnly ? "模擬檢測 DLL 只可離線使用，實機請選僅取像" : null;
+        }
         readonly Dictionary<int,KeyValuePair<string,string[]>> areaCatalogs=new Dictionary<int,KeyValuePair<string,string[]>>();
         string[] RequiredAreas(int camera,Recipe snapshot)
         {
@@ -101,23 +107,37 @@ namespace AoiStation
             dispatcher=new InspectionDispatcher(CameraLimit,StationLimit);
         }
         public T View<T>(Func<T> read) { lock(gate) return read(); }
-        public void SetAccepting(bool value) {lock(gate) { Accepting=value; Log(null,value?"開始接收觸發":"停止接收觸發"); }}
+        internal bool TryView(Action read)
+        {
+            if(!Monitor.TryEnter(gate))return false;
+            try{read();return true;}
+            finally{Monitor.Exit(gate);}
+        }
+        public void SetAccepting(bool value)
+        {
+            lock(gate)Accepting=value;
+            Log(null,value?"開始接收觸發":"停止接收觸發");
+        }
         void Log(string id,string text,bool rejected=false,string external=null)
         {
-            LastEvent=(id==null?"":id+"　")+text;
+            string message=(id==null?"":id+"　")+text;
             try
             {
                 if(!rejected)Store.Event(id,text);
-                else if(!Store.RecordRejection(id,external,text))LastEvent+="；拒收紀錄已暫存，將自動補寫";
+                else if(!Store.RecordRejection(id,external,text))message+="；拒收紀錄已暫存，將自動補寫";
             }
-            catch(Exception e) {LastEvent+="；事件寫入失敗 "+e.Message;}
-            recentEvents.Enqueue(DateTime.Now.ToString("HH:mm:ss")+"　"+LastEvent);
-            if(recentEvents.Count>100)recentEvents.Dequeue();
+            catch(Exception e) {message+="；事件寫入失敗 "+e.Message;}
+            lock(gate)
+            {
+                LastEvent=message;
+                recentEvents.Enqueue(DateTime.Now.ToString("HH:mm:ss")+"　"+message);
+                if(recentEvents.Count>100)recentEvents.Dequeue();
+            }
         }
-        public void Note(string id,string text) {lock(gate) Log(id,text);}
+        public void Note(string id,string text) => Log(id,text);
         public void Rejected(string external,string reason)
         {
-            lock(gate)Log(NewId(),"收到共用觸發 "+external+"，遭阻擋："+reason,true,external);
+            Log(NewId(),"收到共用觸發 "+external+"，遭阻擋："+reason,true,external);
         }
         static string NewId(){return DateTime.UtcNow.ToString("yyyyMMdd-HHmmss-fff")+"-"+Guid.NewGuid().ToString("N");}
         public void Boundary(string id,int camera,long? cut,long? first)
@@ -131,7 +151,9 @@ namespace AoiStation
             }
         }
         long jobBytes;
-        long AvailableBytes => options.MaxBytes-live.Values.Sum(r=>r.ReservedBytes)-jobBytes;
+        long openingBytes;
+        internal string OpeningTray {get;private set;}
+        long AvailableBytes => options.MaxBytes-live.Values.Sum(r=>r.ReservedBytes)-jobBytes-openingBytes;
         internal Func<long> FreeDiskBytes;
         internal string CapacityIssue(long bytes,bool newTray=true)
         {
@@ -183,25 +205,36 @@ namespace AoiStation
             =>TriggerWithTrace(config,inputs,captureOnly,external,parent,sealPrevious,null);
         internal string TriggerWithTrace(Layout config,InputCamera[] inputs,bool captureOnly,string external,string parent,bool sealPrevious,BurstRecorder recorder,RecipePackages.ArmedRecipes armed=null)
         {
+            string blocked=WriteStallIssue();
+            if(blocked!=null)
+            {
+                string rejected=NewId();
+                Task.Run(()=>Log(rejected,"觸發遭阻擋："+blocked,true,external));
+                throw new InvalidOperationException(blocked);
+            }
             lock(acquisition)
-            lock(gate)
             {
                 string id=NewId();
+                lock(gate)OpeningTray=id;
                 try
                 {
-                    try{Store.Event(id,"收到共用觸發 "+external);}
+                    try{using(Store.TrackWrite(id,null,"保存觸發紀錄"))Store.Event(id,"收到共用觸發 "+external);}
                     catch(Exception ex) when(ex is IOException || ex is UnauthorizedAccessException)
                     {throw new InvalidOperationException("無法寫入開盤事件　"+ex.Message,ex);}
-                    if(masterSwitchError!=null)throw new InvalidOperationException(masterSwitchError);
-                    if(!Accepting) throw new InvalidOperationException("已停止接收觸發");
+                    lock(gate)CheckOpeningAllowed();
                     if(!captureOnly && detector==null) throw new InvalidOperationException("正式 DLL 未載入，請選僅取像");
                     config=config.ForInputs(inputs);
                     long bytes=TrayBufferBytes(config,inputs);
                     long disk=TrayDiskBytes(config,inputs);
                     var diskIssue=NextDisk(disk).Issue;if(diskIssue!=null)throw new InvalidOperationException(diskIssue);
-                    string capacity=CapacityIssue(bytes);
-                    if(capacity!=null)
-                    { capacityBlocked=true;blockedBytes=bytes;throw new InvalidOperationException(capacity); }
+                    lock(gate)
+                    {
+                        CheckOpeningAllowed();
+                        string capacity=CapacityIssue(bytes);
+                        if(capacity!=null)
+                        { capacityBlocked=true;blockedBytes=bytes;throw new InvalidOperationException(capacity); }
+                        openingBytes=bytes;
+                    }
                     var t=new Tray {Clock=new CameraClock(),Id=id,Started=DateTimeOffset.Now.ToString("o"),Config=Json.Copy(config),External=external,Parent=parent,
                         CaptureOnly=captureOnly,FrameOnly=!captureOnly && detector is IFrameDetector,Detector=captureOnly?"未檢測":detector.Version};
                     var run=new Run {Tray=t,Channels=new Channel[inputs.Length],ReservedBytes=bytes};
@@ -223,20 +256,39 @@ namespace AoiStation
                         catch(Exception e) {throw new InvalidDataException("CAM "+camera+"："+e.Message,e);}
                     }
                     ValidateCoverage(config,t.Slots);
-                    run.OutputBudget=MetadataBudget(config)+run.Channels.Sum(ch=>TiffBudget(ch.Canvas.Stride,ch.Canvas.Height));
+                    run.OutputBudget=checked(MetadataBudget(config)+ImageOutputBudget(config,inputs));
                     // Pinning new recipe assets may have consumed space since the preliminary check.
                     diskIssue=NextDisk(disk).Issue;if(diskIssue!=null)throw new InvalidOperationException(diskIssue);
+                    // After this decision, a concurrent stop drains this admission as an accepted tray.
+                    lock(gate)CheckOpeningAllowed();
                     t.BurstRecorder=recorder;
                     run.Owner=Store.Accept(t);
-                    recorder?.StartCheckpoints(trace=>Store.SaveBurstCheckpoint(id,trace),message=>Note(id,message));
-                    if(sealPrevious && Current!=null && !Current.Closed) SealLocked(Current.Id,"提前換盤");
-                    foreach(var ch in run.Channels)ch.Acquisition=ch.Record.Clock.Begin(Stage.Acquisition);
-                    live.Add(id,run);capacityBlocked=false;Previous=Current; Current=t; LastPreview=null; CameraPreviews.Clear();
-                    run.ArmedRecipes=armed?.Retain();
+                    lock(gate)
+                    {
+                        recorder?.StartCheckpoints(trace=>Store.SaveBurstCheckpoint(id,trace),message=>Note(id,message));
+                        if(sealPrevious && Current!=null && !Current.Closed) SealLocked(Current.Id,"提前換盤");
+                        foreach(var ch in run.Channels)ch.Acquisition=ch.Record.Clock.Begin(Stage.Acquisition);
+                        openingBytes=0;
+                        live.Add(id,run);capacityBlocked=false;Previous=Current; Current=t; LastPreview=null; CameraPreviews.Clear();
+                        run.ArmedRecipes=armed?.Retain();
+                    }
                     Log(id,"已固定整組配方並開始取像"); return id;
                 }
                 catch(Exception e) { Log(id,"觸發遭阻擋："+e.Message,true,external); throw; }
+                finally {lock(gate){openingBytes=0;OpeningTray=null;}}
             }
+        }
+        void CheckOpeningAllowed()
+        {
+            string blocked=WriteStallIssue();
+            if(blocked!=null)throw new InvalidOperationException(blocked);
+            if(masterSwitchError!=null)throw new InvalidOperationException(masterSwitchError);
+            if(!Accepting)throw new InvalidOperationException("已停止接收觸發");
+        }
+        string WriteStallIssue()
+        {
+            var write=Store.StalledWrites().FirstOrDefault();
+            return write==null?null:"歷史磁碟寫入逾時　"+write.Location;
         }
         bool capacityBlocked;
         long blockedBytes;
@@ -691,9 +743,10 @@ namespace AoiStation
                     if(options.SaveDelayMs>0)await Task.Delay(options.SaveDelayMs);
                     Store.Save(run,outputs=>{
                         lock(gate)
-                        {
                             retryBudget=run.OutputBudget=checked(MetadataBudget(run.Tray.Config)+outputs);
-                            string issue=CheckSpace(run.OutputBudget,0).Issue;
+                        using(Store.TrackWrite(run.Tray.Id,null,"核對存圖空間"))
+                        {
+                            string issue=CheckSpace(retryBudget,0).Issue;
                             if(issue!=null)throw new IOException(issue);
                         }
                     },written=>{lock(gate)run.OutputBudget-=written;});

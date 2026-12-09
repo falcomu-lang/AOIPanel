@@ -129,12 +129,15 @@ namespace AoiStation
         readonly List<Chunk>[] buffers;
         readonly long[] advanced;
         readonly long bufferLimit;
+        readonly bool simulated;
         long buffered;
         readonly object gate=new object();
         public SaperaSource(Station station,int count,long callbackBufferBytes=256L*1024*1024)
+            : this(station,count,false,callbackBufferBytes) {}
+        internal SaperaSource(Station station,int count,bool simulated,long callbackBufferBytes=256L*1024*1024)
         {
             if(count<1 || count>3 || callbackBufferBytes<=0)throw new ArgumentOutOfRangeException();
-            this.station=station;bufferLimit=callbackBufferBytes;
+            this.station=station;this.simulated=simulated;bufferLimit=callbackBufferBytes;
             lanes=Enumerable.Range(0,count).Select(_=>new List<Epoch>()).ToArray();
             buffers=lanes.Select(_=>new List<Chunk>()).ToArray(); advanced=Enumerable.Repeat(long.MinValue,count).ToArray();
         }
@@ -175,6 +178,8 @@ namespace AoiStation
             =>TriggerWithTrace(cfg,inputs,edges,capture,external,null);
         internal string TriggerWithTrace(Layout cfg,InputCamera[] inputs,TriggerBoundary[] edges,bool capture,string external,BurstRecorder recorder,RecipePackages.ArmedRecipes armed=null)
         {
+            var issue=capture?null:station.EquipmentInspectionIssue(simulated);
+            if(issue!=null){station.Rejected(external,issue);throw new InvalidOperationException(issue);}
             lock(gate)
             {
                 CutPrevious(edges,external);

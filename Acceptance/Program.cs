@@ -50,6 +50,10 @@ namespace Acceptance
                 if(args.Contains("--visionauto-contract")){VisionAutoContract();return 0;}
                 if(args.Contains("--visionauto-startup")){VisionAutoStartup();return 0;}
                 if(args.Contains("--visionauto-sdk")){VisionAutoSdkDemo(args.Contains("--windows"));return 0;}
+                if(args.Contains("--visionauto-sdk-full")){VisionAutoSdkFullImage();return 0;}
+                if(args.Contains("--image-storage")){ImageStorageWindow();return 0;}
+                if(args.Contains("--slow-device-lifecycle")){StartLargeApplication();SlowDeviceLifecycleWindow();return 0;}
+                if(args.Contains("--write-stall")){StartLargeApplication();DiskWriteStallWindow(true);return 0;}
                 if(args.Contains("--product-isolation")){ProductIsolation(args.Contains("--full"));return 0;}
                 if(args.Contains("--product-history")){ProductIsolationHistory();return 0;}
                 if(args.Contains("--reject-and-exit"))
@@ -94,6 +98,9 @@ namespace Acceptance
                 if(args.Contains("--soak")){StorageSoak();return 0;}
                 if(args.Contains("--burst")){StartLargeApplication();BurstWindow();return 0;}
                 if(args.Contains("--compare")){StartLargeApplication();ComparePulseWindow();return 0;}
+                if(args.Contains("--long-strip-field")){StartLargeApplication();LongStripField();return 0;}
+                var stripReplay=args.FirstOrDefault(a=>a.StartsWith("--long-strip-replay="));
+                if(stripReplay!=null){StartLargeApplication();LongStripReplay(stripReplay.Substring("--long-strip-replay=".Length));return 0;}
                 if(args.Contains("--archive-identity")){StartLargeApplication();ArchiveIdentityWindow();return 0;}
                 if(args.Contains("--burst-recovery")){StartLargeApplication();BurstRecoveryWindow();return 0;}
                 if(args.Contains("--burst-large")){StartLargeApplication();BurstWindow(true);return 0;}

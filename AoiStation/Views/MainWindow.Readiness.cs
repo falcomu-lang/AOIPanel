@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using System.Threading.Tasks;
 using System.Windows.Media;
 
 namespace AoiStation
@@ -11,6 +12,10 @@ namespace AoiStation
         string nextValidationKey,nextError,nextInputError;
         long nextBytes,nextDiskBytes;
         DateTime nextFileCheck;
+        DateTime nextDiskCheck;
+        Task<DiskBudget> diskCheck;
+        DiskBudget displayedDisk;
+        string diskWriteIssue;
         readonly Dictionary<string,Tuple<long,long>> recipeFiles=new Dictionary<string,Tuple<long,long>>(StringComparer.OrdinalIgnoreCase);
 
         static Tuple<long,long> FileStamp(string path)
@@ -89,16 +94,42 @@ namespace AoiStation
             NextConfiguration.Text=string.Join("\n",lines);
             NextConfiguration.ToolTip=string.Join("\n",NextInputs(false).Select(i=>"CAM "+i.Settings.CameraId+"　"+i.ImagePath));
         }
+        DiskBudget MonitorDisk(long incoming)
+        {
+            if(diskCheck?.IsCompleted==true)
+            {
+                displayedDisk=diskCheck.GetAwaiter().GetResult();
+                diskCheck=null;
+                nextDiskCheck=DateTime.UtcNow.AddMilliseconds(500);
+            }
+            if(diskCheck==null && (displayedDisk==null || (incoming>0 && DateTime.UtcNow>=nextDiskCheck)))
+                diskCheck=Task.Run(()=>Runtime.NextDisk(0));
+            if(incoming<=0)return null;
+            return new DiskBudget{Incoming=incoming,Outstanding=screen.OutstandingDisk,
+                Floor=displayedDisk?.Floor??0,Free=displayedDisk?.Free??0,
+                Error=displayedDisk==null?"正在核對歷史磁碟空間":displayedDisk.Error};
+        }
+        string OpeningNotice => screen.OpeningTray==null?null:"開盤確認中　"+screen.OpeningTray;
+        void UpdateDiskWriteAlert()
+        {
+            var writes=Runtime.Store.StalledWrites();
+            diskWriteIssue=writes.Length==0?null:"歷史磁碟寫入逾時，等待復歸";
+            DiskWriteAlert.Visibility=diskWriteIssue==null?System.Windows.Visibility.Collapsed:System.Windows.Visibility.Visible;
+            if(diskWriteIssue!=null)
+                DiskWriteAlert.Text=diskWriteIssue+"　磁碟恢復後自動接續，可依盤號查閱影像\n"+
+                    string.Join("\n",writes.Select(write=>write.Location+"　已等待 "+(int)write.Elapsed.TotalSeconds+" 秒"));
+            else DiskWriteAlert.Text="";
+        }
         void UpdateReadiness()
         {
             string key=string.Join("|",FrameHeight.SelectedIndex,FrameCount.Text,Overlap.Text,Rows.Text,Columns.Text,Rate.Text,ClockMode.SelectedIndex,Mode.SelectedIndex);
-            if(key!=nextValidationKey || ParametersChanged())
+            if(!Runtime.Store.HasActiveWrite && (key!=nextValidationKey || ParametersChanged()))
             {
                 CheckNextConfiguration();nextValidationKey=key;
             }
-            var disk=nextDiskBytes>0 && !IsHardware?Runtime.NextDisk(nextDiskBytes):null;
+            var disk=IsHardware?null:MonitorDisk(nextDiskBytes);
             DiskStatus.Text=disk?.Error==null?disk?.Description??"":"";
-            string reason=masterSwitchError??nextInputError??nextError??disk?.Warning;
+            string reason=diskWriteIssue??masterSwitchError??nextInputError??nextError??OpeningNotice??disk?.Warning;
             if(reason==null && !screen.Accepting)reason="已停止接收觸發";
             reason=reason??Runtime.CapacityIssue(nextBytes);
             bool ready=reason==null;

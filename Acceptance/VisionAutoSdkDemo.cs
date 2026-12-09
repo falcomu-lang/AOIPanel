@@ -136,8 +136,112 @@ namespace Acceptance
                 finally { if (!app.HasExited) { app.Kill(); app.WaitForExit(); } }
             }
             CaptureSdkHistory(exe, history, record.Id);
+            VisionAutoEquipmentModes(exe, layout);
             Console.WriteLine("PASS SDK WPF: no password requested; monitor triggered " + record.Id +
                 "; reopened EXE and queried all four frames, version and both red TIFF boxes.");
+        }
+
+        static void VisionAutoEquipmentModes(string exe, Layout layout)
+        {
+            var cfg = Json.Copy(layout);
+            cfg.Frames = 1;
+            string settings = Fixture("equipment-stub");
+            string master = Path.Combine(settings, "master.json");
+            Json.Save(master, cfg);
+            var profile = new DeviceProfile();
+            var camera = profile.Cameras[0];
+            camera.Server = "fixture";
+            camera.Ccf = Path.Combine(settings, "fixture.ccf");
+            File.WriteAllText(camera.Ccf, "test only");
+            profile.Save(Path.Combine(settings, "devices.json"));
+
+            var adapter = IsolatedProductDetector.Probe(exe);
+            try
+            {
+                var station = new Station(new Archive(Path.Combine(settings, "history")), adapter);
+                Check(station.DetectorSimulationOnly, "隔離工作程序未傳回模擬限制");
+                const string blocked = "模擬檢測 DLL 只可離線使用，實機請選僅取像";
+                var input = new InputCamera { CameraId = 1, Width = 120, Format = PixelFormats.Gray8 };
+                var rig = new FixtureRig();
+                using (var session = new SaperaSession(station, new DeviceTransport(rig, profile), 1,
+                    () => new TriggerSettings { Layout = cfg, Cameras = new[] { input } }))
+                {
+                    RejectStubEquipment(() => session.Start(), blocked);
+                    Check(rig.WheelOpens == 0 && station.Current == null, "備機層擋住前已啟動設備或開盤");
+                }
+                var source = new SaperaSource(station, 1);
+                RejectStubEquipment(() => source.Trigger(cfg, new[] { input }, new[] { new TriggerBoundary { NewOrigin = 0 } },
+                    false, "SDK-DIRECT-REJECTED"), blocked);
+                Check(File.ReadLines(Path.Combine(station.Store.Root, "events.jsonl"))
+                    .Any(line => line.Contains("SDK-DIRECT-REJECTED") && line.Contains(blocked)),
+                    "取像入口拒收原因應可依盤號查詢");
+
+                rig = new FixtureRig();
+                int connections = 0;
+                var window = new MainWindow(station, settings) { ShowActivated = false, ShowInTaskbar = false,
+                    Width = 1300, Height = 900, CreateRig = () => { connections++; return rig; } };
+                window.Show();
+                try
+                {
+                    Page(window, 1);
+                    window.ChooseFiles = (filter, multiple) => new[] { master };
+                    Press(window, "OpenMasterButton");
+                    Page(window, 0);
+                    var captureSource = Ui<ComboBox>(window, "CaptureSource");
+                    var mode = Ui<ComboBox>(window, "Mode");
+                    var external = Ui<TextBox>(window, "ExternalId");
+                    captureSource.SelectedIndex = 1;
+                    Check(!mode.IsEnabled && mode.SelectedIndex == 0 && Ui<TextBlock>(window, "Notice").Text == blocked &&
+                        Ui<TextBlock>(window, "SourceStatus").Text.Contains("模擬 DLL · 僅取像"), "實機來源應顯示僅取像");
+                    Render(window, "SDK-equipment-lock");
+
+                    mode.SelectedIndex = 1; // Exercise the command guard even if a caller bypasses the disabled selector.
+                    Press(window, "StartDevice");
+                    Check(connections == 0 && rig.Connected.Count == 0 && rig.WheelOpens == 0 && station.Current == null &&
+                        Ui<TextBlock>(window, "NextReady").Text.Contains(blocked), "實機生產在連接設備前應被拒絕");
+                    Console.WriteLine("PASS SDK EQUIPMENT GUARD: physical production rejected before rig creation, connect, wheel open or tray; WPF, session and direct source checked.");
+
+                    mode.SelectedIndex = 0;
+                    external.Text = "SDK-EQUIPMENT-CAPTURE";
+                    Press(window, "StartDevice");
+                    Pump(() => Ui<TextBlock>(window, "NextReady").Text.Contains("下一盤已就緒"), "實機僅取像仍可啟動");
+                    rig.Edge(1);
+                    var pixels = new Raster(120, 500, PixelFormats.Gray8);
+                    rig.Pixels(1, 0, pixels);
+                    Pump(() => station.Store.Search("SDK-EQUIPMENT-CAPTURE").Any(), "僅取像盤封存");
+                    var tray = station.Store.Search("SDK-EQUIPMENT-CAPTURE").Single();
+                    Check(connections == 1 && tray.CaptureOnly && tray.Slots.All(s => s.State == "未檢測") &&
+                        tray.Cameras.Single().Inspections.Count == 0 &&
+                        station.Store.Original(tray, tray.Cameras.Single()).Bytes.SequenceEqual(pixels.Bytes),
+                        "實機僅取像應封存像素並保留未檢測");
+                    StopDeviceAndWait(window);
+
+                    captureSource.SelectedIndex = 2;
+                    Check(mode.IsEnabled, "Compare 模擬可選檢測");
+                    mode.SelectedIndex = 1;
+                    external.Text = "SDK-COMPARE";
+                    Press(window, "StartDevice");
+                    Pump(() => Ui<Button>(window, "ManualTrayButton").IsEnabled, "Compare 模擬就緒");
+                    Press(window, "ManualTrayButton");
+                    Pump(() => station.Store.Search("SDK-COMPARE").Any(), "Compare 模擬檢測封存");
+                    var simulated = station.Store.Search("SDK-COMPARE").Single();
+                    Check(connections == 1 && simulated.FrameOnly && simulated.Detector.Contains("STUB") &&
+                        simulated.Cameras.Single().Inspections.Single().Verdict == "OK" &&
+                        simulated.Slots.All(s => s.State == "未檢測"), "Compare 模擬需保留逐幅結果");
+                    Render(window, "SDK-compare-allowed");
+                    StopDeviceAndWait(window);
+                    Console.WriteLine("PASS SDK EQUIPMENT ALLOWED: physical capture-only fixture archived exact pixels; Compare simulation archived STUB frame OK, products uninspected.");
+                }
+                finally { window.Close(); }
+            }
+            finally { (adapter as IDisposable)?.Dispose(); }
+        }
+
+        static void RejectStubEquipment(Action action, string reason)
+        {
+            try { action(); }
+            catch (InvalidOperationException e) when (e.Message == reason) { return; }
+            throw new InvalidOperationException("模擬介接器未被實機路徑攔下");
         }
 
         static Process StartSdkWindow(string exe, string stationData, string history)

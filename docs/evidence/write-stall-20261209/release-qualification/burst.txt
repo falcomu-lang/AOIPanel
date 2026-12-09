@@ -1,0 +1,6 @@
+Evidence <AOI>\TestRuns\T6\TestRuns\burst
+PASS DI POLL: 2/2/40 ms observed in monitor; initial active and held level ignored. Opening edge snapshot: Sensor DI 輪詢　成功讀取 6 次　有效邊緣 1 次　最近間隔 0.002 ms　平均 47.917 ms　最長 195.583 ms　距上次讀值 0.407 ms
+PASS RESCAN: A accepted; B busy refusal kept B; unscanned edge rejected; C accepted, 2 trays.
+PASS BURST SensorDI: 2 distinct starts, first tray 20261209-095111-328-1dfa7c8992f9466b8c11ea79e3d8e755, 6x10, both cameras stopped at 40x500, extra compare pulses, 2 pixel-exact TIFFs, 60 monitor + 60 history clicks.
+PASS BURST CameraInput: 2 distinct starts, first tray 20261209-095123-664-535278845c394d6eb5d8c3dab5a9356a, 6x10, both cameras stopped at 40x500, extra compare pulses, 2 pixel-exact TIFFs, 60 monitor + 60 history clicks.
+PASS BURST Manual: 2 distinct starts, first tray 20261209-095136-005-0d126dfe0eae4621ac3d706168dc67a9, 6x10, both cameras stopped at 40x500, extra compare pulses, 2 pixel-exact TIFFs, 60 monitor + 60 history clicks.

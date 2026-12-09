@@ -1,0 +1,5 @@
+PASS SDK FULL MONITOR: one trigger, one CAM 1 tray 20261209-064950-863-b4c2c387b24841a0a2e7313b8fa0fe64, acquisition and archive 10.00 s
+PASS SDK FULL BOX frame 2: WPF red rectangle TIFF (1018,487,12,32)
+PASS SDK FULL BOX frame 40: WPF red rectangle TIFF (10000,19832,48,24)
+PASS SDK FULL PIXELS: 16384x20000 Gray8, input and archived SHA-256 C8CB1B512D2125860A895B43DD13A688EE3D55B86C200D04C0660929B47EB25B
+PASS SDK FULL HISTORY: same original full recipe, 40/40 SDK replies and 40/40 history records, 38 OK, 2 NG; no lost frames

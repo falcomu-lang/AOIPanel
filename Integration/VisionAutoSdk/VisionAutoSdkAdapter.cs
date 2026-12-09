@@ -10,7 +10,7 @@ using VisionAuto.Sdk;
 namespace AoiVisionAuto
 {
     // The station leases one worker at a time per request. Each worker owns its own Inspector.
-    public sealed class VisionAutoSdkAdapter : IIsolatedFrameDetector, IDisposable
+    public sealed class VisionAutoSdkAdapter : IIsolatedFrameDetector, IDetectorDeployment, IDisposable
     {
         static readonly Lazy<string> version = new Lazy<string>(Initialize);
         Inspector inspector;
@@ -18,6 +18,7 @@ namespace AoiVisionAuto
         string currentHash;
 
         public string Version => version.Value;
+        public bool SimulationOnly => true;
 
         static string Initialize()
         {

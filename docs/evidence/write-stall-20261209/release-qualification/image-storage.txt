@@ -1,0 +1,9 @@
+Evidence <AOI>\TestRuns\T6\TestRuns\image-storage
+PASS STORAGE all-on 20261209-095103-544-a53dba93bd23405c944ea25f09012860: OK/NG persisted; original=True, NG slot=True, verdict PNG=True, defect TIFF=True
+PASS STORAGE all-off 20261209-095104-457-8335f40b7b274a5a9b2f029cc478e8af: OK/NG persisted; original=False, NG slot=False, verdict PNG=False, defect TIFF=False
+PASS STORAGE original-only 20261209-095105-041-2de9d1df185a4456bfee475f34a80f72: OK/NG persisted; original=True, NG slot=False, verdict PNG=False, defect TIFF=False
+PASS STORAGE ng-only 20261209-095105-570-fb1440e561b0418f8152ebec52ac3d53: OK/NG persisted; original=False, NG slot=True, verdict PNG=False, defect TIFF=False
+PASS STORAGE map-only 20261209-095106-187-bdfe8bb865394e908be3f0f8a02acd9a: OK/NG persisted; original=False, NG slot=False, verdict PNG=True, defect TIFF=False
+PASS STORAGE defect-only 20261209-095106-930-d65ef7a5025d4f1aa301bac4444f1c52: OK/NG persisted; original=False, NG slot=False, verdict PNG=False, defect TIFF=True
+PASS STORAGE EXPORT: original crop and saved NG fallback match all pixels; all-off history preserves grades and disables manual crop.
+PASS STORAGE FRAME-ONLY 20261209-095108-529-ed4305952311464daafe4fcf4c92968e: frame NG retained; zero per-slot TIFFs; mark PNG has no OK/NG colors.

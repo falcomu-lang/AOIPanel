@@ -1,0 +1,6 @@
+Sapera: public resource listing only
+Sapera servers: 0
+Connected device matches (description + instance identifiers):
+Device Description:         FaceTime HD Camera (Built-in)
+Device Description:         Teledyne DALSA Dynamic Bus Enumerator
+Sapera exit 0

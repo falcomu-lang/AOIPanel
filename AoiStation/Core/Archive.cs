@@ -1,8 +1,10 @@
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.IO;
 using System.Linq;
 using System.Windows;
+using System.Windows.Media;
 using System.Windows.Media.Imaging;
 
 namespace AoiStation
@@ -98,43 +100,31 @@ namespace AoiStation
             string dir=Path.Combine(Root,t.Id);
             Directory.CreateDirectory(dir);
             var quantities=t.Counts=ProductCounts.For(t);
-            bool images=quantities.Missing>0 || quantities.Unexpected>0 || t.CaptureOnly || !t.Config.OnlyAbnormal || t.Cameras.Any(c=>c.Inspections.Any(f=>f.Verdict=="NG")) ||
+            var storage=t.Config.Storage;
+            bool abnormal=quantities.Missing>0 || quantities.Unexpected>0 || t.CaptureOnly || t.Cameras.Any(c=>c.Inspections.Any(f=>f.Verdict=="NG")) ||
                 t.Cameras.Any(c=>c.InspectionSchedule.Any(f=>!string.IsNullOrEmpty(f.Error))) ||
                 t.Incomplete || t.Cameras.Any(c=>c.Unassigned.Count>0) || t.Slots.Any(s=>s.State=="NG" || s.State=="缺片" || s.State=="檢測無效");
-            t.ImagePolicy=images?"已保存原圖":"僅異常盤：本盤正常，未保存原圖";
+            bool originals=storage.Original==OriginalImageMode.EveryTray ||
+                (storage.Original==OriginalImageMode.AbnormalOnly && abnormal);
+            t.ImagePolicy=originals?"已保存原圖":storage.Original==OriginalImageMode.Off?
+                "整盤原圖關閉，已保存判定":"僅異常盤：本盤正常，未保存原圖";
             t.RequiresImageFingerprint=true;
-            long outputBytes=0;
-            foreach(var ch in run.Channels)
-            {
-                if(images)outputBytes=checked(outputBytes+Station.TiffBudget(ch.Canvas.Stride,ch.Canvas.Height));
-                foreach(var defect in t.Slots.Where(s=>s.Camera==ch.Record.Id).SelectMany(s=>s.Defects))
-                    outputBytes=checked(outputBytes+Station.TiffBudget((long)defect.Bounds.W*(ch.Canvas.Format.BitsPerPixel/8),defect.Bounds.H));
-            }
-            checkOutputs(outputBytes);
+            var files=t.Cameras.ToDictionary(c=>c.Id,c=>PlanImageOutputs(t,c,
+                run.Channels.Single(ch=>ch.Record.Id==c.Id).Canvas,storage,originals));
+            checkOutputs(files.Values.Sum(outputs=>outputs.Sum(output=>output.Bytes)));
             foreach(var c in t.Cameras)
             {
                 c.Counts=ProductCounts.For(t,c.Id);
                 var chan=run.Channels.Single(ch=>ch.Record.Id==c.Id);
                 chan.WriterWait.Dispose();
-                var b=chan.Canvas.Bitmap();
-                if(images || t.Parent!=null)c.PixelSha256=PixelHash(chan.Canvas);
-                var defectSlots=t.Slots.Where(s=>s.Camera==c.Id && s.Defects.Count>0).ToArray();
-                using(images || defectSlots.Length>0?chan.Record.Clock.Begin(Stage.Tiff):null)
+                if(originals || t.Parent!=null)c.PixelSha256=PixelHash(chan.Canvas);
+                using(files[c.Id].Count>0?chan.Record.Clock.Begin(Stage.Tiff):null)
                 {
-                    if(images)
+                    foreach(var output in files[c.Id])
                     {
-                        BeforeTiffWrite?.Invoke(c.Id);
-                        c.Image="CAM"+c.Id+".tif"; SaveTiff(b,FileFor(t.Id,c.Image));
-                        outputWritten(Station.TiffBudget(chan.Canvas.Stride,chan.Canvas.Height));
+                        using(TrackWrite(t.Id,c.Id,"保存影像　"+output.Name))output.Write();
+                        outputWritten(output.Bytes);
                     }
-                    foreach(var slot in defectSlots)
-                        for(int i=0;i<slot.Defects.Count;i++)
-                        {
-                            var d=slot.Defects[i]; var q=d.Bounds;
-                            d.Crop=string.Format("R{0}C{1}-{2}.tif",slot.Row,slot.Column,i+1);
-                            SaveTiff(new CroppedBitmap(b,new Int32Rect(q.X,q.Y,q.W,q.H)),FileFor(t.Id,d.Crop));
-                            outputWritten(Station.TiffBudget((long)q.W*(chan.Canvas.Format.BitsPerPixel/8),q.H));
-                        }
                 }
                 c.Timing=chan.Record.Timing;
             }
@@ -144,6 +134,160 @@ namespace AoiStation
             // Publish manifest last. Partial output never appears as a completed tray.
             PreparePublish(t);
             CleanupJournal(t.Id);run.Owner.Dispose();
+        }
+
+        sealed class ImageOutput
+        {
+            internal long Bytes;
+            internal string Name;
+            internal Action Write;
+        }
+
+        List<ImageOutput> PlanImageOutputs(Tray tray,CameraRecord camera,Raster raster,ImageStorageOptions storage,bool originals)
+        {
+            var files=new List<ImageOutput>();
+            var bitmap=new Lazy<BitmapSource>(raster.Bitmap);
+            var slots=tray.Slots.Where(s=>s.Camera==camera.Id).ToArray();
+            long CropBudget(Box box)=>Station.TiffBudget((long)box.W*(raster.Format.BitsPerPixel/8),box.H);
+            if(originals)
+            {
+                camera.Image="CAM"+camera.Id+".tif";
+                files.Add(new ImageOutput{Name=camera.Image,Bytes=Station.TiffBudget(raster.Stride,raster.Height),Write=()=>{
+                    BeforeTiffWrite?.Invoke(camera.Id);
+                    SaveTiff(bitmap.Value,FileFor(tray.Id,camera.Image));
+                }});
+            }
+            if(storage.SaveVerdictMap)
+            {
+                camera.VerdictMap="CAM"+camera.Id+"-verdict.png";
+                files.Add(new ImageOutput{Name=camera.VerdictMap,Bytes=VerdictMapBudget(raster.Width,raster.Height),
+                    Write=()=>SaveVerdictMap(tray,camera,slots,raster,FileFor(tray.Id,camera.VerdictMap))});
+            }
+            foreach(var slot in slots)
+            {
+                if(storage.SaveNgSlots && !tray.CaptureOnly && !tray.FrameOnly && slot.State=="NG" &&
+                    slot.Bounds.Inside(raster.Width,raster.Height) && ProductCounts.RowsCovered(camera,slot.Bounds))
+                {
+                    slot.SavedImage=$"CAM{camera.Id}-R{slot.Row}C{slot.Column}-NG.tif";
+                    files.Add(new ImageOutput{Name=slot.SavedImage,Bytes=CropBudget(slot.Bounds),Write=()=>{
+                        var crop=raster.Sample(slot.Bounds,slot.Bounds.W,slot.Bounds.H);
+                        slot.SavedImageSha256=PixelHash(crop);
+                        SaveTiff(crop.Bitmap(),FileFor(tray.Id,slot.SavedImage));
+                    }});
+                }
+                if(storage.SaveDefectCrops)
+                    for(int i=0;i<slot.Defects.Count;i++)
+                    {
+                        var defect=slot.Defects[i];
+                        var q=defect.Bounds;
+                        defect.Crop=$"R{slot.Row}C{slot.Column}-{i+1}.tif";
+                        files.Add(new ImageOutput{Name=defect.Crop,Bytes=CropBudget(q),Write=()=>SaveTiff(
+                            raster.Sample(q,q.W,q.H).Bitmap(),FileFor(tray.Id,defect.Crop))});
+                    }
+            }
+            return files;
+        }
+
+        const int MapHeader=60;
+        const int MinimumMapWidth=380;
+        static Size MapSize(int width,int height)
+        {
+            double scale=Math.Min(1,2400d/Math.Max(width,height));
+            return new Size(Math.Max(1,(int)(width*scale)),Math.Max(1,(int)(height*scale)));
+        }
+        internal static long VerdictMapBudget(int width,int height)
+        {
+            var size=MapSize(width,height);
+            return Station.TiffBudget(4*(long)Math.Max(MinimumMapWidth,size.Width),(int)size.Height+MapHeader);
+        }
+        static void SaveVerdictMap(Tray tray,CameraRecord camera,Slot[] slots,Raster raster,string path)
+        {
+            var size=MapSize(raster.Width,raster.Height);
+            int width=(int)size.Width,height=(int)size.Height;
+            int frameWidth=Math.Max(width,MinimumMapWidth);
+            double left=(frameWidth-width)/2d;
+            var preview=raster.Sample(new Box{W=raster.Width,H=raster.Height},width,height);
+            double sx=size.Width/raster.Width,sy=size.Height/raster.Height;
+            var surface=new DrawingVisual();
+            using(var drawing=surface.RenderOpen())
+            {
+                drawing.DrawRectangle(Brushes.White,null,new Rect(0,0,frameWidth,height+MapHeader));
+                WriteMapText(drawing,"CAM "+camera.Id+" 整盤判定　"+(tray.External??tray.Id),new Point(6,4),Brushes.Black,16);
+                WriteMapText(drawing,"綠 OK　紅 NG　灰 其他　格位沿用盤面列行",new Point(6,29),Brushes.Black,13);
+                drawing.DrawImage(preview.Bitmap(),new Rect(left,MapHeader,width,height));
+                foreach(var slot in slots)
+                {
+                    var box=slot.Bounds;
+                    if(!box.Inside(raster.Width,raster.Height))continue;
+                    string state=tray.CaptureOnly || tray.FrameOnly?"未檢測":ProductCounts.DisplayState(tray,slot);
+                    Brush color=state=="OK"?Brushes.ForestGreen:state=="NG"?Brushes.Red:Brushes.DimGray;
+                    var bounds=new Rect(left+box.X*sx,MapHeader+box.Y*sy,box.W*sx,box.H*sy);
+                    drawing.DrawRectangle(null,new Pen(color,2),bounds);
+                    if(bounds.Width>=52 && bounds.Height>=22)
+                    {
+                        drawing.PushClip(new RectangleGeometry(bounds));
+                        drawing.DrawRectangle(Brushes.White,null,new Rect(bounds.X+2,bounds.Y+2,Math.Min(126,bounds.Width-4),18));
+                        WriteMapText(drawing,$"R{slot.Row}C{slot.Column} {state}",new Point(bounds.X+4,bounds.Y+2),color,13);
+                        drawing.Pop();
+                    }
+                }
+            }
+            var bmp=new RenderTargetBitmap(frameWidth,height+MapHeader,96,96,PixelFormats.Pbgra32);
+            bmp.Render(surface);
+            var encoder=new PngBitmapEncoder();
+            encoder.Frames.Add(BitmapFrame.Create(bmp));
+            string temp=path+".writing";
+            using(var stream=new FileStream(temp,FileMode.Create,FileAccess.Write,FileShare.None))
+            {encoder.Save(stream);stream.Flush(true);}
+            Install(temp,path);
+        }
+        static void WriteMapText(DrawingContext drawing,string text,Point position,Brush brush,int size)
+        {
+            drawing.DrawText(new FormattedText(text,CultureInfo.GetCultureInfo("zh-TW"),FlowDirection.LeftToRight,
+                new Typeface("Microsoft JhengHei"),size,brush,1),position);
+        }
+
+        internal static bool CanExportSlot(Tray tray,Slot slot)
+        {
+            if(tray==null || slot==null)return false;
+            var camera=tray.Cameras.Single(c=>c.Id==slot.Camera);
+            return slot.Bounds.Inside(camera.Width,tray.Config.TotalLines) &&
+                (slot.SavedImage!=null || (camera.Image!=null && ProductCounts.RowsCovered(camera,slot.Bounds)));
+        }
+
+        internal void ExportSlotImage(Tray tray,Slot slot,Raster loadedOriginal,string destination)
+        {
+            if(!CanExportSlot(tray,slot))throw new InvalidDataException("此片位沒有完整原圖可另存");
+            string target=Path.GetFullPath(destination);
+            string extension=Path.GetExtension(target);
+            if(!string.Equals(extension,".tif",StringComparison.OrdinalIgnoreCase) &&
+                !string.Equals(extension,".tiff",StringComparison.OrdinalIgnoreCase))
+                throw new IOException("單枚原圖請使用 .tif 或 .tiff 副檔名");
+            if(target.StartsWith(Root.TrimEnd(Path.DirectorySeparatorChar,Path.AltDirectorySeparatorChar)+Path.DirectorySeparatorChar,
+                StringComparison.OrdinalIgnoreCase))
+                throw new IOException("請另存到歷史封存目錄以外的位置");
+            var camera=tray.Cameras.Single(c=>c.Id==slot.Camera);
+            var box=slot.Bounds;
+            Raster crop;
+            if(slot.SavedImage!=null)
+            {
+                crop=Raster.Load(FileFor(tray.Id,slot.SavedImage),camera.Format);
+                if(crop.Width!=box.W || crop.Height!=box.H || !string.Equals(slot.SavedImageSha256,PixelHash(crop),StringComparison.OrdinalIgnoreCase))
+                    throw new InvalidDataException("單枚存圖與封存像素指紋不符");
+            }
+            else
+            {
+                var original=loadedOriginal??Original(tray,camera);
+                crop=original.Sample(box,box.W,box.H);
+            }
+            string temp=target+"."+Guid.NewGuid().ToString("N")+".tmp";
+            try
+            {
+                Raster.SaveBitmap(crop.Bitmap(),temp);
+                using(var file=new FileStream(temp,FileMode.Open,FileAccess.Write,FileShare.None))file.Flush(true);
+                Install(temp,target);
+            }
+            finally {if(File.Exists(temp))File.Delete(temp);}
         }
     }
 }

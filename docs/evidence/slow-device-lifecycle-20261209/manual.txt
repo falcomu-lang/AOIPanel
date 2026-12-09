@@ -1,0 +1,1 @@
+PASS manual v1.13 Word/PDF: 52 pages, 14 revision rows, 48 linked TOC topics; all unaffected chapters match.

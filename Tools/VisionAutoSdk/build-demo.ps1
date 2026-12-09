@@ -1,7 +1,8 @@
 param(
     [Parameter(Mandatory=$true)][string]$SdkDirectory,
     [string]$Output,
-    [switch]$Windows
+    [switch]$Windows,
+    [switch]$FullImage
 )
 $ErrorActionPreference='Stop'
 $repo=(Resolve-Path -LiteralPath (Join-Path $PSScriptRoot '..\..')).Path
@@ -40,8 +41,12 @@ foreach($file in Get-ChildItem -LiteralPath $sdk -File -Filter '*.dll'){
 $recipeDir=(New-Item -ItemType Directory -Path (Join-Path $Output 'recipe')).FullName
 Copy-Item -LiteralPath (Join-Path $sdk 'examples\stub_recipe.json') -Destination (Join-Path $recipeDir 'stub_recipe.json')
 $acceptance=Join-Path $repo "Acceptance\bin\x64\$buildName\Acceptance.exe"
-$testArgs=@($Output,'--visionauto-sdk')
-if($Windows){$testArgs+='--windows'}
+$testArgs=@($Output)
+if($FullImage){$testArgs+='--visionauto-sdk-full'}
+else {
+    $testArgs+='--visionauto-sdk'
+    if($Windows){$testArgs+='--windows'}
+}
 $previousConfig=$env:VISIONAUTO_STUB_CONFIG
 try {
     $env:VISIONAUTO_STUB_CONFIG=Join-Path $app 'VisionAuto.Sdk.Stub.json'

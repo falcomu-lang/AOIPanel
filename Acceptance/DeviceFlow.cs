@@ -125,6 +125,7 @@ namespace Acceptance
                 Check(station.Store.Read(station.Current.Id).Config.MasterName=="整組 B" && rig.WheelTriggers==2,"實機仍使用舊的備機快照");
                 rig.LoseSignal();
                 Pump(()=>rig.Disposed && Ui<TextBlock>(w,"NextReady").Text.Contains("CAM 2 無訊號"),"取像中斷復歸");
+                Pump(()=>station.RecentEvents.Any(item=>item.Contains("實機取像異常　CAM 2 無訊號")),"背景停止保留站台事件");
                 rig=new FixtureRig();Press(w,"StartDevice");
                 Pump(()=>Ui<TextBlock>(w,"NextReady").Text.Contains("下一盤已就緒"),"中斷後重新備機");
                 rig.Edge(1);rig.Edge(2);rig.Pixels(1,0,images[0].Slice(0,250));rig.Edge(1);
@@ -162,7 +163,7 @@ namespace Acceptance
                         Raster.Load(station.Store.FileFor(archived.Id,archived.Cameras[1].Image)).Bytes.SequenceEqual(images[1].Bytes),"舊回呼或盤號污染");
                 }
                 Check(station.Store.Search("LOT-R").Count()==2 && rig.WheelTriggers==2,"重測流水號");
-                Press(w,"StopDevice");
+                StopDeviceAndWait(w);
                 rig=new FixtureRig();Press(w,"StartDevice");Pump(()=>Ui<Button>(w,"RegisterCodeButton").IsEnabled,"未交圖案例啟動");
                 register("DIAG-EMPTY");rig.Edge(2);rig.Edge(1);rig.Pixels(1,0,images[0]);
                 Pump(()=>rig.Disposed && station.Unsaved.Length==0 && timeline.Text.Contains("CAM 2 已觸發，未交影像"),"有觸發未交圖診斷");

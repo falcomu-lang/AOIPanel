@@ -1,0 +1,5 @@
+Evidence <AOI>\TestRuns\trial-slow-b
+PASS SLOW OPEN: 1250 ms admission hold, max WPF refresh gap 190 ms, no Snap before acceptance.
+PASS SLOW STOP: 1250 ms row hold, max WPF refresh gap 189 ms; new starts disabled during drain.
+PASS SLOW STOP HISTORY: reopened 20261209-083541-226-f61bc397fd074fec9a5e0efbb0787ef0; all 500 received rows pixel-exact, remaining 500 preserved as a gap.
+PASS STOP DURING OPEN: durable admitted tray retained as incomplete; zero Snap calls and wheel operations after stop.

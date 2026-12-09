@@ -129,7 +129,12 @@ namespace Acceptance
                             }
                             Pump(()=>!Directory.EnumerateFiles(Path.Combine(station.Store.Root,".pending-events"),"*.json").Any(),"B 拒收自動補寫");
                         }
-                        else trigger();
+                        else
+                        {
+                            trigger();
+                            Pump(()=>station.RecentEvents.Any(e=>e.Contains(saved.TrayStart.Description()) &&
+                                e.Contains("上一盤仍取像中")),"等待相機觸發拒收事件完成寫入");
+                        }
                         string[] recorded;
                         using(var stream=LockEvents(Path.Combine(station.Store.Root,"events.jsonl")))
                         using(var reader=new StreamReader(stream))recorded=reader.ReadToEnd().Split(new[]{'\r','\n'},StringSplitOptions.RemoveEmptyEntries);

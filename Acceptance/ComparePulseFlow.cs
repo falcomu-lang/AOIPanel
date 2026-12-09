@@ -73,7 +73,7 @@ namespace Acceptance
                             trace.Cameras[0].FirstCompare+"/"+trace.Cameras[1].FirstCompare+", 40000 decoded row markers, "+verdict);
                         next+=late?20001:20000;
                     }
-                    Press(w,"StopDevice");
+                    StopDeviceAndWait(w);
                 }
             }
             finally{w.Close();}

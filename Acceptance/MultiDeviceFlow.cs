@@ -99,7 +99,7 @@ namespace Acceptance
                     Pump(()=>((TextBlock)Ui<TrayView>(w,"HistoricalCard").FindName("Number")).Text.Contains(tray.Id),"選取歷史盤");
                     VerifyButtons(w,tray,true,clicks,ids);
                     if(ids.Length==3)Render(w,"Equipment-nine-history");
-                    Page(w,0);Press(w,"StopDevice");
+                    Page(w,0);StopDeviceAndWait(w);
                     Console.WriteLine("PASS ACTIVE-CAM "+string.Join("+",ids)+" -> one "+tray.Config.Columns+"x10 tray "+tray.Id);
                 }
                 File.WriteAllLines(Path.Combine(root,"Equipment-mapping.csv"),clicks);

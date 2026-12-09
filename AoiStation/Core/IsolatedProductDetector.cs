@@ -7,13 +7,14 @@ using System.Threading.Tasks;
 namespace AoiStation
 {
     // Only managed request data lives in the station. Each worker owns a separate process.
-    public sealed class IsolatedProductDetector : IDetector,IDetectorWorkerFactory,IInspectionAreaCatalog,IDisposable
+    public sealed class IsolatedProductDetector : IDetector,IDetectorWorkerFactory,IInspectionAreaCatalog,IDetectorDeployment,IDisposable
     {
         readonly string executable;
         readonly object controlGate=new object();
         FrameInspectorProcess control;
         readonly bool frameOnly;
         public string Version {get;}
+        public bool SimulationOnly {get;}
         public IsolatedProductDetector(string executable):this(executable,false) {}
         IsolatedProductDetector(string executable,bool allowFrameAdapter)
         {
@@ -23,6 +24,7 @@ namespace AoiStation
             if(frameOnly && !allowFrameAdapter){Dispose();throw new InvalidDataException("此介接器只提供逐幅判定");}
             if(descriptor.LegacyFrame){Dispose();return;}
             Version=descriptor.Version;
+            SimulationOnly=descriptor.SimulationOnly;
             if(string.IsNullOrWhiteSpace(Version)){Dispose();throw new InvalidDataException("無逐片 DLL 版本");}
         }
         internal static IDetector Probe(string executable)
@@ -73,11 +75,12 @@ namespace AoiStation
                 return Json.Read<T>(response);
             });
         }
-        sealed class FrameAdapter : IFrameDetector,IDetectorWorkerFactory,IDisposable
+        sealed class FrameAdapter : IFrameDetector,IDetectorWorkerFactory,IDetectorDeployment,IDisposable
         {
             readonly IsolatedProductDetector owner;
             internal FrameAdapter(IsolatedProductDetector owner){this.owner=owner;}
             public string Version=>owner.Version;
+            public bool SimulationOnly=>owner.SimulationOnly;
             public void ValidateRecipe(int camera,Recipe recipe)=>owner.ValidateRecipe(camera,recipe);
             public IDetector CreateWorker()=>new FrameWorker(owner);
             public Task<Reply> InspectAsync(Job job,CancellationToken token)=>owner.InspectAsync(job,token);

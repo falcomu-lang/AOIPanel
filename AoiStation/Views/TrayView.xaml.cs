@@ -65,7 +65,7 @@ namespace AoiStation
                 t.Cameras.Min(c=>c.CompleteFrames),t.Config.Frames,t.Slots.Count(s=>s.Final),t.Slots.Count);
             Summary.Text=string.Format("{0} NG　{1} 無效　·　{2}　·　{3}\n{4}",t.Slots.Count(s=>s.State=="NG"),
                 t.Slots.Count(s=>s.State=="檢測無效"),t.CaptureOnly?"僅取像":"生產檢測",t.SaveState,
-                string.Join("　",t.Cameras.Select(c=>"C"+c.Id+" "+c.Recipe.Version)))+"　·　"+(t.CaptureOnly?"僅取像保存原圖":t.Config.OnlyAbnormal?"僅存異常盤":"每盤存圖");
+                string.Join("　",t.Cameras.Select(c=>"C"+c.Id+" "+c.Recipe.Version)))+"　·　"+t.Config.Storage.OriginalDescription;
             Progress.Text+="\n"+ProductCounts.For(t).Description();
             int mixed=t.Slots.Count(s=>s.HasIncompleteDefects());
             if(mixed>0)Summary.Text+="　無效中已發現缺陷 "+mixed+" 片";

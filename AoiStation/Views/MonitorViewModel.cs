@@ -41,7 +41,11 @@ namespace AoiStation
         public string Source {get{return source;}private set{Set(ref source,value);}}
         public MonitorViewModel(Station station,Action refresh)
         {
-            ToggleReceiving=new ActionCommand(()=>{station.SetAccepting(!station.Accepting);refresh();});
+            ToggleReceiving=new ActionCommand(async ()=>{
+                bool next=!station.Accepting;
+                await System.Threading.Tasks.Task.Run(()=>station.SetAccepting(next));
+                refresh();
+            });
             RetryWrites=new ActionCommand(()=>{foreach(var id in station.Unsaved)station.Retry(id);refresh();});
         }
         public void Update(Tray tray,ReplayInput[] next,QueueStatus q)

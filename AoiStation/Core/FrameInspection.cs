@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Linq;
 
@@ -7,6 +8,15 @@ namespace AoiStation
     public interface IFrameDetector : IDetector {}
     // This adapter can run entirely inside the station's isolated inspection worker.
     public interface IIsolatedFrameDetector : IFrameDetector {}
+    public interface IDetectorDeployment { bool SimulationOnly {get;} }
+
+    internal static class DetectorDeployment
+    {
+        // Older VisionAuto SDK adapters predate the capability and report STUB in their version.
+        internal static bool IsSimulationOnly(IDetector detector) =>
+            detector is IDetectorDeployment deployment ? deployment.SimulationOnly :
+            detector?.Version?.IndexOf("STUB",StringComparison.OrdinalIgnoreCase)>=0;
+    }
 
     public class FrameOutcome
     {

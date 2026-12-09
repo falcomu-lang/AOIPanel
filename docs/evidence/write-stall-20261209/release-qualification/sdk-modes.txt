@@ -1,0 +1,11 @@
+  AoiStation -> <AOI>\TestRuns\T6\AoiStation\bin\x64\VisionAutoSdkDemo\AoiStation.exe
+  AoiHardware -> <AOI>\TestRuns\T6\AoiStation\bin\x64\VisionAutoSdkDemo\AoiHardware.dll
+  SeamFixture -> <AOI>\TestRuns\T6\Tools\SeamFixture\bin\x64\Release\SeamFixture.dll
+  Acceptance -> <AOI>\TestRuns\T6\Acceptance\bin\x64\VisionAutoSdkDemo\Acceptance.exe
+  VisionAutoSdkAdapter -> <AOI>\TestRuns\T6\TestRuns\SdkModes\app\DetectorAdapter.dll
+Evidence <AOI>\TestRuns\T6\TestRuns\SdkModes
+PASS SDK 0.8.19.0: supplied STUB DLL, isolated Gray8/BGR24 calls, broken JSON rejected; four frames OK/NG/NG/OK; TIFF boxes at Y=505/590; LocateFailed preserved; all grayscale TIFF pixels match. 20261209-095126-276-9ceaabdf28e84f94b2680ad818d5c8f0
+PASS SDK MASTER: original dual-camera master and both camera JSON files passed WPF replay; 60 slots, 40 SDK outcomes per camera, original recipe bytes preserved. 20261209-095136-204-af3955350c454b15ab8df1987e63c4ad
+PASS SDK EQUIPMENT GUARD: physical production rejected before rig creation, connect, wheel open or tray; WPF, session and direct source checked.
+PASS SDK EQUIPMENT ALLOWED: physical capture-only fixture archived exact pixels; Compare simulation archived STUB frame OK, products uninspected.
+PASS SDK WPF: no password requested; monitor triggered 20261209-095131-504-e450b63ad9eb46eeb537286380791fc8; reopened EXE and queried all four frames, version and both red TIFF boxes.

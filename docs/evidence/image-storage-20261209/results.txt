@@ -1,0 +1,8 @@
+PASS STORAGE all-on 20261209-071248-387-ddaa952e928b4ddfbca2bbef09a03bb5: OK/NG persisted; original=True, NG slot=True, verdict PNG=True, defect TIFF=True
+PASS STORAGE all-off 20261209-071249-263-36dc956a589d4a85b54ec52ee5b0f02d: OK/NG persisted; original=False, NG slot=False, verdict PNG=False, defect TIFF=False
+PASS STORAGE original-only 20261209-071249-761-b4f943046fd240bebc3af905c55d7b20: OK/NG persisted; original=True, NG slot=False, verdict PNG=False, defect TIFF=False
+PASS STORAGE ng-only 20261209-071250-367-d122aea0fd9c484ba21f0dd411452063: OK/NG persisted; original=False, NG slot=True, verdict PNG=False, defect TIFF=False
+PASS STORAGE map-only 20261209-071250-857-ec490b9256704869a73c6e743495cd8e: OK/NG persisted; original=False, NG slot=False, verdict PNG=True, defect TIFF=False
+PASS STORAGE defect-only 20261209-071251-389-db759df14d7b4868bda706910dbaf229: OK/NG persisted; original=False, NG slot=False, verdict PNG=False, defect TIFF=True
+PASS STORAGE EXPORT: original crop and saved NG fallback match all pixels; all-off history preserves grades and disables manual crop.
+PASS STORAGE FRAME-ONLY 20261209-071252-518-89fd845da4f74e7e80733766bb2a8ace: frame NG retained; zero per-slot TIFFs; mark PNG has no OK/NG colors.

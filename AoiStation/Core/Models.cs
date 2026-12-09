@@ -17,6 +17,19 @@ namespace AoiStation
         public static T Load<T>(string path) { return Read<T>(File.ReadAllText(path)); }
         public static void Save(string path, object value) { File.WriteAllText(path, Write(value), new UTF8Encoding(false)); }
     }
+    public enum OriginalImageMode { EveryTray, AbnormalOnly, Off }
+
+    public sealed class ImageStorageOptions
+    {
+        public OriginalImageMode Original { get; set; }
+        public bool SaveNgSlots { get; set; }
+        public bool SaveVerdictMap { get; set; }
+        public bool SaveDefectCrops { get; set; } = true;
+
+        internal string OriginalDescription => Original == OriginalImageMode.Off ? "關閉整盤原圖" :
+            Original == OriginalImageMode.AbnormalOnly ? "原圖僅存異常盤" : "每盤存原圖";
+    }
+
     public class Layout
     {
         public DeviceProfile DeviceSettings {get;set;}
@@ -36,6 +49,9 @@ namespace AoiStation
         public string Clock { get; set; } = "Encoder";
         public double? LineRateHz {get;set;}
         public bool OnlyAbnormal { get; set; }
+        public ImageStorageOptions ImageStorage { get; set; }
+        internal ImageStorageOptions Storage => ImageStorage ?? new ImageStorageOptions
+        { Original = OnlyAbnormal ? OriginalImageMode.AbnormalOnly : OriginalImageMode.EveryTray };
         public string MasterName { get; set; }
         public ProductRuleSet ProductRules {get;set;}
         public int[] CameraIds {get;set;}
@@ -88,6 +104,8 @@ namespace AoiStation
         // Existing archives carry their actual row geometry, including older frame heights.
         internal void ValidateGeometry(int cameras)
         {
+            if(ImageStorage!=null && !Enum.IsDefined(typeof(OriginalImageMode),ImageStorage.Original))
+                throw new InvalidDataException("整盤原圖保存設定無效");
             ApplyArrangement();
             if(Cameras==null && CameraIds!=null && (CameraIds.Length!=cameras || CameraIds.Any(id=>id<1 || id>3) || CameraIds.Distinct().Count()!=cameras))
                 throw new InvalidDataException("原圖相機編號無效或重複");
@@ -284,6 +302,8 @@ namespace AoiStation
     }
     public class Slot : CellMap
     {
+        public string SavedImage { get; set; }
+        public string SavedImageSha256 { get; set; }
         public List<ProductRuleResult> RuleResults {get;set;}
         public List<SlotIssue> Issues {get;set;}
         public bool? ProductSeen {get;set;}
@@ -328,7 +348,7 @@ namespace AoiStation
         public int Width {get;set;} public string Format {get;set;}
         public string InputPath {get;set;}
         public string PixelSha256 {get;set;}
-        public string Image {get;set;} public int CompleteFrames {get;set;}
+        public string Image {get;set;} public string VerdictMap {get;set;} public int CompleteFrames {get;set;}
         public List<SpanRecord> Spans {get;set;}=new List<SpanRecord>();
         public ProductCounts Counts {get;set;}
         public List<ContourSubmission> ContourSubmissions {get;set;}

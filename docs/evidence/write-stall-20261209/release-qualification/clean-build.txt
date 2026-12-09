@@ -1,0 +1,4 @@
+  AoiStation -> <AOI>\TestRuns\T6\AoiStation\bin\x64\Release\AoiStation.exe
+  SeamFixture -> <AOI>\TestRuns\T6\Tools\SeamFixture\bin\x64\Release\SeamFixture.dll
+  Acceptance -> <AOI>\TestRuns\T6\Acceptance\bin\x64\Release\Acceptance.exe
+PASS clean x64 SDK-free build output

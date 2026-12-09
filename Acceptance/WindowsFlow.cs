@@ -20,6 +20,11 @@ namespace Acceptance
             var b=Ui<Button>(w,name);Check(b.IsEnabled && b.IsVisible,"按鈕無法操作 "+name);
             b.RaiseEvent(new RoutedEventArgs(Button.ClickEvent,b));
         }
+        static void StopDeviceAndWait(MainWindow w)
+        {
+            Press(w,"StopDevice");
+            Pump(()=>Ui<ComboBox>(w,"CaptureSource").IsEnabled,"停止取像及交圖完成");
+        }
         static void Page(MainWindow w,int i){((RadioButton)Ui<WrapPanel>(w,"Nav").Children[i]).IsChecked=true;w.UpdateLayout();}
         static void OpenSettings(MainWindow w,string tabName)
         {
@@ -169,7 +174,7 @@ namespace Acceptance
             OriginAndRecoveryWindow();
             WindowsPressure();
             ScheduleWindow();
-            DiskWindow();DiskHardwareWindow();
+            DiskWindow();DiskHardwareWindow();SlowDeviceLifecycleWindow();DiskWriteStallWindow();
             TimingWindow();
             Console.WriteLine("PASS WPF: Windows x64 window loaded; all four navigation entries, file picker result, two trays, pinned slot, overlap, continuous/pause/step, history/replay and pixel checks. PNG evidence written.");
         }

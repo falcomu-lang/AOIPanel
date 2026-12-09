@@ -276,7 +276,7 @@ namespace Acceptance
                             c.Inspections.All(f=>f.Outcome.ObjectCount==(id==b?1000:0)+100*c.Id+f.Frame)),"DI 工作回傳串盤");
                 }
                 Check(rig.WheelTriggers==2 && station.Store.Search("").Count()==2,"DI 重複開盤");
-                Press(w,"StopDevice");
+                StopDeviceAndWait(w);
                 Console.WriteLine("PASS SENSOR-OVERLAP: two simulated DI edges through WPF equipment mode, A={0} B={1}, 2x40 frames per tray, B1 ran on both cameras before A4. All 160 tray-coded outcomes matched.",a,b);
             }
             finally{w.Close();}

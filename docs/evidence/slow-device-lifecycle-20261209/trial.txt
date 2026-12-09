@@ -1,0 +1,21 @@
+AOI 公司僅取像試跑版，2026-12-09
+
+固定提交：7de9e2d2087bee428faa03a16d5a102e13c4cdd3
+本地版本分支：codex/aoi-field-trial-20261209
+交付：TestRuns/試跑版-2026-12-09-RC2/AOI-FieldTrial-20261209.zip
+大小：77779944 bytes
+ZIP SHA-256：fe8c6947f1469c55683cabf1922b7a126d040754ee240a4caac0e4479a1cb1ed
+
+從 AOIPanel-source.bundle 還原至獨立目錄，再確認 HEAD 等於固定提交。原始碼 ZIP 源自同一 git archive。Windows Release x64 使用 MSBuild 和 .NET Framework 4.7.2 targeting pack，無 SDK 或正式檢測 DLL 可建置。供應商檔案留在本機。AoiHardware.dll 為同次提交另用本機授權 Sapera managed 引用建置的第一方檔案。
+
+通過　.\Acceptance\bin\x64\Release\Acceptance.exe <新測試目錄> --windows（.\verify.ps1 使用的完整回歸入口），含 T01～T05、多盤、歸屬、漏行、配方、積壓、回放 WPF 入口與重開歷史。用 1,250 ms 人工等待測開盤及停止，最長刷新間隔分別 189 ms、193 ms。重開盤保留 500 行逐像素一致與原位 500 行缺口。停止發生在受理寫入期間時，盤仍可查，新的 Snap／米輪寫入均為 0。
+通過　Acceptance.exe <新測試目錄> --image-storage。全開、全關及四個各自開啟的設定，檔案分別為 4、0、1、1、1、1。全關保留逐枚結果。歷史另存兩個來源的 TIFF 像素相符；只有逐幅 NG 時無逐枚 NG 檔。
+通過　.\Tools\VisionAutoSdk\build-demo.ps1 -SdkDirectory <STUB目錄> -Output <新目錄> -FullImage。單機 16,384 × 20,000 灰階 TIFF，500 行一幅，50 行重疊，一次觸發 40/40。依幅號重開歷史 38 OK、2 NG。紅框對回 TIFF (1018,487,12,32)、(10000,19832,48,24)。原圖與封存圖像素 SHA-256 皆為 C8CB1B512D2125860A895B43DD13A688EE3D55B86C200D04C0660929B47EB25B。
+通過　同一 STUB 用 -Windows，替身實機生產被擋，僅取像的 TIFF 像素正確，Compare 模擬及離線回放可取逐幅結果。
+通過　手冊 v1.13 Word／PDF 52 頁與 48 個目錄主題已核對，更新第 24、52 頁及更新履歷。
+通過　ZIP CRC 和內含 15 個檔案的 SHA-256 逐項核對。重新解壓後由 App\OpenTrial.cmd 開啟主視窗、建立獨立 History，正常關閉，結束碼 0。
+
+詳細原始輸出位於試跑包「驗收」內：clean-build.txt、windows.txt、image-storage.txt、sdk-full.txt、sdk-modes.txt、capture-build.txt。這份對帳為試跑包組裝後的記錄，未重寫凍結提交。
+
+待實機　指定 IPC 的擷取設備、DI 可靠脈寬、Compare 首行同步、三機節拍及實體斷電復原。
+待 DLL　正式 VisionAuto 元件、原版授權、相應 Recipe 與產品缺陷檢出／判定驗收。

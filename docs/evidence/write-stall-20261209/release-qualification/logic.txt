@@ -1,0 +1,50 @@
+Evidence <AOI>\TestRuns\T6\TestRuns\logic
+PASS FLOW: 1/2/3 cameras; first 500, subsequent 550; every pixel of 6 composites and all submissions matched.
+PASS ARMED-TIMEOUT: tray saved and session stopped with detector still running; template write denied until late return.
+PASS ARMED-GUARDS: extra file rejected, armed files write-protected, B started while A pending, both historical revisions restored, tampering blocked re-arm and replay, handles released.
+PASS REJECTION JOURNAL: online retry, process exit/reopen, two readers, partial append and already-flushed record; four unique refusals.
+CAM1 journal held 1200 ms; CAM2/3 callback return 2.179/2.039 ms; three TIFFs matched.
+CAM1 journal held 1200 ms; CAM2/3 callback return 11.303/2.066 ms; three TIFFs matched.
+CAM1 journal held 1200 ms; CAM2/3 callback return 3.442/3.441 ms; three TIFFs matched.
+PASS CALLBACK: three trials; native buffers overwritten after each callback, nine TIFFs compared.
+PASS INBOX CAM 1 6 取像交接容量不足：[CaptureEntries] 2/2，本次 +1
+PASS INBOX CAM 1 6 取像交接容量不足：[CaptureBytes] 6/6，本次需要 1
+PASS INBOX HISTORY 20261209-095210-062-9b88b143ceec446aa00176e5a9c8f484 CAM 2 起行 128 取像交接容量不足：[CaptureEntries] 128/128，本次 +1
+PASS INBOX EDGE: overflow during shared edge admission, zero wheel presets.
+PASS LIMIT 20261209-095210-706-2e44988517d147168fa8e16b62c76def 容量不足：[MaxResidentTrays] 駐留盤數 1/1，新盤 +1
+PASS LIMIT 20261209-095211-209-89f0e8bcb35143749801bc03fcc9241d 容量不足：[MaxJobs] 未完成檢測幅數 1/1
+PASS LIMIT 20261209-095211-823-3a0f20bd2056417cb46e537ed3a14534 容量不足：[MaxBytes] 影像位元組 300000/360000，本次需要 180000
+PASS LIMIT 20261209-095212-510-9d60bc3ec3a84ef29fa6acefac252a0a 容量不足：[MaxResidentTrays] 駐留盤數 1/1，新盤 +1；[MaxJobs] 未完成檢測幅數 1/1；[MaxBytes] 影像位元組 300000/360000，本次需要 180000
+PASS WORKER-RETIRE: ordinary NG reused its worker; exception, late return and wrong key each retired one worker. Six archived calls traced to four IDs, no retry.
+TRACE CAM 1 幅 17　行 8000–8499　入列 17:52:14.822　開始 17:52:14.822　結束 17:52:14.870　　實例 25bd8e92f42e4a319f9d6616b7b5af72　第 17 次
+TRACE CAM 1 幅 18　行 8500–8999　入列 17:52:14.843　開始 17:52:14.843　結束 17:52:14.867　　實例 c7b74666a32949b988b47aa0634abc60　第 1 次
+TRACE CAM 1 幅 19　行 9000–9499　入列 17:52:14.866　開始 17:52:14.867　結束 17:52:14.870　　實例 c7b74666a32949b988b47aa0634abc60　第 2 次
+PASS SCHEDULE-ORDER: CAM1 held frame 17; 18 completed and 19 ran before 17 returned; exclusive workers, one frame NG, no slot NG.
+PASS SCHEDULE-120: three cameras each 3 active, alarm at 9 running + 1 queued, peak 9 running + 111 queued, 120 keyed outcomes, three TIFFs pixel-exact, one alarm and one recovery.
+PASS OVERLAP: A still running, B acquired both cameras. CAM2 started immediately; saturated CAM1 granted its next slot to B1, then A4 despite queued B2. Both trays complete.
+PASS SCHEDULE-LIMIT: legacy singleton limited to one, late worker retained until return, queue timeout and hard rejection archived by frame, TIFF retained.
+PASS ROW RETRY: CAM2 journal write blocked, same replay step resumed without duplicating CAM1; both TIFFs byte-matched.
+PASS ROW ORDER: new trigger waited for pending journal flush; 250 committed rows retained on A, remaining gap preserved.
+PASS CRASH: four separate writer processes killed during receipt, after CAM1 TIFF, after all TIFFs and after preparation before publication; fresh process reconciled all 4 IDs and byte-verified exports.
+PASS T01: three old last lines 2709/2730/2751; CAM2 quarantined [0,9), CAM3 unknown origin; delayed A data & results retained.
+PASS T02: replies 2,1,3; tail-overlap held; 1 and 2 separate scars; NG/OK in fixed slots, one publication each.
+PASS T03: 9/10 valid frames, missing rows 2500..2999, frame 7 at 3000, historical and replay scar y=3015; blank slot missing.
+PASS T04: failed CAM 2 tail rejected; both runs archived all three original/new recipes and referenced bytes; old results isolated.
+PASS T05: 3 cameras, A 2/2 B 1/2 frames, pending 9 then 12; oldest increased; blocked trigger logged; 2 saves then 0; recovery accepted.
+PASS SEAM: 20261209-095234-988-64d42f3996a9491384301dc47157074f CAM2 frames 2+3 [500,1500), all pixels matched; both centers in frame 3; row 1 Tail NG (2,1020), row 2 Head OK. 20261209-095235-170-6ec13d929e6f4c2e859ccfa2abdf98bc saved before A released; row 1 ERROR/review, missing unknown, row 2 OK; both TIFFs exact.
+PASS SEAM-GUARDS: opposite adjacent pair recovered Head; 500 missing lines never submitted; reserved slot excluded; variable positions and injected DLL exception remained unresolved; no DLL remains uninspected.
+PASS SCRATCH one 20261209-095237-270-ae9ac5de64434c4981f6832db14eb816 CAM2: frame 3 (500) and frames 2+3 (1000) each returned 1; final 1, each with both archived sources.
+PASS SCRATCH two 20261209-095237-963-83c1081acbd9467496c12fea2dbd4664 CAM2: frame 3 (500) and frames 2+3 (1000) each returned 2; final 2, each with both archived sources.
+PASS SCRATCH two-overlapping-boxes 20261209-095238-300-0adf628589de4dc7ba7b4022b91f8099 CAM2: frame 3 (500) and frames 2+3 (1000) each returned 2; final 2, each with both archived sources.
+PASS FAILURES: early publication, normal-image policy, write failure and retry, lost/mismatched/failed/unlocated DLL replies, fixed-rate transport, stop and DLL interlocks.
+PASS FORMATS: odd-width Gray8/Gray16/Rgb24/Bgr24/Bgra32/Rgb48/Rgba64 TIFF pixel round trips.
+PASS FRAME: 2 cameras, five grades/pass/error cases, overlap coordinate y=1953, no slot verdict publication, archive round trip.
+PASS SHIPPED REVIEW: A/B demo archive and portable recipe package verified.
+PASS REVIEW: 2 cameras x 4 frames, 4 changed, reordered boxes equivalent, seam y=95 -> 15, gap protected; immutable tray and 5 human revisions; rejects 1 pixel, overlap and parent mismatch. A=20261209-095241-634-f9fc0ce3050b4deab72b6191d86694a0 B=20261209-095242-281-bbc894a52c8f4c83ae011538ab7fc088
+PASS MASTER-LOGIC: CAM 1+3, unequal grids/counts, all three modes and actual parameter payloads, Full/Head/Middle/Tail replies, immutable snapshots, missing parameter rejection.
+PASS QUANTITY-EDGE: older archives, frame-only/invalid results, camera-local shortages and unexpected products.
+PASS ORDER: all 90 legal three-lane edge/image interleavings; one tray and one wheel action per pulse, exact lane bytes, no leader timeout isolated.
+PASS ARCHIVE: nested template-only change creates a new version, source removed, both trays replayed, tampered asset rejected, two interrupted records isolated.
+PASS AMBIGUITY: two separate boxes bridged by one box; NG preserved, count flagged for review, all three source boxes and frames archived.
+PASS BUFFER: queued detector copies blocked the next tray at the byte limit; completion released capacity and a subsequent tray saved.
+PASS DISK: configured floor 1000; one byte below estimated need blocked, exact need admitted, 250 held save, space restored and retry published the same tray and pixels.

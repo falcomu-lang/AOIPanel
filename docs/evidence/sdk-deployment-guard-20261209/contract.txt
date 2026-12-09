@@ -1,0 +1,13 @@
+  AoiStation -> <AOI>\AoiStation\bin\x64\Release\AoiStation.exe
+  SeamFixture -> <AOI>\Tools\SeamFixture\bin\x64\Release\SeamFixture.dll
+  Acceptance -> <AOI>\Acceptance\bin\x64\Release\Acceptance.exe
+  AoiStation -> <AOI>\TestRuns\contract-guard-v112\staged\AoiStation.exe
+  VisionAutoAdapter -> <AOI>\TestRuns\contract-guard-v112\staged\DetectorAdapter.dll
+PASS protected-core layout: compiled against ref, runtime and all sibling DLLs deployed verbatim; staged worker refused before authentication.
+Evidence <AOI>\TestRuns\contract-guard-v112
+PASS VisionAuto contract: two recipe preflight failures blocked, new valid tray 20261209-082004-948-d3ee83c5075b40ef9e5d66b59ed0ec28; OK/NG, TIFF (4,453,3,4), same Inspector, five heights, gray/BGR, nulls, errors and mismatched origins.
+Evidence <AOI>\TestRuns\contract-guard-v112
+PASS WPF VisionAuto offline opened without password; queried both frames 20261209-082004-948-d3ee83c5075b40ef9e5d66b59ed0ec28
+PASS WPF VisionAuto staged opened without password; queried both frames 20261209-082004-948-d3ee83c5075b40ef9e5d66b59ed0ec28
+PASS WPF VisionAuto monitor trigger 20261209-082011-185-59fb9b3cd64541c391cf7f218050f409, first frame OK, second NG at TIFF y=453
+PASS WPF VisionAuto app opened without password; queried both frames 20261209-082004-948-d3ee83c5075b40ef9e5d66b59ed0ec28

@@ -20,6 +20,7 @@ namespace AoiStation
         readonly Station station;
         readonly SaperaSource source;
         readonly Func<TriggerSettings> next;
+        readonly bool simulated;
         readonly object gate=new object();
         volatile TriggerSettings armed;
         RecipePackages.ArmedRecipes armedRecipes;
@@ -41,7 +42,8 @@ namespace AoiStation
         public SaperaSession(Station station,ISaperaTransport transport,int cameras,Func<TriggerSettings> next)
         {
             this.station=station;this.transport=transport;this.next=next;
-            source=new SaperaSource(station,cameras);
+            simulated=transport is DeviceTransport deviceTransport && deviceTransport.IsSimulated;
+            source=new SaperaSource(station,cameras,simulated);
             transport.Triggered+=Trigger;transport.Lines+=source.Lines;transport.Watermark+=source.Advance;
             if(transport is DeviceTransport device){device.TakeBurstCode=TakeCode;device.BusyTrigger+=RejectBusy;}
         }
@@ -107,6 +109,8 @@ namespace AoiStation
         }
         TriggerSettings Prepare(TriggerSettings cfg,RecipePackages.ArmedRecipes candidate)
         {
+            var issue=cfg.CaptureOnly?null:station.EquipmentInspectionIssue(simulated);
+            if(issue!=null)throw new InvalidOperationException(issue);
             var layout=cfg.Layout.ForInputs(cfg.Cameras);
             var cameras=cfg.Cameras.Select((c,i)=>
             {

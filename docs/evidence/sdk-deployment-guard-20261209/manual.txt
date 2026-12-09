@@ -1,0 +1,1 @@
+PASS Word/PDF v1.12: 51 pages, 13 revision rows, 47 verified TOC hyperlinks and printed page numbers; all pages rendered.

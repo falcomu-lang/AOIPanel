@@ -1,0 +1,11 @@
+  AoiStation -> <AOI>\TestRuns\T6\AoiStation\bin\x64\VisionAutoSdkDemo\AoiStation.exe
+  AoiHardware -> <AOI>\TestRuns\T6\AoiStation\bin\x64\VisionAutoSdkDemo\AoiHardware.dll
+  SeamFixture -> <AOI>\TestRuns\T6\Tools\SeamFixture\bin\x64\Release\SeamFixture.dll
+  Acceptance -> <AOI>\TestRuns\T6\Acceptance\bin\x64\VisionAutoSdkDemo\Acceptance.exe
+  VisionAutoSdkAdapter -> <AOI>\TestRuns\T6\TestRuns\SdkFull\app\DetectorAdapter.dll
+Evidence <AOI>\TestRuns\T6\TestRuns\SdkFull
+PASS SDK FULL MONITOR: one trigger, one CAM 1 tray 20261209-095103-587-dbe58611b32448a288495b7df4e0a8ab, acquisition and archive 12.88 s
+PASS SDK FULL BOX frame 2: WPF red rectangle TIFF (1018,487,12,32)
+PASS SDK FULL BOX frame 40: WPF red rectangle TIFF (10000,19832,48,24)
+PASS SDK FULL PIXELS: 16384x20000 Gray8, input and archived SHA-256 C8CB1B512D2125860A895B43DD13A688EE3D55B86C200D04C0660929B47EB25B
+PASS SDK FULL HISTORY: same original full recipe, 40/40 SDK replies and 40/40 history records, 38 OK, 2 NG; no lost frames

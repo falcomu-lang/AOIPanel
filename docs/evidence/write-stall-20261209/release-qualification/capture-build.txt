@@ -1,0 +1,6 @@
+  AoiStation -> <AOI>\TestRuns\T6\AoiStation\bin\x64\TrialCapture\AoiStation.exe
+  AoiHardware -> <AOI>\TestRuns\T6\AoiStation\bin\x64\TrialCapture\AoiHardware.dll
+  SeamFixture -> <AOI>\TestRuns\T6\Tools\SeamFixture\bin\x64\Release\SeamFixture.dll
+  Acceptance -> <AOI>\TestRuns\T6\Acceptance\bin\x64\TrialCapture\Acceptance.exe
+PASS first-party capture bridge builds on the same source with locally installed Sapera reference
+Sapera assembly 9.12.00.2431, SHA-256 A4E6FC0A7AEC990F5EA07E92EAE498609BB3D1C6FD23E5142B80DC059A633919

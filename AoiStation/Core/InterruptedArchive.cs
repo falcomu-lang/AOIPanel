@@ -55,7 +55,7 @@ namespace AoiStation
     }
     public partial class Archive
     {
-        internal Action BeforePrepare,BeforePublish;
+        internal Action BeforeAccept,BeforePrepare,BeforePublish;
         internal Action BeforeBurstWrite;
         internal Action<int> BeforeRowFlush;
         static string DigestFile(string path)
@@ -76,8 +76,11 @@ namespace AoiStation
         }
         internal void SaveBurstCheckpoint(string id,BurstTrace trace)
         {
-            BeforeBurstWrite?.Invoke();
-            DurableJson(FileFor(id,"burst.json"),new BurstCheckpoint{TrayId=id,Trace=trace},FileFor(id,"burst.previous.json"));
+            using(TrackWrite(id,null,"保存開盤時序"))
+            {
+                BeforeBurstWrite?.Invoke();
+                DurableJson(FileFor(id,"burst.json"),new BurstCheckpoint{TrayId=id,Trace=trace},FileFor(id,"burst.previous.json"));
+            }
         }
         void ReadBurstCheckpoint(Tray t,RecoveryReport report)
         {
@@ -102,10 +105,13 @@ namespace AoiStation
         }
         internal FileStream Accept(Tray t)
         {
-            Directory.CreateDirectory(Path.Combine(Root,t.Id));
-            var owner=new FileStream(FileFor(t.Id,"owner.lock"),FileMode.CreateNew,FileAccess.Write,FileShare.None);
-            try{DurableJson(FileFor(t.Id,"accepted.json"),t);return owner;}
-            catch{owner.Dispose();throw;}
+            using(TrackWrite(t.Id,null,"保存受理紀錄"))
+            {
+                Directory.CreateDirectory(Path.Combine(Root,t.Id));
+                var owner=new FileStream(FileFor(t.Id,"owner.lock"),FileMode.CreateNew,FileAccess.Write,FileShare.None);
+                try{BeforeAccept?.Invoke();DurableJson(FileFor(t.Id,"accepted.json"),t);return owner;}
+                catch{owner.Dispose();throw;}
+            }
         }
         internal void RecordRows(string id,int camera,int start,Raster pixels,int first,int count)
         {
@@ -113,6 +119,7 @@ namespace AoiStation
             int size=checked(count*pixels.Stride),offset=checked(first*pixels.Stride);
             var header=new[]{camera,start,count,pixels.Stride};
             byte[] bytes=new byte[16];Buffer.BlockCopy(header,0,bytes,0,bytes.Length);
+            using(TrackWrite(id,camera,"保存行紀錄　原圖行 "+start+"–"+(start+count-1)))
             using(var sha=SHA256.Create())
             using(var f=new FileStream(path,FileMode.OpenOrCreate,FileAccess.Write,FileShare.Read))
             {
@@ -217,14 +224,16 @@ namespace AoiStation
         }
         internal void PreparePublish(Tray t)
         {
-            BeforePrepare?.Invoke();
-            string pending=FileFor(t.Id,"tray.tmp");
-            DurableJson(pending,t);
-            var files=t.Cameras.Select(c=>c.Image).Concat(t.Slots.SelectMany(s=>s.Defects.Select(d=>d.Crop)))
-                .Where(name=>name!=null).Distinct().ToDictionary(name=>name,name=>DigestFile(FileFor(t.Id,name)));
-            DurableJson(FileFor(t.Id,"ready.json"),new PreparedFiles{Id=t.Id,ManifestHash=DigestFile(pending),Files=files});
-            BeforePublish?.Invoke();
-            File.Move(pending,FileFor(t.Id,"tray.json"));
+            using(TrackWrite(t.Id,null,"核對及發布封存"))
+            {
+                BeforePrepare?.Invoke();
+                string pending=FileFor(t.Id,"tray.tmp");
+                DurableJson(pending,t);
+                var files=SavedImageFiles(t).Distinct().ToDictionary(name=>name,name=>DigestFile(FileFor(t.Id,name)));
+                DurableJson(FileFor(t.Id,"ready.json"),new PreparedFiles{Id=t.Id,ManifestHash=DigestFile(pending),Files=files});
+                BeforePublish?.Invoke();
+                File.Move(pending,FileFor(t.Id,"tray.json"));
+            }
         }
         Tray VerifyPrepared(string id)
         {
@@ -232,11 +241,15 @@ namespace AoiStation
             var pending=FileFor(id,"tray.tmp");
             if(p?.Id!=id || p.Files==null || p.ManifestHash!=DigestFile(pending))throw new InvalidDataException("待發布紀錄校驗失敗");
             var t=Json.Load<Tray>(pending);
-            var names=t.Cameras.Select(c=>c.Image).Concat(t.Slots.SelectMany(s=>s.Defects.Select(d=>d.Crop))).Where(n=>n!=null);
+            var names=SavedImageFiles(t);
             if(t.Id!=id || !t.Closed || !new HashSet<string>(names).SetEquals(p.Files.Keys) ||
                 p.Files.Any(k=>DigestFile(FileFor(id,k.Key))!=k.Value))throw new InvalidDataException("待發布影像校驗失敗");
             return t;
         }
+        static IEnumerable<string> SavedImageFiles(Tray tray) =>
+            tray.Cameras.SelectMany(c=>new[]{c.Image,c.VerdictMap})
+                .Concat(tray.Slots.Select(s=>s.SavedImage))
+                .Concat(tray.Slots.SelectMany(s=>s.Defects.Select(d=>d.Crop))).Where(n=>n!=null);
         internal RecoveryReport Recover(string id,bool export=false)
         {
             using(OpenInterrupted(id,true))

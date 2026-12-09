@@ -12,10 +12,12 @@ namespace AoiStation
         public Dictionary<int,Preview> Previews;
         public QueueStatus Queue;
         public string Event;public string[] Events;
+        public string OpeningTray;
+        public long OutstandingDisk;
         public bool Accepting;
-        public void Capture(Station station,Tray pinned,System.Action<string> trace)
+        public bool Capture(Station station,Tray pinned,System.Action<string> trace)
         {
-            station.View(()=>
+            return station.TryView(()=>
             {
                 trace?.Invoke("snapshot-enter");
                 Current=Mirror(station.Current);Previous=Mirror(station.Previous);
@@ -24,10 +26,10 @@ namespace AoiStation
                     {
                         if(pair.Value==pinned)Mirror(pair.Key);else displayed.Remove(pair.Key);
                     }
-                Queue=station.Queues();Accepting=station.Accepting;
+                Queue=station.Queues();Accepting=station.Accepting;OpeningTray=station.OpeningTray;
+                OutstandingDisk=station.OutstandingDisk;
                 if(Event!=station.LastEvent){Event=station.LastEvent;Events=station.RecentEvents;}
                 Previews=new Dictionary<int,Preview>(station.CameraPreviews);
-                return true;
             });
         }
         Tray Mirror(Tray source)

@@ -1,0 +1,51 @@
+並行執行時的檔案替換失敗紀錄。正式結果見 windows.txt。
+Evidence <AOI>\TestRuns\T5\TestRuns\windows
+PASS FLOW: 1/2/3 cameras; first 500, subsequent 550; every pixel of 6 composites and all submissions matched.
+PASS ARMED-TIMEOUT: tray saved and session stopped with detector still running; template write denied until late return.
+PASS ARMED-GUARDS: extra file rejected, armed files write-protected, B started while A pending, both historical revisions restored, tampering blocked re-arm and replay, handles released.
+PASS REJECTION JOURNAL: online retry, process exit/reopen, two readers, partial append and already-flushed record; four unique refusals.
+CAM1 journal held 1200 ms; CAM2/3 callback return 3.676/3.784 ms; three TIFFs matched.
+CAM1 journal held 1200 ms; CAM2/3 callback return 12.340/1.658 ms; three TIFFs matched.
+CAM1 journal held 1200 ms; CAM2/3 callback return 2.405/2.481 ms; three TIFFs matched.
+PASS CALLBACK: three trials; native buffers overwritten after each callback, nine TIFFs compared.
+PASS INBOX CAM 1 6 取像交接容量不足：[CaptureEntries] 2/2，本次 +1
+PASS INBOX CAM 1 6 取像交接容量不足：[CaptureBytes] 6/6，本次需要 1
+PASS INBOX HISTORY 20261209-094228-551-a0713b89a7fc4f3fa78510b8229d6868 CAM 2 起行 128 取像交接容量不足：[CaptureEntries] 128/128，本次 +1
+PASS INBOX EDGE: overflow during shared edge admission, zero wheel presets.
+PASS LIMIT 20261209-094230-073-09a9c47588594a33b88e038f2b5214b8 容量不足：[MaxResidentTrays] 駐留盤數 1/1，新盤 +1
+PASS LIMIT 20261209-094231-015-60a399e45f1445888dbe9277495d9427 容量不足：[MaxJobs] 未完成檢測幅數 1/1
+PASS LIMIT 20261209-094232-174-06ab3f06ac734ad485ceeacd07f1da7a 容量不足：[MaxBytes] 影像位元組 300000/360000，本次需要 180000
+PASS LIMIT 20261209-094233-473-e246d02adc3348a8bc33129e2f0912c1 容量不足：[MaxResidentTrays] 駐留盤數 1/1，新盤 +1；[MaxJobs] 未完成檢測幅數 1/1；[MaxBytes] 影像位元組 300000/360000，本次需要 180000
+PASS WORKER-RETIRE: ordinary NG reused its worker; exception, late return and wrong key each retired one worker. Six archived calls traced to four IDs, no retry.
+TRACE CAM 1 幅 17　行 8000–8499　入列 17:42:38.664　開始 17:42:38.664　結束 17:42:38.769　　實例 986fabaa0d6e4b0aaee8800c8626cac6　第 17 次
+TRACE CAM 1 幅 18　行 8500–8999　入列 17:42:38.740　開始 17:42:38.740　結束 17:42:38.765　　實例 ff8250bed6574867aebcb3e0e703af19　第 1 次
+TRACE CAM 1 幅 19　行 9000–9499　入列 17:42:38.765　開始 17:42:38.765　結束 17:42:38.769　　實例 ff8250bed6574867aebcb3e0e703af19　第 2 次
+PASS SCHEDULE-ORDER: CAM1 held frame 17; 18 completed and 19 ran before 17 returned; exclusive workers, one frame NG, no slot NG.
+PASS SCHEDULE-120: three cameras each 3 active, alarm at 9 running + 1 queued, peak 9 running + 111 queued, 120 keyed outcomes, three TIFFs pixel-exact, one alarm and one recovery.
+PASS OVERLAP: A still running, B acquired both cameras. CAM2 started immediately; saturated CAM1 granted its next slot to B1, then A4 despite queued B2. Both trays complete.
+PASS SCHEDULE-LIMIT: legacy singleton limited to one, late worker retained until return, queue timeout and hard rejection archived by frame, TIFF retained.
+PASS ROW RETRY: CAM2 journal write blocked, same replay step resumed without duplicating CAM1; both TIFFs byte-matched.
+PASS ROW ORDER: new trigger waited for pending journal flush; 250 committed rows retained on A, remaining gap preserved.
+PASS CRASH: four separate writer processes killed during receipt, after CAM1 TIFF, after all TIFFs and after preparation before publication; fresh process reconciled all 4 IDs and byte-verified exports.
+PASS T01: three old last lines 2709/2730/2751; CAM2 quarantined [0,9), CAM3 unknown origin; delayed A data & results retained.
+PASS T02: replies 2,1,3; tail-overlap held; 1 and 2 separate scars; NG/OK in fixed slots, one publication each.
+PASS T03: 9/10 valid frames, missing rows 2500..2999, frame 7 at 3000, historical and replay scar y=3015; blank slot missing.
+PASS T04: failed CAM 2 tail rejected; both runs archived all three original/new recipes and referenced bytes; old results isolated.
+PASS T05: 3 cameras, A 2/2 B 1/2 frames, pending 9 then 12; oldest increased; blocked trigger logged; 2 saves then 0; recovery accepted.
+PASS SEAM: 20261209-094319-138-df4417e3c304499592d9c3383ee6dad5 CAM2 frames 2+3 [500,1500), all pixels matched; both centers in frame 3; row 1 Tail NG (2,1020), row 2 Head OK. 20261209-094319-355-de82c02f876949a7a393736fc610858f saved before A released; row 1 ERROR/review, missing unknown, row 2 OK; both TIFFs exact.
+PASS SEAM-GUARDS: opposite adjacent pair recovered Head; 500 missing lines never submitted; reserved slot excluded; variable positions and injected DLL exception remained unresolved; no DLL remains uninspected.
+PASS SCRATCH one 20261209-094322-594-55cab0863c8d422bb54cfd396fbffcb7 CAM2: frame 3 (500) and frames 2+3 (1000) each returned 1; final 1, each with both archived sources.
+PASS SCRATCH two 20261209-094323-150-e5901b2850764ad5b51c4b0870364c00 CAM2: frame 3 (500) and frames 2+3 (1000) each returned 2; final 2, each with both archived sources.
+PASS SCRATCH two-overlapping-boxes 20261209-094323-821-b98f612dc9f8483ba2226a06643ca9a8 CAM2: frame 3 (500) and frames 2+3 (1000) each returned 2; final 2, each with both archived sources.
+PASS FAILURES: early publication, normal-image policy, write failure and retry, lost/mismatched/failed/unlocated DLL replies, fixed-rate transport, stop and DLL interlocks.
+PASS FORMATS: odd-width Gray8/Gray16/Rgb24/Bgr24/Bgra32/Rgb48/Rgba64 TIFF pixel round trips.
+PASS FRAME: 2 cameras, five grades/pass/error cases, overlap coordinate y=1953, no slot verdict publication, archive round trip.
+System.IO.IOException
+無法移除要被取代的檔案。
+
+   於 System.IO.__Error.WinIOError(Int32 errorCode, String maybeFullPath)
+   於 System.IO.File.InternalReplace(String sourceFileName, String destinationFileName, String destinationBackupFileName, Boolean ignoreMetadataErrors)
+   於 AoiStation.Archive.Publish(String path, Object data) 於 <AOI>\TestRuns\T5\AoiStation\Core\SampleReview.cs: 行 60
+   於 AoiStation.Archive.AppendMark(String id, HumanMark mark) 於 <AOI>\TestRuns\T5\AoiStation\Core\SampleReview.cs: 行 128
+   於 Acceptance.Program.ReviewEvidence() 於 <AOI>\TestRuns\T5\Acceptance\ReviewFlow.cs: 行 71
+   於 Acceptance.Program.Main(String[] args) 於 <AOI>\TestRuns\T5\Acceptance\Program.cs: 行 125

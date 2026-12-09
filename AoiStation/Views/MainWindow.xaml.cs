@@ -88,7 +88,10 @@ namespace AoiStation
             SetLayout(new Layout()); ((RadioButton)Nav.Children[0]).IsChecked=true;
             CurrentCard.Selected+=SelectLive;PreviousCard.Selected+=SelectLive;
             CurrentCard.ReviewRequested+=ReviewUnassigned;PreviousCard.ReviewRequested+=ReviewUnassigned;HistoricalCard.ReviewRequested+=ReviewUnassigned;
-            HistoricalCard.Selected+=(t,s)=>{historySlot=s;HistoryCamera.SelectedIndex=t.Cameras.FindIndex(c=>c.Id==s.Camera);DrawHistory();};
+            HistoricalCard.Selected+=(t,s)=>{
+                if(historySlot!=s)SlotImageExportStatus.Text="";
+                historySlot=s;HistoryCamera.SelectedIndex=t.Cameras.FindIndex(c=>c.Id==s.Camera);DrawHistory();
+            };
             refresh.Tick+=(s,e)=>RefreshView(); player.Tick+=async (s,e)=>await MoveOne();
             Loaded+=(s,e)=>{refresh.Start();RefreshView();};Closing+=OnClosing;Closed+=(s,e)=>{refresh.Stop();player.Stop();CloseManualWheel();foreach(var editor in CameraEditors) { try { editor.CloseTuning(); } catch(Exception ex) { Runtime.Note(null,ex.GetBaseException().Message); } }};
             Notice.Text="請載入同盤原圖或三機範例";
@@ -142,7 +145,12 @@ namespace AoiStation
             FrameHeight.ToolTip=FrameHeight.SelectedIndex<0?"原紀錄每幅 "+c.FrameHeight+" 行；新配方請選 500 或 1000 行":null;
             FrameCount.Text=c.Frames.ToString();Overlap.Text=c.Overlap.ToString();
             Rows.Text=c.Rows.ToString();Columns.Text=c.Columns.ToString();ClockMode.SelectedIndex=c.Clock=="FixedRate"?1:0;
-            OnlyAbnormal.IsChecked=c.OnlyAbnormal;Rate.Text=c.LineRateHz?.ToString()??"";
+            var storage=c.Storage;
+            SaveOriginalImages.SelectedIndex=(int)storage.Original;
+            SaveNgSlotImages.IsChecked=storage.SaveNgSlots;
+            SaveVerdictMap.IsChecked=storage.SaveVerdictMap;
+            SaveDefectCrops.IsChecked=storage.SaveDefectCrops;
+            Rate.Text=c.LineRateHz?.ToString()??"";
         }
         Layout GetLayout() { return masterSwitchError==null?ReadLayout(pendingPlans,true):Json.Copy(selectedLayout); }
         Layout ReadLayout(CameraPlan[] plans,bool fromStation=false)
@@ -158,7 +166,10 @@ namespace AoiStation
             }
             else Layout.ValidateRecipeHeight(height);
             var c=new Layout {MasterName=plans==null?null:pendingName,Cameras=plans==null?null:Json.Copy(plans),FrameHeight=height,Frames=int.Parse(FrameCount.Text),Overlap=int.Parse(Overlap.Text),
-                LineRateHz=string.IsNullOrWhiteSpace(Rate.Text)?(double?)null:double.Parse(Rate.Text),Rows=int.Parse(Rows.Text),Columns=int.Parse(Columns.Text),Clock=ClockMode.SelectedIndex==0?"Encoder":"FixedRate",OnlyAbnormal=OnlyAbnormal.IsChecked==true};
+                LineRateHz=string.IsNullOrWhiteSpace(Rate.Text)?(double?)null:double.Parse(Rate.Text),Rows=int.Parse(Rows.Text),Columns=int.Parse(Columns.Text),Clock=ClockMode.SelectedIndex==0?"Encoder":"FixedRate",
+                OnlyAbnormal=SaveOriginalImages.SelectedIndex==(int)OriginalImageMode.AbnormalOnly,
+                ImageStorage=new ImageStorageOptions{Original=(OriginalImageMode)SaveOriginalImages.SelectedIndex,SaveNgSlots=SaveNgSlotImages.IsChecked==true,
+                    SaveVerdictMap=SaveVerdictMap.IsChecked==true,SaveDefectCrops=SaveDefectCrops.IsChecked==true}};
             c.ProductRules=fromStation?selectedLayout?.ProductRules:RuleEditor.ReadRules();
             if(plans==null && inputs.Length>0)c.CameraIds=inputs.Select(i=>i.Settings.CameraId).ToArray();
             c.ValidateGeometry(plans?.Count(p=>p.Enabled)??Math.Max(1,inputs.Length));return c;
@@ -355,7 +366,8 @@ namespace AoiStation
         {
             if(monitor==null || TriggerButton==null || Queues==null)return;
             MonitorTrace?.Invoke("refresh-start");
-            screen.Capture(Runtime,selectedTray,MonitorTrace);
+            UpdateDiskWriteAlert();
+            if(!screen.Capture(Runtime,selectedTray,MonitorTrace))return;
             MonitorTrace?.Invoke("snapshot-done");
             var t=screen.Current;var q=screen.Queue;
             UpdateReadiness();
@@ -499,7 +511,7 @@ namespace AoiStation
         }
         void ShowHistory(Tray t)
         {
-            history=t;historySlot=null;historyBitmap=null; ReadHumanReview();
+            history=t;historySlot=null;historyBitmap=null;SlotImageExportStatus.Text=""; ReadHumanReview();
             HistoryInfo.Text=t==null?(InterruptedList.Items.Count>0?"符合查詢的中斷盤列於中斷盤對帳區":"查無符合紀錄"):t.Started+"　"+t.External+"\n"+t.ImagePolicy+"　DLL "+t.Detector+"\n來源 "+(t.Parent??"原始取像");
             HistorySnapshot.Text=t==null?"":t.Config.MasterName+"　"+t.Config.Clock+"　"+t.Config.Columns+" 列 × "+t.Config.Rows+" 行　分幅 "+t.Config.FrameHeight+" 行 × "+t.Config.Frames+
                 "　重疊 "+t.Config.Overlap+" 行　"+t.SaveState+"\n"+PlanSummary(t.Config)+string.Join("\n\n",t.Cameras.Select(c=>"CAM "+c.Id+"　"+Describe(c.Recipe)+(string.IsNullOrEmpty(c.InputPath)?"":"\n原圖來源 "+c.InputPath)+"\n"+ProductCounts.For(t,c.Id).Description()+"\n原點 "+c.TriggerLine+
@@ -536,7 +548,8 @@ namespace AoiStation
             HistoryImageStatus.Text="";
             HistoryImage.Set(null,null);
             HistoryTiming.Text=t!=null && c>=0 && c<t.Cameras.Count?CameraTiming.DescribeTray(t)+"\n"+CameraTiming.Describe(t.Cameras[c]):"";
-            if(historySlot!=null && (c<0 || t==null || c>=t.Cameras.Count || historySlot.Camera!=t.Cameras[c].Id))historySlot=null;
+            if(historySlot!=null && (c<0 || t==null || c>=t.Cameras.Count || historySlot.Camera!=t.Cameras[c].Id))
+            {historySlot=null;SlotImageExportStatus.Text="";}
             try
             {
                 DrawHistory();
@@ -571,6 +584,12 @@ namespace AoiStation
             if(HistoryImage==null)return;
             int index=HistoryCamera.SelectedIndex;
             int c=history!=null && index>=0 && index<history.Cameras.Count?history.Cameras[index].Id:0;HistoricalCard.Render("歷史盤",history,historySlot);
+            UpdateSlotImageExport();
+            var map=c>0?history.Cameras[index].VerdictMap:null;
+            var savedSlot=historySlot?.SavedImage;
+            HistoryImageFiles.Text=string.Join("　",new[]{map==null?null:"判定標記圖 "+map,
+                savedSlot==null?null:"已存單枚 "+savedSlot}.Where(item=>item!=null));
+            HistoryImageFiles.Visibility=HistoryImageFiles.Text.Length==0?Visibility.Collapsed:Visibility.Visible;
             HistoryTiming.Text=c>0?CameraTiming.DescribeTray(history)+"\n"+CameraTiming.Describe(history.Cameras[index]):"";
             HistoryDetail.Text=SlotText(history,historySlot);
             if(AreaPanel.IsExpanded)ShowAreaRows();
@@ -619,6 +638,42 @@ namespace AoiStation
                 if(note!=null)HistoryDetail.Text+="\n人工複核　"+ProductCounts.ManualPresenceHint(history,historySlot,note)+"　"+note.Reviewer;
             }
         }
+        bool savingSlotImage;
+        internal Func<string> SlotExportPath;
+        void UpdateSlotImageExport()
+        {
+            if(SaveSelectedSlot==null)return;
+            bool available=Archive.CanExportSlot(history,historySlot);
+            SaveSelectedSlot.IsEnabled=!savingSlotImage && available;
+            SaveSelectedSlot.ToolTip=historySlot==null?"請先選一個歷史片位":
+                available?"按已封存的相機與片位範圍另存 TIFF":"這一格沒有完整原圖或自動存的單枚 TIFF";
+        }
+        async void SaveSelectedSlotClick(object sender,RoutedEventArgs e)
+        {
+            var tray=history;
+            var slot=historySlot;
+            if(savingSlotImage || !Archive.CanExportSlot(tray,slot))return;
+            var dialog=new SaveFileDialog{Filter="單枚原圖 TIFF|*.tif",DefaultExt=".tif",
+                FileName=$"{tray.Id}-CAM{slot.Camera}-R{slot.Row}C{slot.Column}.tif"};
+            string file=SlotExportPath!=null?SlotExportPath():dialog.ShowDialog(this)==true?dialog.FileName:null;
+            if(file==null)return;
+            var bitmap=historyBitmap!=null && HistoryCamera.SelectedIndex>=0 &&
+                tray.Cameras[HistoryCamera.SelectedIndex].Id==slot.Camera?historyBitmap:null;
+            savingSlotImage=true;
+            UpdateSlotImageExport();
+            try
+            {
+                await Task.Run(()=>Runtime.Store.ExportSlotImage(tray,slot,bitmap,file));
+                if(history==tray && historySlot==slot)
+                    SlotImageExportStatus.Text=$"已另存　CAM {slot.Camera} 第 {slot.Column} 列、第 {slot.Row} 行　"+file;
+            }
+            catch(Exception ex)
+            {
+                if(history==tray && historySlot==slot)SlotImageExportStatus.Text="另存失敗　"+ex.GetBaseException().Message;
+                else Fail(ex);
+            }
+            finally{savingSlotImage=false;UpdateSlotImageExport();}
+        }
         void PickDefect(object s,SelectionChangedEventArgs e)
         {
             var d=DefectList.SelectedItem as CropItem;
@@ -648,14 +703,20 @@ namespace AoiStation
         {
             if(closing)return;
             if(hardwareBusy || CameraEditors.Any(editor=>editor.TuningBusy)){e.Cancel=true;Notice.Text="設備操作中，請稍後關閉";return;}
-            if(hardware!=null)EndHardware();
+            if(hardware!=null)
+            {
+                e.Cancel=true;
+                await EndHardwareAsync();
+                Close();
+                return;
+            }
             if(busy || Runtime.Unsaved.Length>0)
             {
                 e.Cancel=true;player.Stop();if(busy){Notice.Text="正在處理本幅，請稍後關閉";return;}
                 closing=true;IsEnabled=false;
                 try
                 {
-                    foreach(var id in Runtime.Unsaved)Runtime.Seal(id,"操作員關閉站台");
+                    await Task.Run(()=>{foreach(var id in Runtime.Unsaved)Runtime.Seal(id,"操作員關閉站台");});
                     while(Runtime.Unsaved.Length>0)
                     {
                         if(Runtime.HasSaveFailure)throw new IOException("寫檔失敗，請修正原因後重試");

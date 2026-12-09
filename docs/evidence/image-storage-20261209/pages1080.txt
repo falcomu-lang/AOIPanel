@@ -1,0 +1,3 @@
+Actual screen {X=0,Y=0,Width=1920,Height=1080} work {X=0,Y=0,Width=1920,Height=1020} DPI 120; client 1536,792.8
+PASS PAGE recipe 59 reachable fields/buttons, including 3 disabled by state.
+PASS PAGE history 37 reachable fields/buttons, including 6 disabled by state.

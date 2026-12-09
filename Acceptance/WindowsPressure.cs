@@ -29,7 +29,8 @@ namespace Acceptance
                 Ui<ComboBox>(w,"Mode").SelectedIndex=1;Page(w,1);
                 Ui<ComboBox>(w,"FrameHeight").SelectedItem=1000;Ui<TextBox>(w,"FrameCount").Text="2";
                 Ui<TextBox>(w,"Rows").Text="2";Ui<TextBox>(w,"Columns").Text="3";
-                Page(w,0);Press(w,"TriggerButton");Pump(()=>s.View(()=>s.Current!=null && s.Current.Closed) && Ui<Button>(w,"TriggerButton").IsEnabled,"A 取像");var a=s.Current.Id;
+                Page(w,0);Pump(()=>Ui<Button>(w,"TriggerButton").IsEnabled,"磁碟核對後 A 就緒");
+                Press(w,"TriggerButton");Pump(()=>s.View(()=>s.Current!=null && s.Current.Closed) && Ui<Button>(w,"TriggerButton").IsEnabled,"A 取像");var a=s.Current.Id;
                 Page(w,1);string[] versions={"new-ui-1","unsupported","new-ui-3"};
                 var recipes=Enumerable.Range(0,3).Select(c=>
                 {

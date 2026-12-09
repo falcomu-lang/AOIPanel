@@ -129,6 +129,7 @@ namespace AoiStation
         bool starting,running,open,discard,encoderClock;
         string fault;
         public string Fault {get {lock(gate)return fault;}}
+        internal bool IsSimulated => rig is CompareSimulation;
         public bool InTray {get {lock(gate)return pendingBurst || active.Any(id=>edges[id-1]);}}
         public string Progress {get {lock(gate)return string.Join("　",active.Select(id=>id-1).Select(i=>"CAM "+(i+1)+(edges[i]?" 行 "+received[i]+"/"+height+(IsBurst?"　"+received[i]/frameHeight+"/"+frameCount+" 幅"+(received[i]==height?" 已停拍":""):""):" 等待盤觸發")));}}
         public event Action<TriggerBoundary[]> Triggered;
@@ -142,7 +143,7 @@ namespace AoiStation
         }
         public void Arm(Layout layout,InputCamera[] cameras)
         {
-            if(rig is CompareSimulation)CompareSimulation.Validate(profile,layout);
+            if(IsSimulated)CompareSimulation.Validate(profile,layout);
             else profile.Validate(layout);
             if(IsBurst && !(rig is IBurstRig))throw new InvalidOperationException("取像橋接不支援指定幅數連拍，請更新 AoiHardware.dll");
             var ids=cameras.Select(c=>c.CameraId).ToArray();
@@ -253,7 +254,7 @@ namespace AoiStation
                     }
                     open=true;
                     if(Fault!=null)return;
-                    if(!discard)PresetWheel(Recorder);
+                    if(!discard && !devicesStopped)PresetWheel(Recorder);
                     foreach(var part in early)Deliver(part.Item1,part.Item2,part.Item3);
                     early.Clear();
                 }catch(Exception ex){Fail(ex.Message);}

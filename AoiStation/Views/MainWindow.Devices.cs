@@ -22,6 +22,7 @@ namespace AoiStation
         int? encoder,compare;
         long hardwareBytes,hardwareDiskBytes;
         bool hardwareBusy;
+        bool hardwareStopping;
         bool IsSimulation => CaptureSource?.SelectedIndex==2;
         bool IsHardware => CaptureSource?.SelectedIndex>=1;
         CompareSimulation simulation;
@@ -117,7 +118,7 @@ namespace AoiStation
             }catch(Exception ex){editor.Reading="套用失敗　"+ex.GetBaseException().Message;}
             finally{hardwareBusy=false;UpdateDeviceControls();}
         }
-        void SourceChanged(object sender,SelectionChangedEventArgs e)
+        async void SourceChanged(object sender,SelectionChangedEventArgs e)
         {
             if(devices==null)return;
             if(IsHardware)
@@ -128,9 +129,10 @@ namespace AoiStation
                     return;
                 }
                 player.Stop();Mode.SelectedIndex=0;
-                Notice.Text="請選用主配方，在現場監控啟動取像";
+                Notice.Text=!IsSimulation && Runtime.DetectorSimulationOnly ? Runtime.EquipmentInspectionIssue(false) :
+                    "請選用主配方，在現場監控啟動取像";
             }
-            else if(hardware!=null)EndHardware();
+            else if(hardware!=null)await EndHardwareAsync();
             nextValidationKey=null;RefreshView();
         }
         async void StartHardware(object s,RoutedEventArgs e)
@@ -140,6 +142,9 @@ namespace AoiStation
             try
             {
                 if(masterSwitchError!=null)throw new InvalidOperationException(masterSwitchError);
+                bool captureOnly=Mode.SelectedIndex==0;
+                var issue=captureOnly?null:Runtime.EquipmentInspectionIssue(IsSimulation);
+                if(issue!=null)throw new InvalidOperationException(issue);
                 var cfg=GetLayout();var profile=Json.Copy(devices);cfg.DeviceSettings=profile;
                 var simulated=IsSimulation?new CompareSimulation():null;
                 if(simulated!=null)
@@ -150,8 +155,6 @@ namespace AoiStation
                 else profile.Validate(cfg);
                 var tag=ExternalId.Text;
                 bool scan=PerTrayCode.IsChecked==true;
-                bool captureOnly=Mode.SelectedIndex==0;
-                if(!captureOnly && Runtime.DetectorVersion==null)throw new InvalidOperationException("正式 DLL 未載入，請選僅取像");
                 await Task.Run(()=>
                 {
                     var rig=simulated??CreateRig();var transport=new DeviceTransport(rig,profile,Runtime.AcquisitionIdleTimeoutMs);
@@ -189,20 +192,41 @@ namespace AoiStation
             if(e.Key==System.Windows.Input.Key.Enter && IsHardware && hardware!=null && PerTrayCode.IsChecked==true)
             {e.Handled=true;RegisterTrayCode(sender,e);}
         }
-        void EndHardware()
+        async Task EndHardwareAsync()
         {
-            var session=hardware;var oldTransport=live;hardware=null;live=null;encoder=null;compare=null;
-            simulation=null;
-            string cleanupError=null;
-            try{session?.Dispose();}
-            catch(Exception ex){cleanupError="停止取像失敗　"+ex.Message;Runtime.Note(null,cleanupError);}
-            if(oldTransport!=null)
+            if(hardware==null || hardwareStopping)return;
+            var session=hardware;var oldTransport=live;
+            string deviceFault=hardwareError;
+            hardwareBusy=hardwareStopping=true;
+            Notice.Text="停止取像中，等待已收到的影像完成交接";
+            RefreshView();
+            try
+            {
+                await Task.Run(()=>
+                {
+                    try{session.Dispose();}
+                    finally
+                    {
+                        if(deviceFault!=null)Runtime.Note(null,"實機取像異常　"+deviceFault);
+                    }
+                });
+                if(oldTransport.Fault!=null)hardwareError=oldTransport.Fault;
+                Notice.Text=hardwareError??"已停止取像，已收盤依封存狀態查閱";
+            }
+            catch(Exception ex)
+            {
+                hardwareError="停止取像失敗　"+ex.GetBaseException().Message;
+                Notice.Text=hardwareError;
+                await Task.Run(()=>Runtime.Note(null,hardwareError));
+            }
+            finally
             {
                 lastDiagnostics=oldTransport.DiagnosticText();
-                if(oldTransport.Fault!=null)hardwareError=oldTransport.Fault;
+                hardware=null;live=null;encoder=null;compare=null;simulation=null;
+                hardwareBusy=hardwareStopping=false;
+                foreach(var editor in CameraEditors)editor.Reading="已停止連線";
+                RefreshView();
             }
-            if(cleanupError!=null)hardwareError=string.IsNullOrEmpty(hardwareError)?cleanupError:hardwareError+"；"+cleanupError;
-            foreach(var editor in CameraEditors)editor.Reading="已停止連線";
         }
         void SelectHardwareRecipe(Layout candidate)
         {
@@ -214,10 +238,10 @@ namespace AoiStation
             hardwareBytes=Station.TrayBufferBytes(cfg,cameras);hardwareDiskBytes=Station.TrayDiskBytes(cfg,cameras);
             hardwareLayout=cfg;
         }
-        void StopHardware(object s,RoutedEventArgs e)
+        async void StopHardware(object s,RoutedEventArgs e)
         {
             if(hardwareBusy)return;
-            EndHardware();RefreshView();
+            await EndHardwareAsync();
         }
         void UpdateDeviceControls()
         {
@@ -231,12 +255,14 @@ namespace AoiStation
                 }
                 if(live.Fault!=null || hardwareError!=null)
                 {
-                    hardwareError=live.Fault??hardwareError;Runtime.Note(null,"實機取像異常　"+hardwareError);EndHardware();
+                    hardwareError=live.Fault??hardwareError;
+                    _=EndHardwareAsync();
+                    return;
                 }
             }
             bool idle=hardware==null && !hardwareBusy && !busy;
             CaptureSource.IsEnabled=!hardwareBusy && !busy && hardware==null && (replay==null || replay.Done);
-            Mode.IsEnabled=!IsHardware || (idle && Runtime.DetectorVersion!=null);
+            Mode.IsEnabled=!IsHardware || (idle && Runtime.EquipmentInspectionIssue(IsSimulation)==null);
             var configured=hardware!=null?hardwareLayout:selectedLayout;
             long length=configured.TotalLines;
             bool wheelClock=configured.Clock=="Encoder";
@@ -261,11 +287,11 @@ namespace AoiStation
             StartDevice.Content=IsSimulation?"啟動 Compare 模擬":"啟動實機取像";
             StopDevice.Content=IsSimulation?"停止模擬":"停止實機取像";
             LateCameraTwo.Visibility=IsSimulation?Visibility.Visible:Visibility.Collapsed;
-            StartDevice.IsEnabled=idle && !CamerasTuning && manualWheel==null && masterSwitchError==null;
+            StartDevice.IsEnabled=idle && diskWriteIssue==null && !CamerasTuning && manualWheel==null && masterSwitchError==null;
             StopDevice.IsEnabled=hardware!=null && !hardwareBusy;
             RecipePage.IsEnabled=!hardwareBusy;
             PerTrayCode.IsEnabled=idle;
-            RegisterCodeButton.IsEnabled=hardware!=null && hardware.NeedsCode;
+            RegisterCodeButton.IsEnabled=!hardwareBusy && hardware!=null && hardware.NeedsCode;
             ExternalId.IsEnabled=!IsHardware || idle || RegisterCodeButton.IsEnabled;
             SamplesButton.IsEnabled=ImagesButton.IsEnabled=!IsHardware && !busy;
             PlayButton.IsEnabled=!IsHardware;
@@ -281,13 +307,15 @@ namespace AoiStation
             if(!IsHardware)return;
             MonitorStep.IsEnabled=StepButton.IsEnabled=AddImagesButton.IsEnabled=ReplayTrigger.IsEnabled=TriggerButton.IsEnabled=false;
             PlayButton.IsEnabled=false;
-            var disk=hardware!=null?Runtime.NextDisk(hardwareDiskBytes):null;
+            var disk=MonitorDisk(hardware!=null && !hardwareStopping?hardwareDiskBytes:0);
             DiskStatus.Text=disk?.Error==null?disk?.Description??"":"";
-            string reason=masterSwitchError??hardwareError??disk?.Warning??(CamerasTuning?"請先停止相機調機":null)??(manualWheel!=null?"請先到「內部設定」的「米輪設定」中斷調機連線":null);
+            string reason=hardwareStopping?"停止取像中，等待已收到的影像完成交接":
+                diskWriteIssue??masterSwitchError??hardwareError??OpeningNotice??disk?.Warning??(CamerasTuning?"請先停止相機調機":null)??(manualWheel!=null?"請先到「內部設定」的「米輪設定」中斷調機連線":null);
 
             LiveDeviceState.Text=IsSimulation?"離線共用脈波":hardware==null?WheelState.Text:string.Join("、",readings.Select(c=>"CAM "+c.Camera))+" 已連線有訊號　"+WheelState.Text;
             if(live!=null)LiveDeviceState.Text+="　"+live.Progress;
             SourceStatus.Text=(IsSimulation?"共用 Compare 模擬":"實機取像")+" · "+(hardware!=null?readings.Length:(pendingPlans?.Count(p=>p.Enabled)??0))+" 支相機";
+            if(!IsSimulation && Runtime.DetectorSimulationOnly)SourceStatus.Text+=" · 模擬 DLL · 僅取像";
             var rescan=hardware?.RescanNotice;
             reason=reason??rescan;
             if(rescan!=null && Notice.Text.StartsWith("已登錄下一盤號"))Notice.Text=rescan;

@@ -35,12 +35,26 @@ namespace AoiStation
             return checked(raw+raw/8+64L*height+65536);
         }
         static long MetadataBudget(Layout cfg) => checked(1048576L+4096L*cfg.SlotCount()+1024L*cfg.Frames*3);
+        static long ImageOutputBudget(Layout cfg,InputCamera[] inputs)
+        {
+            var storage=cfg.Storage;
+            long total=0;
+            foreach(var input in inputs)
+            {
+                long stride=checked((long)input.Width*(input.Format.BitsPerPixel/8));
+                if(storage.Original!=OriginalImageMode.Off)total=checked(total+TiffBudget(stride,cfg.TotalLines));
+                if(storage.SaveVerdictMap)total=checked(total+Archive.VerdictMapBudget(input.Width,cfg.TotalLines));
+                if(storage.SaveNgSlots)total=checked(total+TiffBudget(stride,cfg.TotalLines));
+            }
+            if(storage.SaveNgSlots)total=checked(total+65536L*cfg.SlotCount());
+            return total;
+        }
         // Each journal record carries a 16-byte header and 32-byte checksum, even for a single line.
         internal static long TrayDiskBytes(Layout cfg,InputCamera[] inputs)
         {
-            return checked(MetadataBudget(cfg)+inputs.Sum(c=>{
+            return checked(MetadataBudget(cfg)+ImageOutputBudget(cfg,inputs)+inputs.Sum(c=>{
                 long stride=checked((long)c.Width*(c.Format.BitsPerPixel/8));
-                return checked((stride+48)*cfg.TotalLines+TiffBudget(stride,cfg.TotalLines));
+                return checked((stride+48)*cfg.TotalLines);
             }));
         }
         static long PendingDisk(Run run)
@@ -48,6 +62,8 @@ namespace AoiStation
             return checked(run.OutputBudget+run.Channels.Sum(ch=>
                 checked(((long)ch.Canvas.Stride+48)*(ch.Canvas.Height-ch.Cursor))));
         }
+        // The caller holds the station state lock. This only accounts for in-memory reservations.
+        internal long OutstandingDisk => live.Values.Sum(PendingDisk);
         DiskBudget CheckSpace(long incoming,long outstanding)
         {
             var d=new DiskBudget{Incoming=incoming,Outstanding=outstanding,Floor=options.MinFreeDiskBytes};
@@ -57,7 +73,9 @@ namespace AoiStation
         }
         internal DiskBudget NextDisk(long incoming)
         {
-            lock(gate)return CheckSpace(incoming,live.Values.Sum(PendingDisk));
+            long outstanding;
+            lock(gate)outstanding=OutstandingDisk;
+            return CheckSpace(incoming,outstanding);
         }
     }
 }

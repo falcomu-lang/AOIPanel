@@ -1,0 +1,2 @@
+PASS ZIP, 33 files, 2466813 bytes, SHA-256 818fd53e8539310e53ebe72a60d14562b05c7a672ccafa2f7301673b9c0f7cc1
+PASS final ZIP extraction: Acceptance.exe SHA-256 matches the tested build, packaged power-check recovered both TIFFs with all 500 rows per camera.

@@ -2,6 +2,8 @@
 
 ## 2026-12-09　廠外 SDK v0.8.19.0
 
+選「實機取像」時，STUB 模擬介接器只允許「僅取像」。監控會鎖定操作模式並提示「模擬 DLL · 僅取像」。實機啟動和開盤入口也會攔截模擬檢測請求，正式授權及產品判定仍須實檔驗證。離線回放與共用 Compare 模擬可繼續使用 STUB 取得逐幅練習結果。操作圖解見手冊 v1.12 第 51 頁。[實機模式驗收畫面](evidence/sdk-deployment-guard-20261209/SDK-equipment-lock.png) · [回歸結果](evidence/sdk-deployment-guard-20261209/sdk.txt)
+
 廠外開發包提供 `VisionAuto.Sdk.dll`，由 AOI 原有的隔離檢測工作程序載入。各工作程序以 CPU 初始化一次，重用自己的 Inspector，以 `InspectRaw(byte[])` 送 Gray8 或 Bgr24 像素。配方先核對 JSON 格式，再檢查 SDK 的 `RecipeProblems`。畫面及逐盤歷史均標示「VisionAuto 模擬模式（STUB，SDK 0.8.19.0）」。
 
 先完整解壓 GitHub 的專案 ZIP，再將供應方的整個 `VisionAuto_廠外開發包_v0.8.19.0` 資料夾複製到 `AOI.sln` 同一層。專案 ZIP 內含介接程式與驗收工具。若 SDK 已在電腦的其他位置，可將第一行改成該位置的 `SDK_模擬版` 資料夾。在專案根目錄執行，並指定一個尚未存在的輸出目錄。腳本編譯獨立介接器、複製同層 SDK 相依 DLL、比對來源和輸出的檔案雜湊，並使用供應方的範例配方建一組練習資料。加 `-Windows` 會從 WPF 操作開盤、重開歷史並截圖。
@@ -18,6 +20,17 @@ $demo = '.\TestRuns\VisionAutoSdkDemo'
 要沿用原有主配方，在「配方載入」選原來的 AOI 主配方，讓其中各相機的「全幅」欄位指向原調機程式匯出的檢測 JSON 及其所在資料夾。AOI 依既有規則保存 JSON 和旁檔，再由 SDK 讀取。供應方的 `stub_recipe.json` 用來重跑示範。已用原專案的雙機主配方與各 CAM 原有的全幅 JSON 驗證，一盤 60 格、每機 40 幅都有 SDK 回傳，兩份原 JSON 與封存位元組一致。每支相機使用單一檢測 JSON 的逐幅流程已通過；各段指定不同 JSON 時，分段派送仍待確認。
 
 實測範例第二幅從第 450 行送出 550 行，兩個紅框對回原 TIFF 的 `(32,505)` 和 `(174,590)`，第三幅保存 `LocateFailed` 與原因，第四幅可繼續送檢。逐片格位顯示「未檢測」。新版 SDK 的公開 `InspectRaw` 提供逐幅判定與缺陷框，完整公開回傳保存在 `Outcome.AoiResultJson`；產品輪廓、本體座標及逐枚結算待正式介面與資料。此部署腳本接受 STUB；正式核心與授權仍照原介接的待驗項目辦理。
+
+### 重跑單機全尺寸影像
+
+在專案根目錄執行下列指令。使用新輸出目錄，指定已放在本機的供應方 SDK。此案例會從 WPF 載入 `samples/單機16384x20000` 的原主配方、全幅 JSON 與 CAM 1 原 TIFF，按一次監控觸發並重開歷史核對 40 幅。
+
+```powershell
+$sdk = '.\VisionAuto_廠外開發包_v0.8.19.0\SDK_模擬版'
+.\Tools\VisionAutoSdk\build-demo.ps1 -SdkDirectory $sdk -Output '.\TestRuns\SdkFullImage' -FullImage
+```
+
+完成後開啟輸出目錄內的 `OpenSdkDemo.cmd`，歷史搜尋 `WPF-SDK-FULL`。每幅原圖 500 行，首幅送 500 行，其餘各送 550 行。第 2 幅的跨接縫白線及第 40 幅的原圖邊緣是 STUB 預設的座標校驗標記。[逐幅清單](evidence/visionauto-sdk-fullsize-20261209/frames.csv) · [歷史畫面](evidence/visionauto-sdk-fullsize-20261209/SDK-full-history.png)
 
 ## 2026-11-29　同事提供的公開介面
 

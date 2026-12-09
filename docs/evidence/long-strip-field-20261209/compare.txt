@@ -1,0 +1,6 @@
+Evidence <AOI工作區>\TestRuns\field-qualification-170237370\Compare
+PASS COMPARE SensorDI 20261209-090820-271-045fbfc78d564f769c1a6c6a806eea78: 40+40 frames, first pulses 127/127, 40000 decoded row markers, 模擬首行一致（差 0 行）
+PASS COMPARE SensorDI 20261209-090823-031-62c745c9d8254f28b2c1146653bf177a: 40+40 frames, first pulses 20127/20128, 40000 decoded row markers, CAM 2 比 CAM 1 晚 1 行
+PASS COMPARE CameraInput 20261209-090825-978-04d94133d43140b99b596c72452ce84b: 40+40 frames, first pulses 127/127, 40000 decoded row markers, 模擬首行一致（差 0 行）
+PASS COMPARE CameraInput 20261209-090829-232-85620c9855e34230b3d36c7f42e43cb1: 40+40 frames, first pulses 20127/20128, 40000 decoded row markers, CAM 2 比 CAM 1 晚 1 行
+PASS COMPARE HISTORY: all four tray IDs reopened and queried in WPF.

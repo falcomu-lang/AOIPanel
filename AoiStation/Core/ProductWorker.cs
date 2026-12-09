@@ -24,7 +24,7 @@ namespace AoiStation
         internal const int Version=2, MaxMetadata=32*1024*1024;
         internal const string Plugin="ProductDetector.dll";
         internal const string LegacyPlugin="DetectorAdapter.dll";
-        internal sealed class Descriptor { public bool FrameOnly,LegacyFrame; public string Version; }
+        internal sealed class Descriptor { public bool FrameOnly,LegacyFrame,SimulationOnly; public string Version; }
 
         internal static int Run(int ownerId)
         {
@@ -75,7 +75,10 @@ namespace AoiStation
                                 throw new InvalidDataException("工作程序配方快照不符");
                             switch(r.Operation)
                             {
-                                case "version": result=Json.Write(new Descriptor{Version=adapter.Version,FrameOnly=adapter is IFrameDetector});break;
+                                case "version":
+                                    result=Json.Write(new Descriptor{Version=adapter.Version,FrameOnly=adapter is IFrameDetector,
+                                        SimulationOnly=DetectorDeployment.IsSimulationOnly(adapter)});
+                                    break;
                                 case "validate": adapter.ValidateRecipe(r.Camera,recipe);result="null";break;
                                 case "areas": result=Json.Write((adapter as IInspectionAreaCatalog)?.RequiredAreas(r.Camera,recipe));break;
                                 case "inspect":

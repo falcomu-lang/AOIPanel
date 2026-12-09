@@ -1,0 +1,3 @@
+Evidence <AOI>\TestRuns\T6\TestRuns\sample-replay
+PASS STRIP ZIP CAPTURE: 20261209-095218-155-705fd20c8055456b82c413349f1d7f1b, both archived TIFFs matched the unpacked sample.
+PASS STRIP ZIP REPLAY: 20261209-095218-155-705fd20c8055456b82c413349f1d7f1b -> 20261209-095242-830-3d1fedfd4a134759868f532857f2a5d3, 2 x 40 steps; 500/550 rows and all four TIFFs matched the unpacked sample.

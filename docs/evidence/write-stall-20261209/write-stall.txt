@@ -1,0 +1,4 @@
+Evidence <AOI工作區>\TestRuns\write-stall-172550546
+PASS WRITE STALL ROWS 20261209-092600-101-5bcb458f12514ca0b06595b9b69ec65a: CAM 2 rows 0–499, old tray search and Stop worked; next trigger refused; refresh gap 191 ms.
+PASS WRITE STALL TIFF 20261209-092600-101-5bcb458f12514ca0b06595b9b69ec65a: CAM2.tif, refresh gap 191 ms; manifest still unpublished.
+PASS WRITE STALL RECOVERY 20261209-092600-101-5bcb458f12514ca0b06595b9b69ec65a: reopened, pixel-exact CAM1 1000 rows, CAM2 500 rows and a 500-line gap; subsequent tray saved; threshold 15s.

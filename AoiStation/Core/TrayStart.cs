@@ -126,6 +126,7 @@ namespace AoiStation
                         lock(gate)Signal(Milliseconds(),CycleLabel+"開盤遭拒　"+ex.Message);
                         return;
                     }
+                    if(devicesStopped)return;
                     lock(gate)
                     {
                         open=true;
@@ -134,13 +135,14 @@ namespace AoiStation
                     var recorder=Recorder;
                     foreach(int camera in active)
                     {
+                        if(devicesStopped)return;
                         if(Fault!=null)throw new IOException(Fault);
                         try{recorder.Snap(camera,()=>((IBurstRig)rig).BeginCamera(camera,frameCount,
                             (frame,first,last)=>recorder.Frame(camera,frame,first,last)));}
                         catch(Exception ex){throw new IOException("CAM "+camera+" 啟動 Snap 失敗　"+ex.GetBaseException().Message,ex);}
                     }
                     if(Fault!=null)throw new IOException(Fault);
-                    PresetWheel(recorder);
+                    if(!devicesStopped)PresetWheel(recorder);
                 }
                 catch(Exception ex){Fail(StartDescription+"　"+ex.Message);failed=true;}
                 finally{lock(gate)pendingBurst=false;}

@@ -108,7 +108,7 @@ namespace Acceptance
                     Console.WriteLine("PASS START RECOVERY "+reason+" "+tray.Id+" -> "+recoveryId+
                         ": stopped "+broken.StoppedCameras+" armed cameras once; valid rows CAM1/CAM2 "+
                         (failSnap?"500/0":"0/0")+", missing rows "+(failSnap?"19500/20000":"20000/20000")+"; 2 x 40 recovery frames pixel-exact.");
-                    Press(w,"StopDevice");
+                    StopDeviceAndWait(w);
                 }
             }
             finally{w.Close();}

@@ -1,0 +1,6 @@
+Evidence <AOI>\TestRuns\sdk-guard-v112
+PASS SDK 0.8.19.0: supplied STUB DLL, isolated Gray8/BGR24 calls, broken JSON rejected; four frames OK/NG/NG/OK; TIFF boxes at Y=505/590; LocateFailed preserved; all grayscale TIFF pixels match. 20261209-081936-125-26d61926028142d9b58729cccca572c8
+PASS SDK MASTER: original dual-camera master and both camera JSON files passed WPF replay; 60 slots, 40 SDK outcomes per camera, original recipe bytes preserved. 20261209-081943-539-d4f051c13a4c4d3e84ec67b2104530bb
+PASS SDK EQUIPMENT GUARD: physical production rejected before rig creation, connect, wheel open or tray; WPF, session and direct source checked.
+PASS SDK EQUIPMENT ALLOWED: physical capture-only fixture archived exact pixels; Compare simulation archived STUB frame OK, products uninspected.
+PASS SDK WPF: no password requested; monitor triggered 20261209-081939-843-86c91d2b7a1e4a15a06b0e8e19a0f335; reopened EXE and queried all four frames, version and both red TIFF boxes.
